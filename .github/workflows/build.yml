@@ -191,7 +191,8 @@ jobs:
       - name: Create and verify the macOS disk image
         if: runner.os == 'macOS'
         run: |
-          mkdir target/dmg
+          rm -rf target/dmg
+          mkdir --parents target/dmg
           cp -R "gui/src-tauri/target/$TARGET/release/bundle/macos/Kubesmith.app" target/dmg/
           ln -s /Applications target/dmg/Applications
           hdiutil create -volname Kubesmith -srcfolder target/dmg -format UDZO "$DIST_DIRECTORY/$GUI_ARCHIVE"

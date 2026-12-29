@@ -94,7 +94,8 @@ package-macos:
     - wc -c "target/$TUI_TARGET/release/kubesmith"
     - mkdir -p "$DIST_DIRECTORY"
     - COPYFILE_DISABLE=1 tar -czf "$DIST_DIRECTORY/${ARTIFACT_PREFIX}kubesmith-tui-macos-$ARCH.tar.gz" -C "target/$TUI_TARGET/release" kubesmith
-    - mkdir target/dmg
+    - rm -rf target/dmg
+    - mkdir --parents target/dmg
     - cp -R "gui/src-tauri/target/$GUI_TARGET/release/bundle/macos/Kubesmith.app" target/dmg/
     - ln -s /Applications target/dmg/Applications
     - hdiutil create -volname Kubesmith -srcfolder target/dmg -format UDZO "$DIST_DIRECTORY/${ARTIFACT_PREFIX}kubesmith-gui-macos-$ARCH.dmg"

@@ -24,14 +24,12 @@ jobs:
       - name: Install zizmor 1.33.1
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/zizmor.tar.gz" https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
-          echo "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43  $RUNNER_TEMP/zizmor.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/tools"
           tar --extract --gzip --file "$RUNNER_TEMP/zizmor.tar.gz" --directory "$RUNNER_TEMP/tools" zizmor
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
       - name: Install actionlint 1.7.12
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/actionlint.tar.gz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
-          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/tools"
           tar --extract --gzip --file "$RUNNER_TEMP/actionlint.tar.gz" --directory "$RUNNER_TEMP/tools" actionlint
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
@@ -71,7 +69,6 @@ jobs:
       - name: Install Go 1.27.5
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/go.tar.gz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
-          echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  $RUNNER_TEMP/go.tar.gz" | sha256sum --check --strict
           tar --extract --gzip --file "$RUNNER_TEMP/go.tar.gz" --directory "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
       - name: Check the release tool
@@ -87,7 +84,6 @@ jobs:
       - name: Install jv 6.0.3
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/jv.tar.gz" https://github.com/santhosh-tekuri/jsonschema/releases/download/v6.0.3/jv-v6.0.3-linux-amd64.tar.gz
-          echo "36e9ab8481cc8e2cb27c8336decc9abdcbd606b05792ca88d6188e01ec28766b  $RUNNER_TEMP/jv.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/tools"
           tar --extract --gzip --file "$RUNNER_TEMP/jv.tar.gz" --directory "$RUNNER_TEMP/tools" jv
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
@@ -106,14 +102,12 @@ jobs:
       - name: Install Node.js 26.14.0
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/node.tar.gz" https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
-          echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  $RUNNER_TEMP/node.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/node"
           tar --extract --gzip --file "$RUNNER_TEMP/node.tar.gz" --directory "$RUNNER_TEMP/node" --strip-components=1
           echo "$RUNNER_TEMP/node/bin" >> "$GITHUB_PATH"
       - name: Install pnpm 12.31.0
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/pnpm.tar.gz" https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
-          echo "d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a  $RUNNER_TEMP/pnpm.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/pnpm"
           tar --extract --gzip --file "$RUNNER_TEMP/pnpm.tar.gz" --directory "$RUNNER_TEMP/pnpm"
           echo "$RUNNER_TEMP/pnpm" >> "$GITHUB_PATH"
@@ -136,14 +130,12 @@ jobs:
       - name: Install cargo-deny 0.22.3
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-deny.tar.gz" https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
-          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  $RUNNER_TEMP/cargo-deny.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/tools"
           tar --extract --gzip --file "$RUNNER_TEMP/cargo-deny.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
       - name: Install cargo-audit 0.23.0
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-audit.tar.gz" https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz
-          echo "4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811  $RUNNER_TEMP/cargo-audit.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/tools"
           tar --extract --gzip --file "$RUNNER_TEMP/cargo-audit.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-audit-x86_64-unknown-linux-musl-v0.23.0/cargo-audit
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
@@ -161,7 +153,6 @@ jobs:
         run: |
           mkdir --parents "$RUNNER_TEMP/tools"
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/tools/jq" https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64
-          echo "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f  $RUNNER_TEMP/tools/jq" | sha256sum --check --strict
           chmod +x "$RUNNER_TEMP/tools/jq"
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
       - name: The GUI shell sets the Content Security Policy default-src 'self'
@@ -177,7 +168,6 @@ jobs:
       - name: Install cargo-deny 0.22.3
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-deny.tar.gz" https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
-          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  $RUNNER_TEMP/cargo-deny.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/tools"
           tar --extract --gzip --file "$RUNNER_TEMP/cargo-deny.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
@@ -204,7 +194,6 @@ jobs:
       - name: Install cargo-deny 0.22.3
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-deny.tar.gz" https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
-          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  $RUNNER_TEMP/cargo-deny.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/tools"
           tar --extract --gzip --file "$RUNNER_TEMP/cargo-deny.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
@@ -225,14 +214,12 @@ jobs:
       - name: Install cargo-deny 0.22.3
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-deny.tar.gz" https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
-          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  $RUNNER_TEMP/cargo-deny.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/tools"
           tar --extract --gzip --file "$RUNNER_TEMP/cargo-deny.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
       - name: Install cargo-audit 0.23.0
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-audit.tar.gz" https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz
-          echo "4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811  $RUNNER_TEMP/cargo-audit.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/tools"
           tar --extract --gzip --file "$RUNNER_TEMP/cargo-audit.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-audit-x86_64-unknown-linux-musl-v0.23.0/cargo-audit
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"

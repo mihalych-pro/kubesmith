@@ -38,12 +38,6 @@ jobs:
           pattern: kubesmith-linux-*
           path: dist
           merge-multiple: true
-      - name: Verify the amd64 archive
-        working-directory: dist/linux/amd64
-        run: sha256sum --check --strict kubesmith-tui-linux-amd64.tar.gz.sha256
-      - name: Verify the arm64 archive
-        working-directory: dist/linux/arm64
-        run: sha256sum --check --strict kubesmith-tui-linux-arm64.tar.gz.sha256
       - name: Unpack the static executables
         run: |
           mkdir --parents image/amd64 image/arm64

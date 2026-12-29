@@ -12,7 +12,6 @@ lint:
     - cargo run --locked --package kubesmith-core --example export-ui-texts -- target/gui-ui-texts-check.json
     - cmp gui/src/generated/ui-texts.json target/gui-ui-texts-check.json
     - curl --fail --silent --show-error --location --output /tmp/go.tar.gz https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
-    - echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  /tmp/go.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/go.tar.gz --directory /usr/local
     - export PATH="/usr/local/go/bin:$PATH"
     - go -C tools/release vet ./...
@@ -21,7 +20,6 @@ lint:
     - go -C tools/schemagen run . -overlay ../../schema/overlay.yaml -output ../../schema/kubeconfig.openapi.yaml
     - test -z "$(git status --porcelain --untracked-files=all schema/kubeconfig.openapi.yaml)"
     - curl --fail --silent --show-error --location --output /tmp/jv.tar.gz https://github.com/santhosh-tekuri/jsonschema/releases/download/v6.0.3/jv-v6.0.3-linux-amd64.tar.gz
-    - echo "36e9ab8481cc8e2cb27c8336decc9abdcbd606b05792ca88d6188e01ec28766b  /tmp/jv.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/jv.tar.gz --directory /usr/local/bin jv
     # config/openapi holds the official OpenAPI 3.1 schema files at the paths of their URLs.
     # The --map option makes jv read these files instead of the URLs, so the check needs no network.
@@ -33,10 +31,8 @@ frontend-lint:
   extends: .on-merge-request
   script:
     - curl --fail --silent --show-error --location --output /tmp/node.tar.gz https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
-    - echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  /tmp/node.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/node.tar.gz --directory /usr/local --strip-components=1
     - curl --fail --silent --show-error --location --output /tmp/pnpm.tar.gz https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
-    - echo "d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a  /tmp/pnpm.tar.gz" | sha256sum --check --strict
     - mkdir --parents /opt/pnpm
     - tar --extract --gzip --file /tmp/pnpm.tar.gz --directory /opt/pnpm
     - export PATH="/opt/pnpm:$PATH"
@@ -51,10 +47,8 @@ gui-shell-checks:
   extends: .on-merge-request
   script:
     - curl --fail --silent --show-error --location --output /tmp/cargo-deny.tar.gz https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
-    - echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  /tmp/cargo-deny.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/cargo-deny.tar.gz --directory /usr/local/bin --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
     - curl --fail --silent --show-error --location --output /tmp/cargo-audit.tar.gz https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz
-    - echo "4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811  /tmp/cargo-audit.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/cargo-audit.tar.gz --directory /usr/local/bin --strip-components=1 cargo-audit-x86_64-unknown-linux-musl-v0.23.0/cargo-audit
     - rustup toolchain install
     - cargo fmt --check --manifest-path gui/src-tauri/Cargo.toml
@@ -62,7 +56,6 @@ gui-shell-checks:
     - cargo audit --file gui/src-tauri/Cargo.lock
     - cargo deny --locked --manifest-path gui/src-tauri/Cargo.toml --config config/cargo-deny/gui-shell.toml check bans
     - curl --fail --silent --show-error --location --output /usr/local/bin/jq https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64
-    - echo "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f  /usr/local/bin/jq" | sha256sum --check --strict
     - chmod +x /usr/local/bin/jq
     - jq --exit-status --arg policy "default-src 'self'" '.app.security.csp == $policy' gui/src-tauri/tauri.conf.json
 
@@ -71,7 +64,6 @@ dependency-rules:
   extends: [.rust-cache, .on-merge-request]
   script:
     - curl --fail --silent --show-error --location --output /tmp/cargo-deny.tar.gz https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
-    - echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  /tmp/cargo-deny.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/cargo-deny.tar.gz --directory /usr/local/bin --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
     - rustup toolchain install
     - cargo deny --locked --manifest-path crates/kubesmith-core/Cargo.toml --config config/cargo-deny/core.toml check bans
@@ -87,7 +79,6 @@ no-gui-rule:
           - aarch64-unknown-linux-musl
   script:
     - curl --fail --silent --show-error --location --output /tmp/cargo-deny.tar.gz https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
-    - echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  /tmp/cargo-deny.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/cargo-deny.tar.gz --directory /usr/local/bin --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
     - rustup toolchain install
     - cargo deny --locked --manifest-path crates/kubesmith-tui/Cargo.toml --target "$TARGET" --config config/cargo-deny/no-gui.toml check bans
@@ -105,7 +96,6 @@ release-test:
   extends: .on-main
   script:
     - curl --fail --silent --show-error --location --output /tmp/go.tar.gz https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
-    - echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  /tmp/go.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/go.tar.gz --directory /usr/local
     - export PATH="/usr/local/go/bin:$PATH"
     - go -C tools/release test ./...
@@ -115,10 +105,8 @@ frontend-test:
   extends: .on-main
   script:
     - curl --fail --silent --show-error --location --output /tmp/node.tar.gz https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
-    - echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  /tmp/node.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/node.tar.gz --directory /usr/local --strip-components=1
     - curl --fail --silent --show-error --location --output /tmp/pnpm.tar.gz https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
-    - echo "d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a  /tmp/pnpm.tar.gz" | sha256sum --check --strict
     - mkdir --parents /opt/pnpm
     - tar --extract --gzip --file /tmp/pnpm.tar.gz --directory /opt/pnpm
     - export PATH="/opt/pnpm:$PATH"

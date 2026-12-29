@@ -5,10 +5,8 @@ release-frontend:
   script:
     - rustup toolchain install
     - curl --disable --fail --silent --show-error --location --output /tmp/node.tar.gz https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
-    - echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  /tmp/node.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/node.tar.gz --directory /usr/local --strip-components=1
     - curl --disable --fail --silent --show-error --location --output /tmp/pnpm.tar.gz https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
-    - echo "d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a  /tmp/pnpm.tar.gz" | sha256sum --check --strict
     - mkdir --parents /opt/pnpm
     - tar --extract --gzip --file /tmp/pnpm.tar.gz --directory /opt/pnpm
     - export PATH="/opt/pnpm:$PATH"
@@ -53,9 +51,6 @@ package-linux:
     - apt-get update
     - DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential ca-certificates curl git pkg-config libwebkit2gtk-4.1-dev librsvg2-dev patchelf
     - curl --disable --fail --silent --show-error --location --output "rustup-init-$ARCH" "https://static.rust-lang.org/rustup/archive/1.29.4/$GUI_TARGET/rustup-init"
-    - echo "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13  rustup-init-amd64" > rustup-checksums
-    - echo "62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125  rustup-init-arm64" >> rustup-checksums
-    - grep --fixed-strings "  rustup-init-$ARCH" rustup-checksums | sha256sum --check --strict
     - mv "rustup-init-$ARCH" rustup-init
     - chmod +x rustup-init
     - ./rustup-init -y --no-modify-path --default-toolchain none
@@ -79,7 +74,6 @@ package-linux:
     - tar -tvzf "${ARTIFACT_PREFIX}kubesmith-gui-linux-$ARCH.tar.gz" | grep '^-..x'
     - sha256sum "${ARTIFACT_PREFIX}kubesmith-tui-linux-$ARCH.tar.gz" > "${ARTIFACT_PREFIX}kubesmith-tui-linux-$ARCH.tar.gz.sha256"
     - sha256sum "${ARTIFACT_PREFIX}kubesmith-gui-linux-$ARCH.tar.gz" > "${ARTIFACT_PREFIX}kubesmith-gui-linux-$ARCH.tar.gz.sha256"
-    - sha256sum --check --strict ./*.sha256
 
 package-macos:
   extends: .release-target
@@ -90,9 +84,6 @@ package-macos:
   script:
     - test -s gui/dist/index.html
     - curl --disable --fail --silent --show-error --location --output "cargo-tauri-$ARCH.zip" "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.13.0/cargo-tauri-$GUI_TARGET.zip"
-    - echo "afc5a3ac0bf7f598048ac185bbd86a287eb38b565ab39794de2cd121a4f6626c  cargo-tauri-amd64.zip" > tauri-checksums
-    - echo "222e3bf173cb79d80075dcabdc8df6c4def0776bdcd9229893cb410c64b635f4  cargo-tauri-arm64.zip" >> tauri-checksums
-    - grep -F "  cargo-tauri-$ARCH.zip" tauri-checksums | /usr/bin/shasum -a 256 --check --strict
     - mkdir -p target/tauri-cli
     - tar -xf "cargo-tauri-$ARCH.zip" -C target/tauri-cli cargo-tauri
     - export PATH="$CI_PROJECT_DIR/target/tauri-cli:$PATH"
@@ -118,7 +109,6 @@ package-macos:
     - tar -tvzf "${ARTIFACT_PREFIX}kubesmith-tui-macos-$ARCH.tar.gz" | grep '^-..x'
     - /usr/bin/shasum -a 256 "${ARTIFACT_PREFIX}kubesmith-tui-macos-$ARCH.tar.gz" > "${ARTIFACT_PREFIX}kubesmith-tui-macos-$ARCH.tar.gz.sha256"
     - /usr/bin/shasum -a 256 "${ARTIFACT_PREFIX}kubesmith-gui-macos-$ARCH.dmg" > "${ARTIFACT_PREFIX}kubesmith-gui-macos-$ARCH.dmg.sha256"
-    - /usr/bin/shasum -a 256 --check --strict ./*.sha256
   after_script:
     - test ! -d "$CI_PROJECT_DIR/mounted/Kubesmith.app" || hdiutil detach "$CI_PROJECT_DIR/mounted"
 

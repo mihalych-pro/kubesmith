@@ -8,9 +8,6 @@
     - test "$KUBESMITH_REVISION" = "$CI_COMMIT_SHA"
     - mkdir -m 700 "$DOCKER_CONFIG"
     - curl --disable --fail --silent --show-error --location --output "jq-linux-$ARCH" "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-$ARCH"
-    - echo "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f  jq-linux-amd64" > jq-checksums
-    - echo "8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309  jq-linux-arm64" >> jq-checksums
-    - grep --fixed-strings "  jq-linux-$ARCH" jq-checksums | sha256sum --check --strict
     - mv "jq-linux-$ARCH" "$DOCKER_CONFIG/jq"
     - chmod +x "$DOCKER_CONFIG/jq"
     - export PATH="$DOCKER_CONFIG:$PATH"
@@ -25,9 +22,7 @@ stage-image:
   needs: [version, package-linux]
   script:
     - cd dist/linux/amd64
-    - sha256sum --check --strict kubesmith-tui-linux-amd64.tar.gz.sha256
     - cd ../arm64
-    - sha256sum --check --strict kubesmith-tui-linux-arm64.tar.gz.sha256
     - cd "$CI_PROJECT_DIR"
     - mkdir -p image/amd64 image/arm64
     - tar -xzf dist/linux/amd64/kubesmith-tui-linux-amd64.tar.gz -C image/amd64

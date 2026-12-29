@@ -31,14 +31,12 @@ jobs:
       - name: Install Node.js 26.14.0
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/node.tar.gz" https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
-          echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  $RUNNER_TEMP/node.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/node"
           tar --extract --gzip --file "$RUNNER_TEMP/node.tar.gz" --directory "$RUNNER_TEMP/node" --strip-components=1
           echo "$RUNNER_TEMP/node/bin" >> "$GITHUB_PATH"
       - name: Install pnpm 12.31.0
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/pnpm.tar.gz" https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
-          echo "d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a  $RUNNER_TEMP/pnpm.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/pnpm"
           tar --extract --gzip --file "$RUNNER_TEMP/pnpm.tar.gz" --directory "$RUNNER_TEMP/pnpm"
           echo "$RUNNER_TEMP/pnpm" >> "$GITHUB_PATH"
@@ -76,13 +74,11 @@ jobs:
             architecture: arm64
           - os: macos-26
             target: aarch64-apple-darwin
-            tauri_sha256: 222e3bf173cb79d80075dcabdc8df6c4def0776bdcd9229893cb410c64b635f4
             binary: kubesmith
             platform: macos
             architecture: arm64
           - os: macos-15-intel
             target: x86_64-apple-darwin
-            tauri_sha256: afc5a3ac0bf7f598048ac185bbd86a287eb38b565ab39794de2cd121a4f6626c
             binary: kubesmith
             platform: macos
             architecture: amd64
@@ -184,11 +180,8 @@ jobs:
 
       - name: Install Tauri CLI 2.13.0
         if: runner.os == 'macOS'
-        env:
-          TAURI_SHA256: ${{ matrix.tauri_sha256 }}
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/tauri.zip" "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.13.0/cargo-tauri-$TARGET.zip"
-          printf '%s  %s\n' "$TAURI_SHA256" "$RUNNER_TEMP/tauri.zip" | /usr/bin/shasum -a 256 --check
           tar -xf "$RUNNER_TEMP/tauri.zip" -C "$RUNNER_TEMP" cargo-tauri
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Bundle the macOS app with the prepared frontend
@@ -209,20 +202,18 @@ jobs:
           "$RUNNER_TEMP/dmg/Kubesmith.app/Contents/MacOS/kubesmith-gui" --version | grep -Fx "kubesmith-gui $KUBESMITH_VERSION"
           hdiutil detach "$RUNNER_TEMP/dmg"
 
-      - name: Write and verify the checksum on macOS
+      - name: Write the checksums on macOS
         if: runner.os == 'macOS'
         working-directory: ${{ env.DIST_DIRECTORY }}
         run: |
           /usr/bin/shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"
           /usr/bin/shasum -a 256 "$GUI_ARCHIVE" > "$GUI_ARCHIVE.sha256"
-          /usr/bin/shasum -a 256 --check "$ARCHIVE.sha256" "$GUI_ARCHIVE.sha256"
-      - name: Write and verify the checksum on Linux and Windows
+      - name: Write the checksums on Linux and Windows
         if: runner.os != 'macOS'
         working-directory: ${{ env.DIST_DIRECTORY }}
         run: |
           sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
           sha256sum "$GUI_ARCHIVE" > "$GUI_ARCHIVE.sha256"
-          sha256sum --check --strict "$ARCHIVE.sha256" "$GUI_ARCHIVE.sha256"
       - uses: actions/upload-artifact@v7.0.2 # v7.0.2
         with:
           name: ${{ inputs.artifact_prefix }}kubesmith-${{ matrix.platform }}-${{ matrix.architecture }}

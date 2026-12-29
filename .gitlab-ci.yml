@@ -1,0 +1,9 @@
+# GitLab reads only this file from the repository root. The pipeline is in .gitlab/ci.
+include:
+  - local: .gitlab/ci/base.yml
+  - local: .gitlab/ci/checks.yml
+  - local: .gitlab/ci/supply-chain.yml
+  - local: .gitlab/ci/build.yml
+  - local: .gitlab/ci/image.yml
+  - local: .gitlab/ci/release.yml
+  - local: .gitlab/ci/request.yml

@@ -1,0 +1,156 @@
+request-version:
+  extends: .on-labeled-merge-request
+  stage: validate
+  script:
+    - printf 'KUBESMITH_VERSION=0.0.0-mr.%s\n' "$CI_MERGE_REQUEST_IID" > request-version.env
+    - printf 'KUBESMITH_REVISION=%s\n' "$CI_COMMIT_SHA" >> request-version.env
+    - printf 'TAURI_CONFIG={"version":"0.0.0-mr.%s"}\n' "$CI_MERGE_REQUEST_IID" >> request-version.env
+  artifacts:
+    reports:
+      dotenv: request-version.env
+
+request-frontend:
+  extends: [release-frontend, .on-labeled-merge-request]
+  needs: [request-version]
+  artifacts:
+    paths: [gui/dist/]
+    expire_in: 7 days
+
+request-package-linux:
+  extends: [package-linux, .on-labeled-merge-request]
+  needs: [request-version, request-frontend]
+  variables:
+    ARTIFACT_PREFIX: mr-$CI_MERGE_REQUEST_IID-
+  artifacts:
+    name: mr-kubesmith-$PLATFORM-$ARCH
+    paths: [dist/$PLATFORM/$ARCH/]
+    expire_in: 7 days
+
+request-package-macos:
+  extends: [package-macos, .on-labeled-merge-request]
+  needs: [request-version, request-frontend]
+  variables:
+    ARTIFACT_PREFIX: mr-$CI_MERGE_REQUEST_IID-
+  artifacts:
+    name: mr-kubesmith-$PLATFORM-$ARCH
+    paths: [dist/$PLATFORM/$ARCH/]
+    expire_in: 7 days
+
+request-package-windows:
+  extends: [package-windows, .on-labeled-merge-request]
+  needs: [request-version, request-frontend]
+  variables:
+    ARTIFACT_PREFIX: mr-$CI_MERGE_REQUEST_IID-
+  artifacts:
+    name: mr-kubesmith-$PLATFORM-$ARCH
+    paths: [dist/$PLATFORM/$ARCH/]
+    expire_in: 7 days
+
+request-browser-only-site:
+  extends: .on-labeled-merge-request
+  stage: frontend
+  needs: [request-version]
+  script:
+    - rustup toolchain install
+    - rustup target add wasm32-unknown-unknown
+    - curl --disable --fail --silent --show-error --location --output /tmp/wasm-bindgen.tar.gz https://github.com/rustwasm/wasm-bindgen/releases/download/0.2.131/wasm-bindgen-0.2.131-x86_64-unknown-linux-musl.tar.gz
+    - echo "ee95cb207a25e5756ab3d951a748dbb722095becb00796c76bbc260a053c9937  /tmp/wasm-bindgen.tar.gz" | sha256sum --check --strict
+    - mkdir --parents /tmp/wasm-bindgen
+    - tar --extract --gzip --file /tmp/wasm-bindgen.tar.gz --directory /tmp/wasm-bindgen --strip-components=1 wasm-bindgen-0.2.131-x86_64-unknown-linux-musl/wasm-bindgen
+    - export PATH="/tmp/wasm-bindgen:$PATH"
+    - curl --disable --fail --silent --show-error --location --output /tmp/node.tar.gz https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
+    - echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  /tmp/node.tar.gz" | sha256sum --check --strict
+    - tar --extract --gzip --file /tmp/node.tar.gz --directory /usr/local --strip-components=1
+    - curl --disable --fail --silent --show-error --location --output /tmp/pnpm.tar.gz https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
+    - echo "c093d49eb8dd3aa5257cffe9cff26021fbba201245934f246d7c05ad3930c56a  /tmp/pnpm.tar.gz" | sha256sum --check --strict
+    - mkdir --parents /opt/pnpm
+    - tar --extract --gzip --file /tmp/pnpm.tar.gz --directory /opt/pnpm
+    - export PATH="/opt/pnpm:$PATH"
+    - pnpm --dir gui install --frozen-lockfile
+    - cargo build --locked --package kubesmith-browser-core --release --target wasm32-unknown-unknown
+    - mkdir --parents gui/src/generated/browser-core
+    - wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
+    - pnpm --dir gui run build:browser-only
+  artifacts:
+    paths: [gui/dist/browser-only/]
+    expire_in: 7 days
+
+request-server-image:
+  extends: .on-labeled-merge-request
+  stage: stage-image
+  needs: [request-version, request-package-linux]
+  tags: ["${KUBESMITH_BUILD_TAG_PREFIX}-oci-amd64"]
+  variables:
+    ARTIFACT_PREFIX: mr-$CI_MERGE_REQUEST_IID-
+    IMAGE_TAG: mr-$CI_MERGE_REQUEST_IID
+    DOCKER_CONFIG: $CI_PROJECT_DIR/.docker-$CI_JOB_ID
+  environment:
+    name: request/$CI_MERGE_REQUEST_IID
+    on_stop: request-cleanup
+    auto_stop_in: 7 days
+  before_script:
+    - mkdir -m 700 "$DOCKER_CONFIG"
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" --username "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - cd dist/linux/amd64
+    - sha256sum --check --strict "${ARTIFACT_PREFIX}kubesmith-tui-linux-amd64.tar.gz.sha256"
+    - cd ../arm64
+    - sha256sum --check --strict "${ARTIFACT_PREFIX}kubesmith-tui-linux-arm64.tar.gz.sha256"
+    - cd "$CI_PROJECT_DIR"
+    - mkdir --parents image/amd64 image/arm64
+    - tar --extract --gzip --file "dist/linux/amd64/${ARTIFACT_PREFIX}kubesmith-tui-linux-amd64.tar.gz" --directory image/amd64
+    - tar --extract --gzip --file "dist/linux/arm64/${ARTIFACT_PREFIX}kubesmith-tui-linux-arm64.tar.gz" --directory image/arm64
+    - docker buildx create --name "kubesmith-$CI_JOB_ID" --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
+    - docker buildx build --builder "kubesmith-$CI_JOB_ID" --platform linux/amd64,linux/arm64 --file Dockerfile --provenance=false --sbom=false --label org.opencontainers.image.source="$CI_PROJECT_URL" --label org.opencontainers.image.revision="$CI_COMMIT_SHA" --label org.opencontainers.image.version="$KUBESMITH_VERSION" --tag "$CI_REGISTRY_IMAGE:$IMAGE_TAG" --push image
+  after_script:
+    - docker buildx rm "kubesmith-$CI_JOB_ID" || true
+    - rm -rf "$CI_PROJECT_DIR/.docker-$CI_JOB_ID"
+
+request-browser-only-image:
+  extends: .on-labeled-merge-request
+  stage: stage-image
+  needs: [request-version, request-browser-only-site]
+  tags: ["${KUBESMITH_BUILD_TAG_PREFIX}-oci-amd64"]
+  variables:
+    IMAGE_TAG: browser-only-mr-$CI_MERGE_REQUEST_IID
+    DOCKER_CONFIG: $CI_PROJECT_DIR/.docker-$CI_JOB_ID
+  environment:
+    name: request/$CI_MERGE_REQUEST_IID
+    on_stop: request-cleanup
+    auto_stop_in: 7 days
+  before_script:
+    - mkdir -m 700 "$DOCKER_CONFIG"
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" --username "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker buildx create --name "kubesmith-browser-only-$CI_JOB_ID" --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
+    - docker buildx build --builder "kubesmith-browser-only-$CI_JOB_ID" --platform linux/amd64,linux/arm64 --file Dockerfile.browser-only --provenance=false --sbom=false --label org.opencontainers.image.source="$CI_PROJECT_URL" --label org.opencontainers.image.revision="$CI_COMMIT_SHA" --label org.opencontainers.image.version="$KUBESMITH_VERSION" --tag "$CI_REGISTRY_IMAGE:$IMAGE_TAG" --push .
+  after_script:
+    - docker buildx rm "kubesmith-browser-only-$CI_JOB_ID" || true
+    - rm -rf "$CI_PROJECT_DIR/.docker-$CI_JOB_ID"
+
+request-cleanup:
+  extends: .on-merge-request
+  stage: stage-image
+  when: manual
+  allow_failure: true
+  environment:
+    name: request/$CI_MERGE_REQUEST_IID
+    action: stop
+  variables:
+    GIT_STRATEGY: empty
+    ARCH: amd64
+  before_script:
+    - curl --disable --fail --silent --show-error --location --output jq-linux-$ARCH https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-$ARCH
+    - echo "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f  jq-linux-amd64" > jq-checksums
+    - sha256sum --check --strict jq-checksums
+    - chmod +x jq-linux-$ARCH
+    - export PATH="$CI_PROJECT_DIR:$PATH"
+  script: |
+    curl --disable --fail --silent --show-error --header "JOB-TOKEN: $CI_JOB_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/registry/repositories?per_page=100" > registry-repositories.json
+    REGISTRY_REPOSITORY_ID=$(jq --exit-status --raw-output --arg path "$CI_PROJECT_PATH" '.[] | select(.path == $path) | .id' registry-repositories.json | head -n 1)
+    SERVER_IMAGE_STATUS=$(curl --disable --silent --show-error --output /dev/null --write-out '%{http_code}' --request DELETE --header "JOB-TOKEN: $CI_JOB_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/registry/repositories/$REGISTRY_REPOSITORY_ID/tags/mr-$CI_MERGE_REQUEST_IID")
+    test "$SERVER_IMAGE_STATUS" = 204 || test "$SERVER_IMAGE_STATUS" = 404
+    BROWSER_ONLY_IMAGE_STATUS=$(curl --disable --silent --show-error --output /dev/null --write-out '%{http_code}' --request DELETE --header "JOB-TOKEN: $CI_JOB_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/registry/repositories/$REGISTRY_REPOSITORY_ID/tags/browser-only-mr-$CI_MERGE_REQUEST_IID")
+    test "$BROWSER_ONLY_IMAGE_STATUS" = 204 || test "$BROWSER_ONLY_IMAGE_STATUS" = 404
+    curl --disable --fail --silent --show-error --header "JOB-TOKEN: $CI_JOB_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs?scope[]=success&per_page=100" > request-jobs.json
+    jq --raw-output --arg ref "$CI_MERGE_REQUEST_REF_PATH" '.[] | select(.ref == $ref and (.name | startswith("request-"))) | .id' request-jobs.json | xargs --no-run-if-empty --replace curl --disable --fail --silent --show-error --request DELETE --header "JOB-TOKEN: $CI_JOB_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/{}/artifacts"

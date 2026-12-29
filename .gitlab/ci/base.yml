@@ -1,0 +1,85 @@
+stages:
+  - check
+  - test
+  - validate
+  - frontend
+  - build
+  - stage-image
+  - smoke-image
+  - sign
+  - publish
+  - promote
+
+workflow:
+  # Cancel the older pipeline of a branch when a new commit arrives.
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TAG == null
+    - if: &release-tag '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_TAG =~ /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$/'
+
+.on-tag:
+  rules:
+    - if: *release-tag
+
+.on-trusted-tag:
+  interruptible: false
+  rules:
+    - if: '$CI_COMMIT_REF_PROTECTED != "true" || $KUBESMITH_SIGNING_ENABLED != "true"'
+      when: never
+    - if: *release-tag
+
+version:
+  extends: .on-tag
+  stage: validate
+  script:
+    - printf 'KUBESMITH_VERSION=%s\n' "${CI_COMMIT_TAG#v}" > version.env
+    - printf 'KUBESMITH_REVISION=%s\n' "$CI_COMMIT_SHA" >> version.env
+    - printf 'TAURI_CONFIG={"version":"%s"}\n' "${CI_COMMIT_TAG#v}" >> version.env
+  artifacts:
+    reports:
+      dotenv: version.env
+
+default:
+  image: &rust-image
+    name: rust:bookworm
+  interruptible: true
+
+variables:
+  KUBESMITH_BUILD_TAG_PREFIX: kubesmith
+  CARGO_TERM_COLOR: always
+  CARGO_HOME: $CI_PROJECT_DIR/.cargo
+
+# Run the job container as a user that is not root, as on the GitHub runners.
+# Tests of permission errors skip their check when root runs them.
+# The runner clones with umask 0000, so this user can write to the project folder.
+.non-root-user:
+  image:
+    <<: *rust-image
+    docker:
+      user: "1000:1000"
+
+# Keep the Cargo registry and the build output between pipelines.
+.rust-cache:
+  cache:
+    key:
+      files:
+        - Cargo.lock
+    paths:
+      - .cargo/registry
+      - target
+
+# Rules that choose the pipelines a job belongs to.
+# A new commit on a branch cancels the older pipeline of that branch (workflow:auto_cancel).
+.on-merge-request:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+.on-labeled-merge-request:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_LABELS =~ /(^|,)ok-to-test(,|$)/ && $CI_MERGE_REQUEST_LABELS =~ /(^|,)ok-to-build(,|$)/'
+
+.on-main:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TAG == null

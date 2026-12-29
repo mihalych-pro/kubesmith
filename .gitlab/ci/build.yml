@@ -1,0 +1,146 @@
+release-frontend:
+  extends: .on-tag
+  stage: frontend
+  needs: [version]
+  script:
+    - rustup toolchain install
+    - curl --disable --fail --silent --show-error --location --output /tmp/node.tar.gz https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
+    - echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  /tmp/node.tar.gz" | sha256sum --check --strict
+    - tar --extract --gzip --file /tmp/node.tar.gz --directory /usr/local --strip-components=1
+    - curl --disable --fail --silent --show-error --location --output /tmp/pnpm.tar.gz https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
+    - echo "c093d49eb8dd3aa5257cffe9cff26021fbba201245934f246d7c05ad3930c56a  /tmp/pnpm.tar.gz" | sha256sum --check --strict
+    - mkdir --parents /opt/pnpm
+    - tar --extract --gzip --file /tmp/pnpm.tar.gz --directory /opt/pnpm
+    - export PATH="/opt/pnpm:$PATH"
+    - pnpm --dir gui install --frozen-lockfile
+    - pnpm --dir gui build
+    - test -s gui/dist/index.html
+  artifacts:
+    paths: [gui/dist/]
+
+# Match the package format to the shell of each target.
+.release-target:
+  extends: .on-tag
+  stage: build
+  needs: [version, release-frontend]
+  tags:
+    - ${KUBESMITH_BUILD_TAG_PREFIX}-${PLATFORM}-${ARCH}
+  parallel:
+    matrix:
+      - ARCH: amd64
+        CPU: x86_64
+      - ARCH: arm64
+        CPU: aarch64
+  variables:
+    DIST_DIRECTORY: dist/$PLATFORM/$ARCH
+    ARTIFACT_PREFIX: ""
+  before_script: &compile-terminal
+    - rustup toolchain install
+    - rustup target add "$TUI_TARGET"
+    - cargo build --release --locked --target "$TUI_TARGET" --package kubesmith-tui
+  artifacts:
+    name: ${ARTIFACT_PREFIX}kubesmith-$PLATFORM-$ARCH
+    paths: [dist/$PLATFORM/$ARCH/]
+
+package-linux:
+  extends: .release-target
+  variables:
+    PLATFORM: linux
+    TUI_TARGET: ${CPU}-unknown-linux-musl
+    GUI_TARGET: ${CPU}-unknown-linux-gnu
+  image: ubuntu:26.04
+  before_script:
+    - apt-get update
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential ca-certificates curl git pkg-config libwebkit2gtk-4.1-dev librsvg2-dev patchelf
+    - curl --disable --fail --silent --show-error --location --output "rustup-init-$ARCH" "https://static.rust-lang.org/rustup/archive/1.29.4/$GUI_TARGET/rustup-init"
+    - echo "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13  rustup-init-amd64" > rustup-checksums
+    - echo "62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125  rustup-init-arm64" >> rustup-checksums
+    - grep --fixed-strings "  rustup-init-$ARCH" rustup-checksums | sha256sum --check --strict
+    - mv "rustup-init-$ARCH" rustup-init
+    - chmod +x rustup-init
+    - ./rustup-init -y --no-modify-path --default-toolchain none
+    - export PATH="$CARGO_HOME/bin:$PATH"
+    - *compile-terminal
+  script:
+    - test -s gui/dist/index.html
+    - cargo build --manifest-path gui/src-tauri/Cargo.toml --release --locked --target "$GUI_TARGET" --features tauri/custom-protocol
+    - test "$(target/"$TUI_TARGET"/release/kubesmith --version)" = "kubesmith $KUBESMITH_VERSION"
+    - test "$(gui/src-tauri/target/"$GUI_TARGET"/release/kubesmith-gui --version)" = "kubesmith-gui $KUBESMITH_VERSION"
+    - ldd "target/$TUI_TARGET/release/kubesmith" > linkage.txt 2>&1 || test "$?" -eq 1
+    - grep --extended-regexp 'statically linked|not a dynamic executable' linkage.txt
+    - wc -c "target/$TUI_TARGET/release/kubesmith"
+    - mkdir -p "$DIST_DIRECTORY"
+    - tar -czf "$DIST_DIRECTORY/${ARTIFACT_PREFIX}kubesmith-tui-linux-$ARCH.tar.gz" -C "target/$TUI_TARGET/release" kubesmith
+    - tar -czf "$DIST_DIRECTORY/${ARTIFACT_PREFIX}kubesmith-gui-linux-$ARCH.tar.gz" -C "gui/src-tauri/target/$GUI_TARGET/release" kubesmith-gui
+    - cd "$DIST_DIRECTORY"
+    - test "$(tar -tzf "${ARTIFACT_PREFIX}kubesmith-tui-linux-$ARCH.tar.gz")" = kubesmith
+    - test "$(tar -tzf "${ARTIFACT_PREFIX}kubesmith-gui-linux-$ARCH.tar.gz")" = kubesmith-gui
+    - tar -tvzf "${ARTIFACT_PREFIX}kubesmith-tui-linux-$ARCH.tar.gz" | grep '^-..x'
+    - tar -tvzf "${ARTIFACT_PREFIX}kubesmith-gui-linux-$ARCH.tar.gz" | grep '^-..x'
+    - sha256sum "${ARTIFACT_PREFIX}kubesmith-tui-linux-$ARCH.tar.gz" > "${ARTIFACT_PREFIX}kubesmith-tui-linux-$ARCH.tar.gz.sha256"
+    - sha256sum "${ARTIFACT_PREFIX}kubesmith-gui-linux-$ARCH.tar.gz" > "${ARTIFACT_PREFIX}kubesmith-gui-linux-$ARCH.tar.gz.sha256"
+    - sha256sum --check --strict ./*.sha256
+
+package-macos:
+  extends: .release-target
+  variables:
+    PLATFORM: macos
+    TUI_TARGET: ${CPU}-apple-darwin
+    GUI_TARGET: ${CPU}-apple-darwin
+  script:
+    - test -s gui/dist/index.html
+    - curl --disable --fail --silent --show-error --location --output "cargo-tauri-$ARCH.zip" "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.13.0/cargo-tauri-$GUI_TARGET.zip"
+    - echo "afc5a3ac0bf7f598048ac185bbd86a287eb38b565ab39794de2cd121a4f6626c  cargo-tauri-amd64.zip" > tauri-checksums
+    - echo "222e3bf173cb79d80075dcabdc8df6c4def0776bdcd9229893cb410c64b635f4  cargo-tauri-arm64.zip" >> tauri-checksums
+    - grep -F "  cargo-tauri-$ARCH.zip" tauri-checksums | /usr/bin/shasum -a 256 --check --strict
+    - mkdir -p target/tauri-cli
+    - tar -xf "cargo-tauri-$ARCH.zip" -C target/tauri-cli cargo-tauri
+    - export PATH="$CI_PROJECT_DIR/target/tauri-cli:$PATH"
+    - cd gui
+    - cargo tauri build --target "$GUI_TARGET" --bundles app --ci --no-sign --config "{\"version\":\"$KUBESMITH_VERSION\",\"build\":{\"beforeBuildCommand\":null}}" -- --locked
+    - cd "$CI_PROJECT_DIR"
+    - test "$(target/"$TUI_TARGET"/release/kubesmith --version)" = "kubesmith $KUBESMITH_VERSION"
+    - wc -c "target/$TUI_TARGET/release/kubesmith"
+    - mkdir -p "$DIST_DIRECTORY"
+    - COPYFILE_DISABLE=1 tar -czf "$DIST_DIRECTORY/${ARTIFACT_PREFIX}kubesmith-tui-macos-$ARCH.tar.gz" -C "target/$TUI_TARGET/release" kubesmith
+    - mkdir target/dmg
+    - cp -R "gui/src-tauri/target/$GUI_TARGET/release/bundle/macos/Kubesmith.app" target/dmg/
+    - ln -s /Applications target/dmg/Applications
+    - hdiutil create -volname Kubesmith -srcfolder target/dmg -format UDZO "$DIST_DIRECTORY/${ARTIFACT_PREFIX}kubesmith-gui-macos-$ARCH.dmg"
+    - cd "$DIST_DIRECTORY"
+    - hdiutil verify "${ARTIFACT_PREFIX}kubesmith-gui-macos-$ARCH.dmg"
+    - hdiutil attach -readonly -nobrowse -mountpoint "$CI_PROJECT_DIR/mounted" "${ARTIFACT_PREFIX}kubesmith-gui-macos-$ARCH.dmg"
+    - test "$(readlink "$CI_PROJECT_DIR/mounted/Applications")" = /Applications
+    - test "$(plutil -extract CFBundleShortVersionString raw "$CI_PROJECT_DIR/mounted/Kubesmith.app/Contents/Info.plist")" = "$KUBESMITH_VERSION"
+    - test "$("$CI_PROJECT_DIR/mounted/Kubesmith.app/Contents/MacOS/kubesmith-gui" --version)" = "kubesmith-gui $KUBESMITH_VERSION"
+    - hdiutil detach "$CI_PROJECT_DIR/mounted"
+    - test "$(tar -tzf "${ARTIFACT_PREFIX}kubesmith-tui-macos-$ARCH.tar.gz")" = kubesmith
+    - tar -tvzf "${ARTIFACT_PREFIX}kubesmith-tui-macos-$ARCH.tar.gz" | grep '^-..x'
+    - /usr/bin/shasum -a 256 "${ARTIFACT_PREFIX}kubesmith-tui-macos-$ARCH.tar.gz" > "${ARTIFACT_PREFIX}kubesmith-tui-macos-$ARCH.tar.gz.sha256"
+    - /usr/bin/shasum -a 256 "${ARTIFACT_PREFIX}kubesmith-gui-macos-$ARCH.dmg" > "${ARTIFACT_PREFIX}kubesmith-gui-macos-$ARCH.dmg.sha256"
+    - /usr/bin/shasum -a 256 --check --strict ./*.sha256
+  after_script:
+    - test ! -d "$CI_PROJECT_DIR/mounted/Kubesmith.app" || hdiutil detach "$CI_PROJECT_DIR/mounted"
+
+package-windows:
+  extends: .release-target
+  variables:
+    PLATFORM: windows
+    TUI_TARGET: ${CPU}-pc-windows-msvc
+    GUI_TARGET: ${CPU}-pc-windows-msvc
+  script:
+    - if ((Get-Item gui/dist/index.html -ErrorAction Stop).Length -eq 0) { throw "Empty frontend" }
+    - cargo build --manifest-path gui/src-tauri/Cargo.toml --release --locked --target "$GUI_TARGET" --features tauri/custom-protocol
+    - '& "target/$TUI_TARGET/release/kubesmith.exe" --version | findstr.exe /l /x /c:"kubesmith $KUBESMITH_VERSION"'
+    - if ((Get-Item "gui/src-tauri/target/$GUI_TARGET/release/kubesmith-gui.exe").VersionInfo.ProductVersion -cne $KUBESMITH_VERSION) { throw "Invalid desktop version" }
+    - Get-Item "target/$TUI_TARGET/release/kubesmith.exe" | Select-Object Name, Length
+    - New-Item -ItemType Directory -Path "$DIST_DIRECTORY" -Force
+    - tar.exe --format zip -cf "$DIST_DIRECTORY/${ARTIFACT_PREFIX}kubesmith-tui-windows-$ARCH.zip" -C "target/$TUI_TARGET/release" kubesmith.exe
+    - tar.exe --format zip -cf "$DIST_DIRECTORY/${ARTIFACT_PREFIX}kubesmith-gui-windows-$ARCH.zip" -C "gui/src-tauri/target/$GUI_TARGET/release" kubesmith-gui.exe
+    - Set-Location "$DIST_DIRECTORY"
+    - if ((tar.exe -tf "${ARTIFACT_PREFIX}kubesmith-tui-windows-$ARCH.zip" | Out-String).Trim() -cne "kubesmith.exe") { throw "Invalid terminal ZIP" }
+    - if ((tar.exe -tf "${ARTIFACT_PREFIX}kubesmith-gui-windows-$ARCH.zip" | Out-String).Trim() -cne "kubesmith-gui.exe") { throw "Invalid desktop ZIP" }
+    - $TUI_HASH = (Get-FileHash -Algorithm SHA256 "${ARTIFACT_PREFIX}kubesmith-tui-windows-$ARCH.zip").Hash.ToLowerInvariant()
+    - $GUI_HASH = (Get-FileHash -Algorithm SHA256 "${ARTIFACT_PREFIX}kubesmith-gui-windows-$ARCH.zip").Hash.ToLowerInvariant()
+    - Set-Content -NoNewline -Encoding ascii -Path "${ARTIFACT_PREFIX}kubesmith-tui-windows-$ARCH.zip.sha256" -Value "$TUI_HASH  ${ARTIFACT_PREFIX}kubesmith-tui-windows-$ARCH.zip`n"
+    - Set-Content -NoNewline -Encoding ascii -Path "${ARTIFACT_PREFIX}kubesmith-gui-windows-$ARCH.zip.sha256" -Value "$GUI_HASH  ${ARTIFACT_PREFIX}kubesmith-gui-windows-$ARCH.zip`n"

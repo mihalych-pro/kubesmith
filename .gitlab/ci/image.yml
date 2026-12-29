@@ -1,0 +1,71 @@
+# Use a private Docker configuration for each shell job.
+.registry-job:
+  extends: .on-trusted-tag
+  variables:
+    DOCKER_CONFIG: $CI_PROJECT_DIR/.docker-$CI_JOB_ID
+  before_script:
+    - test "v$KUBESMITH_VERSION" = "$CI_COMMIT_TAG"
+    - test "$KUBESMITH_REVISION" = "$CI_COMMIT_SHA"
+    - mkdir -m 700 "$DOCKER_CONFIG"
+    - curl --disable --fail --silent --show-error --location --output "jq-linux-$ARCH" "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-$ARCH"
+    - echo "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f  jq-linux-amd64" > jq-checksums
+    - echo "8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309  jq-linux-arm64" >> jq-checksums
+    - grep --fixed-strings "  jq-linux-$ARCH" jq-checksums | sha256sum --check --strict
+    - mv "jq-linux-$ARCH" "$DOCKER_CONFIG/jq"
+    - chmod +x "$DOCKER_CONFIG/jq"
+    - export PATH="$DOCKER_CONFIG:$PATH"
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" --username "$CI_REGISTRY_USER" --password-stdin
+
+stage-image:
+  extends: .registry-job
+  stage: stage-image
+  variables:
+    ARCH: amd64
+  tags: ["${KUBESMITH_BUILD_TAG_PREFIX}-oci-amd64"]
+  needs: [version, package-linux]
+  script:
+    - cd dist/linux/amd64
+    - sha256sum --check --strict kubesmith-tui-linux-amd64.tar.gz.sha256
+    - cd ../arm64
+    - sha256sum --check --strict kubesmith-tui-linux-arm64.tar.gz.sha256
+    - cd "$CI_PROJECT_DIR"
+    - mkdir -p image/amd64 image/arm64
+    - tar -xzf dist/linux/amd64/kubesmith-tui-linux-amd64.tar.gz -C image/amd64
+    - tar -xzf dist/linux/arm64/kubesmith-tui-linux-arm64.tar.gz -C image/arm64
+    - docker buildx create --name "kubesmith-$CI_JOB_ID" --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
+    - docker buildx build --builder "kubesmith-$CI_JOB_ID" --platform linux/amd64,linux/arm64 --file Dockerfile --provenance=false --sbom=false --label org.opencontainers.image.source="$CI_PROJECT_URL" --label org.opencontainers.image.revision="$CI_COMMIT_SHA" --label org.opencontainers.image.version="$KUBESMITH_VERSION" --metadata-file metadata.json --output "type=image,name=$CI_REGISTRY_IMAGE,push-by-digest=true,push=true,oci-mediatypes=true" image
+    - IMAGE_DIGEST=$(jq --exit-status --raw-output '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' metadata.json)
+    - printf 'Staged %s@%s\n' "$CI_REGISTRY_IMAGE" "$IMAGE_DIGEST"
+    - docker buildx imagetools inspect --raw "$CI_REGISTRY_IMAGE@$IMAGE_DIGEST" > index.json
+    - jq --exit-status '.mediaType == "application/vnd.oci.image.index.v1+json" and ([.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"])' index.json
+    - printf 'IMAGE_DIGEST=%s\n' "$IMAGE_DIGEST" > image.env
+  after_script:
+    - docker buildx rm "kubesmith-$CI_JOB_ID" || true
+    - rm -rf "$CI_PROJECT_DIR/.docker-$CI_JOB_ID"
+  artifacts:
+    reports:
+      dotenv: image.env
+
+smoke-image:
+  extends: .registry-job
+  stage: smoke-image
+  parallel:
+    matrix:
+      - ARCH: [amd64, arm64]
+  tags:
+    - ${KUBESMITH_BUILD_TAG_PREFIX}-oci-${ARCH}
+  needs: [version, release-frontend, stage-image]
+  script:
+    - docker run --detach --name "kubesmith-$CI_JOB_ID" --platform "linux/$ARCH" --env KUBESMITH_WEB_PASSWORD=fictional-smoke-password --publish 127.0.0.1::8820 "$CI_REGISTRY_IMAGE@$IMAGE_DIGEST"
+    - docker inspect "kubesmith-$CI_JOB_ID" | jq --exit-status --arg version "$KUBESMITH_VERSION" --arg revision "$CI_COMMIT_SHA" '.[0].Config | .User == "65532:65532" and .Labels["org.opencontainers.image.version"] == $version and .Labels["org.opencontainers.image.revision"] == $revision'
+    - SERVER=$(docker port "kubesmith-$CI_JOB_ID" 8820/tcp)
+    - curl --disable --user :fictional-smoke-password --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 --fail --silent --show-error "http://$SERVER/healthz" | grep -Fx ok
+    - curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://$SERVER/api/app-info" | jq --exit-status --arg version "$KUBESMITH_VERSION" '. == {name:"kubesmith",version:$version}'
+    - curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://$SERVER/" | cmp - gui/dist/index.html
+    - curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://$SERVER/assets/$(basename gui/dist/assets/index-*.js)" | cmp - gui/dist/assets/index-*.js
+    - curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://$SERVER/assets/$(basename gui/dist/assets/index-*.css)" | cmp - gui/dist/assets/index-*.css
+    - docker stop --signal SIGTERM --timeout 15 "kubesmith-$CI_JOB_ID"
+    - test "$(docker wait "kubesmith-$CI_JOB_ID")" = 0
+  after_script:
+    - docker rm --force "kubesmith-$CI_JOB_ID" || true
+    - rm -rf "$CI_PROJECT_DIR/.docker-$CI_JOB_ID"

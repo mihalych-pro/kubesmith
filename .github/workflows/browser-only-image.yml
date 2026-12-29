@@ -96,6 +96,7 @@ jobs:
         with:
           driver-opts: image=moby/buildkit:v0.35.2
       - name: Build and publish the multi-architecture image
+        id: build
         uses: docker/build-push-action@v7.4.0 # v7.4.0
         with:
           context: .
@@ -107,13 +108,14 @@ jobs:
             org.opencontainers.image.source=https://github.com/mihalych-pro/kubesmith
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ env.KUBESMITH_VERSION }}
-          metadata-file: metadata.json
           tags: ${{ env.IMAGE }}:browser-only-${{ env.KUBESMITH_VERSION }}
           push: true
       - name: Verify the image index
         id: index
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          DIGEST=$(jq --exit-status --raw-output '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' metadata.json)
+          test -n "$DIGEST"
           docker buildx imagetools inspect --raw "$IMAGE@$DIGEST" > index.json
           jq --exit-status '.mediaType == "application/vnd.oci.image.index.v1+json" and ([.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"])' index.json
           jq --exit-status -r '.manifests[] | .digest | select(test("^sha256:[0-9a-f]{64}$"))' index.json > platform-digests

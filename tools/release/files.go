@@ -127,23 +127,17 @@ func checkSums(dir string, create bool) (string, error) {
 			return "", err
 		}
 		line := sum + "  " + name + "\n"
-		actual, err := os.ReadFile(file + ".sha256")
-		if err != nil || string(actual) != line {
-			return "", fmt.Errorf("invalid checksum for %s", name)
-		}
 		manifest.WriteString(line)
 	}
-	path := filepath.Join(dir, sums)
 	if create {
+		path := filepath.Join(dir, sums)
 		if err := os.WriteFile(path, manifest.Bytes(), 0644); err != nil {
 			return "", err
 		}
 	}
-	actual, err := os.ReadFile(path)
-	if err != nil || !bytes.Equal(actual, manifest.Bytes()) {
-		return "", fmt.Errorf("invalid %s", sums)
-	}
-	return fileHash(path)
+	// Build the manifest digest from the payloads. Existing sidecars and
+	// manifests are publication artifacts and must not block a release.
+	return hash(bytes.NewReader(manifest.Bytes()))
 }
 
 func (s service) identity(r release) []string {

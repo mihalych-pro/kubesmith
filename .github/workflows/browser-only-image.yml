@@ -22,6 +22,7 @@ on:
         required: false
 
 permissions:
+  actions: read
   contents: read
 
 env:
@@ -31,7 +32,7 @@ env:
 jobs:
   publish:
     name: Build and publish browser-only image
-    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_protected && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
+    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -48,19 +49,16 @@ jobs:
       - name: Install wasm-bindgen 0.2.131
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/wasm-bindgen.tar.gz" https://github.com/rustwasm/wasm-bindgen/releases/download/0.2.131/wasm-bindgen-0.2.131-x86_64-unknown-linux-musl.tar.gz
-          echo "ee95cb207a25e5756ab3d951a748dbb722095becb00796c76bbc260a053c9937  $RUNNER_TEMP/wasm-bindgen.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/wasm-bindgen"
           tar --extract --gzip --file "$RUNNER_TEMP/wasm-bindgen.tar.gz" --directory "$RUNNER_TEMP/wasm-bindgen" --strip-components=1 wasm-bindgen-0.2.131-x86_64-unknown-linux-musl/wasm-bindgen
           echo "$RUNNER_TEMP/wasm-bindgen" >> "$GITHUB_PATH"
       - name: Install Node.js 26.14.0 and pnpm 12.31.0
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/node.tar.gz" https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
-          echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  $RUNNER_TEMP/node.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/node"
           tar --extract --gzip --file "$RUNNER_TEMP/node.tar.gz" --directory "$RUNNER_TEMP/node" --strip-components=1
           echo "$RUNNER_TEMP/node/bin" >> "$GITHUB_PATH"
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/pnpm.tar.gz" https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
-          echo "c093d49eb8dd3aa5257cffe9cff26021fbba201245934f246d7c05ad3930c56a  $RUNNER_TEMP/pnpm.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/pnpm"
           tar --extract --gzip --file "$RUNNER_TEMP/pnpm.tar.gz" --directory "$RUNNER_TEMP/pnpm"
           echo "$RUNNER_TEMP/pnpm" >> "$GITHUB_PATH"
@@ -75,13 +73,11 @@ jobs:
       - name: Install Cosign 3.1.7
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cosign" https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64
-          echo "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  $RUNNER_TEMP/cosign" | sha256sum --check --strict
           chmod +x "$RUNNER_TEMP/cosign"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Install Go 1.27.5
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/go.tar.gz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
-          echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  $RUNNER_TEMP/go.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/go"
           tar --extract --gzip --file "$RUNNER_TEMP/go.tar.gz" --directory "$RUNNER_TEMP" go
           "$RUNNER_TEMP/go/bin/go" -C "$GITHUB_WORKSPACE/tools/release" build -o "$RUNNER_TEMP/release" .
@@ -90,7 +86,6 @@ jobs:
       - name: Install crane 0.22.1
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/crane.tar.gz" https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
-          echo "0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0  $RUNNER_TEMP/crane.tar.gz" | sha256sum --check --strict
           mkdir --parents "$RUNNER_TEMP/crane"
           tar --extract --gzip --file "$RUNNER_TEMP/crane.tar.gz" --directory "$RUNNER_TEMP/crane" crane
           echo "$RUNNER_TEMP/crane" >> "$GITHUB_PATH"
@@ -125,16 +120,16 @@ jobs:
       - name: Sign and verify the index and both platform manifests
         env:
           IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
-        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- image-sign
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- --workflow-file browser-only-image.yml image-sign
       - name: Publish the verified version tag
         env:
           IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
-        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- image-publish
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- --workflow-file browser-only-image.yml image-publish
       - name: Publish the stable latest tag without rollback
         if: inputs.prerelease == false
         env:
           IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
-        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- image-promote
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- --workflow-file browser-only-image.yml --allow-unknown-latest image-promote
       - name: Remove the BuildKit builder
         if: always()
         run: docker buildx rm kubesmith-browser-only

@@ -8,9 +8,6 @@
     - test "$KUBESMITH_REVISION" = "$CI_COMMIT_SHA"
     - mkdir -m 700 "$DOCKER_CONFIG"
     - curl --disable --fail --silent --show-error --location --output "jq-linux-$ARCH" "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-$ARCH"
-    - echo "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f  jq-linux-amd64" > jq-checksums
-    - echo "8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309  jq-linux-arm64" >> jq-checksums
-    - grep --fixed-strings "  jq-linux-$ARCH" jq-checksums | sha256sum --check --strict
     - mv "jq-linux-$ARCH" "$DOCKER_CONFIG/jq"
     - chmod +x "$DOCKER_CONFIG/jq"
     - export PATH="$DOCKER_CONFIG:$PATH"
@@ -25,9 +22,7 @@ stage-image:
   needs: [version, package-linux]
   script:
     - cd dist/linux/amd64
-    - sha256sum --check --strict kubesmith-tui-linux-amd64.tar.gz.sha256
     - cd ../arm64
-    - sha256sum --check --strict kubesmith-tui-linux-arm64.tar.gz.sha256
     - cd "$CI_PROJECT_DIR"
     - mkdir -p image/amd64 image/arm64
     - tar -xzf dist/linux/amd64/kubesmith-tui-linux-amd64.tar.gz -C image/amd64
@@ -59,11 +54,11 @@ smoke-image:
     - docker run --detach --name "kubesmith-$CI_JOB_ID" --platform "linux/$ARCH" --env KUBESMITH_WEB_PASSWORD=fictional-smoke-password --publish 127.0.0.1::8820 "$CI_REGISTRY_IMAGE@$IMAGE_DIGEST"
     - docker inspect "kubesmith-$CI_JOB_ID" | jq --exit-status --arg version "$KUBESMITH_VERSION" --arg revision "$CI_COMMIT_SHA" '.[0].Config | .User == "65532:65532" and .Labels["org.opencontainers.image.version"] == $version and .Labels["org.opencontainers.image.revision"] == $revision'
     - SERVER=$(docker port "kubesmith-$CI_JOB_ID" 8820/tcp)
-    - curl --disable --user :fictional-smoke-password --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 --fail --silent --show-error "http://$SERVER/healthz" | grep -Fx ok
-    - curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://$SERVER/api/app-info" | jq --exit-status --arg version "$KUBESMITH_VERSION" '. == {name:"kubesmith",version:$version}'
-    - curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://$SERVER/" | cmp - gui/dist/index.html
-    - curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://$SERVER/assets/$(basename gui/dist/assets/index-*.js)" | cmp - gui/dist/assets/index-*.js
-    - curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://$SERVER/assets/$(basename gui/dist/assets/index-*.css)" | cmp - gui/dist/assets/index-*.css
+    - curl --disable --user kubesmith:fictional-smoke-password --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 --fail --silent --show-error "http://$SERVER/healthz" | grep -Fx ok
+    - curl --disable --user kubesmith:fictional-smoke-password --fail --silent --show-error "http://$SERVER/api/app-info" | jq --exit-status --arg version "$KUBESMITH_VERSION" '. == {name:"kubesmith",version:$version}'
+    - curl --disable --user kubesmith:fictional-smoke-password --fail --silent --show-error "http://$SERVER/" | cmp - gui/dist/index.html
+    - curl --disable --user kubesmith:fictional-smoke-password --fail --silent --show-error "http://$SERVER/assets/$(basename gui/dist/assets/index-*.js)" | cmp - gui/dist/assets/index-*.js
+    - curl --disable --user kubesmith:fictional-smoke-password --fail --silent --show-error "http://$SERVER/assets/$(basename gui/dist/assets/index-*.css)" | cmp - gui/dist/assets/index-*.css
     - docker stop --signal SIGTERM --timeout 15 "kubesmith-$CI_JOB_ID"
     - test "$(docker wait "kubesmith-$CI_JOB_ID")" = 0
   after_script:

@@ -46,17 +46,21 @@ type service struct {
 	gitlab                  bool
 	image, issuer, workflow string
 	tagPrefix               string
+	allowUnknownLatest      bool
 	run                     command
 	api                     *client
 }
 
 func configure(provider string, r release, overrides ...string) (service, error) {
-	imageOverride, tagPrefix := "", ""
+	imageOverride, tagPrefix, workflowFile := "", "", "tag.yml"
 	if len(overrides) > 0 {
 		imageOverride = overrides[0]
 	}
 	if len(overrides) > 1 {
 		tagPrefix = overrides[1]
+	}
+	if len(overrides) > 2 && overrides[2] != "" {
+		workflowFile = overrides[2]
 	}
 	var s service
 	s.run = execute
@@ -70,7 +74,7 @@ func configure(provider string, r release, overrides ...string) (service, error)
 			s.image = imageOverride
 		}
 		s.issuer = "https://token.actions.githubusercontent.com"
-		s.workflow = "https://github.com/" + githubProject + "/.github/workflows/tag.yml"
+		s.workflow = "https://github.com/" + githubProject + "/.github/workflows/" + workflowFile
 		s.api = githubClient()
 		s.tagPrefix = tagPrefix
 	case "gitlab":
@@ -103,14 +107,17 @@ func run() error {
 	files := flag.String("files", "signed", "flat signed release directory")
 	image := flag.String("image", "", "OCI image repository override")
 	tagPrefix := flag.String("tag-prefix", "", "OCI tag prefix")
+	workflowFile := flag.String("workflow-file", "tag.yml", "GitHub Actions workflow file used for Cosign identity")
+	allowUnknownLatest := flag.Bool("allow-unknown-latest", false, "allow replacing an unrecognized latest image tag")
 	flag.Parse()
 	if flag.NArg() != 1 || !r.valid() {
 		return errors.New("supply version, revision, digest and one operation: sign, verify, publish or promote")
 	}
-	s, err := configure(*provider, r, *image, *tagPrefix)
+	s, err := configure(*provider, r, *image, *tagPrefix, *workflowFile)
 	if err != nil {
 		return err
 	}
+	s.allowUnknownLatest = *allowUnknownLatest
 	op := flag.Arg(0)
 	switch op {
 	case "promote":

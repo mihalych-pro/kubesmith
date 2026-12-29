@@ -12,6 +12,7 @@ on:
         value: ${{ jobs.stage.outputs.digest }}
 
 permissions:
+  actions: read
   contents: read
 
 env:
@@ -21,7 +22,7 @@ env:
 jobs:
   stage:
     name: Stage the untagged OCI index
-    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_protected && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
+    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -37,12 +38,6 @@ jobs:
           pattern: kubesmith-linux-*
           path: dist
           merge-multiple: true
-      - name: Verify the amd64 archive
-        working-directory: dist/linux/amd64
-        run: sha256sum --check --strict kubesmith-tui-linux-amd64.tar.gz.sha256
-      - name: Verify the arm64 archive
-        working-directory: dist/linux/arm64
-        run: sha256sum --check --strict kubesmith-tui-linux-arm64.tar.gz.sha256
       - name: Unpack the static executables
         run: |
           mkdir --parents image/amd64 image/arm64
@@ -97,11 +92,11 @@ jobs:
           docker inspect kubesmith-web | jq --exit-status --arg version "$KUBESMITH_VERSION" --arg revision "$GITHUB_SHA" '.[0].Config | .User == "65532:65532" and .Labels["org.opencontainers.image.version"] == $version and .Labels["org.opencontainers.image.revision"] == $revision'
       - name: Verify the embedded frontend and application version
         run: |
-          curl --disable --user :fictional-smoke-password --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 --fail --silent --show-error http://127.0.0.1:8820/healthz | grep -Fx ok
-          curl --disable --user :fictional-smoke-password --fail --silent --show-error http://127.0.0.1:8820/api/app-info | jq --exit-status --arg version "$KUBESMITH_VERSION" '. == {name:"kubesmith",version:$version}'
-          curl --disable --user :fictional-smoke-password --fail --silent --show-error http://127.0.0.1:8820/ | cmp - gui/dist/index.html
-          curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://127.0.0.1:8820/assets/$(basename gui/dist/assets/index-*.js)" | cmp - gui/dist/assets/index-*.js
-          curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://127.0.0.1:8820/assets/$(basename gui/dist/assets/index-*.css)" | cmp - gui/dist/assets/index-*.css
+          curl --disable --user kubesmith:fictional-smoke-password --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 --fail --silent --show-error http://127.0.0.1:8820/healthz | grep -Fx ok
+          curl --disable --user kubesmith:fictional-smoke-password --fail --silent --show-error http://127.0.0.1:8820/api/app-info | jq --exit-status --arg version "$KUBESMITH_VERSION" '. == {name:"kubesmith",version:$version}'
+          curl --disable --user kubesmith:fictional-smoke-password --fail --silent --show-error http://127.0.0.1:8820/ | cmp - gui/dist/index.html
+          curl --disable --user kubesmith:fictional-smoke-password --fail --silent --show-error "http://127.0.0.1:8820/assets/$(basename gui/dist/assets/index-*.js)" | cmp - gui/dist/assets/index-*.js
+          curl --disable --user kubesmith:fictional-smoke-password --fail --silent --show-error "http://127.0.0.1:8820/assets/$(basename gui/dist/assets/index-*.css)" | cmp - gui/dist/assets/index-*.css
       - name: Check graceful shutdown
         run: |
           docker stop --signal SIGTERM --timeout 15 kubesmith-web

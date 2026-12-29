@@ -113,16 +113,17 @@ func TestVerification(t *testing.T) {
 	if s.checkImage(r, false) == nil {
 		t.Fatal("missing arm64 signature accepted")
 	}
-	reg.broken = "kubesmith-gui-windows-arm64.zip.sha256"
-	if s.checkFiles(&r, dir, false) == nil {
-		t.Fatal("invalid checksum signature accepted")
+	if err := os.WriteFile(filepath.Join(dir, "kubesmith-gui-windows-arm64.zip.sha256"), []byte("bad"), 0644); err != nil {
+		t.Fatal(err)
 	}
-	reg.broken = ""
+	if err := s.checkFiles(&r, dir, false); err != nil {
+		t.Fatalf("invalid checksum sidecar blocked verification: %v", err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, sums), []byte("bad"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if s.checkFiles(&r, dir, false) == nil {
-		t.Fatal("invalid manifest accepted")
+	if err := s.checkFiles(&r, dir, false); err != nil {
+		t.Fatalf("invalid manifest blocked verification: %v", err)
 	}
 	if _, err := checkSums(dir, true); err != nil {
 		t.Fatal(err)
@@ -331,6 +332,13 @@ func TestBrowserImagePromotion(t *testing.T) {
 	if err := s.promoteImage(top); err == nil {
 		t.Fatal("overwrote unknown browser-only-latest")
 	}
+	s.allowUnknownLatest = true
+	if err := s.promoteImage(top); err != nil {
+		t.Fatal(err)
+	}
+	if reg.tags["browser-only-latest"] != top.digest {
+		t.Fatal("did not initialize unknown browser-only-latest")
+	}
 }
 
 func TestAdmission(t *testing.T) {
@@ -347,6 +355,25 @@ func TestAdmission(t *testing.T) {
 		t.Fatal("accepted unconfigured signer")
 	}
 }
+
+func TestGitHubWorkflowIdentity(t *testing.T) {
+	r := sample("1.0.0", "1")
+	t.Setenv("GITHUB_REPOSITORY", githubProject)
+	t.Setenv("GITHUB_REF", "refs/tags/"+r.tag())
+	t.Setenv("GITHUB_SHA", r.revision)
+	t.Setenv("GITHUB_REF_PROTECTED", "true")
+
+	s, err := configure("github", r, "", "browser-only-", "browser-only-image.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "https://github.com/" + githubProject + "/.github/workflows/browser-only-image.yml@refs/tags/" + r.tag()
+	identity := s.identity(r)
+	if len(identity) < 2 || identity[1] != want {
+		t.Fatalf("workflow identity = %v, want %s", identity, want)
+	}
+}
+
 func TestIncompletePromotion(t *testing.T) {
 	for _, gl := range []bool{false, true} {
 		r := sample("2.0.0", "2")

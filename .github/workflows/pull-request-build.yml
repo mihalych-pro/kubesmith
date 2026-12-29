@@ -1,0 +1,155 @@
+name: Pull request build
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  PR_PREFIX: pr-${{ github.event.pull_request.number }}-
+  CARGO_TERM_COLOR: always
+
+jobs:
+  binaries:
+    name: Build request binaries
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'ok-to-test') &&
+      contains(github.event.pull_request.labels.*.name, 'ok-to-build')
+    uses: ./.github/workflows/build.yml
+    with:
+      version: 0.0.0-pr.${{ github.event.pull_request.number }}
+      artifact_prefix: pr-${{ github.event.pull_request.number }}-
+    permissions:
+      contents: read
+
+  browser-only-site:
+    name: Build browser-only request site
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'ok-to-test') &&
+      contains(github.event.pull_request.labels.*.name, 'ok-to-build')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Node.js 26.14.0
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/node.tar.gz" https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
+          echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  $RUNNER_TEMP/node.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/node"
+          tar --extract --gzip --file "$RUNNER_TEMP/node.tar.gz" --directory "$RUNNER_TEMP/node" --strip-components=1
+          echo "$RUNNER_TEMP/node/bin" >> "$GITHUB_PATH"
+      - name: Install pnpm 12.31.0
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/pnpm.tar.gz" https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
+          echo "c093d49eb8dd3aa5257cffe9cff26021fbba201245934f246d7c05ad3930c56a  $RUNNER_TEMP/pnpm.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/pnpm"
+          tar --extract --gzip --file "$RUNNER_TEMP/pnpm.tar.gz" --directory "$RUNNER_TEMP/pnpm"
+          echo "$RUNNER_TEMP/pnpm" >> "$GITHUB_PATH"
+      - name: Install wasm-bindgen 0.2.131
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/wasm-bindgen.tar.gz" https://github.com/rustwasm/wasm-bindgen/releases/download/0.2.131/wasm-bindgen-0.2.131-x86_64-unknown-linux-musl.tar.gz
+          echo "ee95cb207a25e5756ab3d951a748dbb722095becb00796c76bbc260a053c9937  $RUNNER_TEMP/wasm-bindgen.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/wasm-bindgen"
+          tar --extract --gzip --file "$RUNNER_TEMP/wasm-bindgen.tar.gz" --directory "$RUNNER_TEMP/wasm-bindgen" --strip-components=1 wasm-bindgen-0.2.131-x86_64-unknown-linux-musl/wasm-bindgen
+          echo "$RUNNER_TEMP/wasm-bindgen" >> "$GITHUB_PATH"
+      - name: Install the pinned toolchain
+        run: |
+          rustup toolchain install
+          rustup target add wasm32-unknown-unknown
+      - name: Install the frontend dependencies
+        run: pnpm --dir gui install --frozen-lockfile
+      - name: Build the browser-only core
+        run: |
+          cargo build --locked --package kubesmith-browser-core --release --target wasm32-unknown-unknown
+          mkdir --parents gui/src/generated/browser-core
+          wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
+      - name: Build the browser-only site
+        run: pnpm --dir gui run build:browser-only
+      - uses: actions/upload-artifact@v7.0.2 # v7.0.2
+        with:
+          name: pr-${{ github.event.pull_request.number }}-browser-only-site
+          path: gui/dist/browser-only
+          if-no-files-found: error
+          retention-days: 7
+
+  server-image:
+    name: Publish request server image
+    needs: binaries
+    if: >-
+      needs.binaries.result == 'success' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'ok-to-test') &&
+      contains(github.event.pull_request.labels.*.name, 'ok-to-build')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # Publish the same-repository request image.
+    env:
+      IMAGE: ghcr.io/mihalych-pro/kubesmith
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2 # v8.0.2
+        with:
+          pattern: pr-${{ github.event.pull_request.number }}-kubesmith-linux-*
+          path: dist
+          merge-multiple: true
+      - name: Verify the Linux archives
+        run: |
+          sha256sum --check --strict dist/linux/amd64/kubesmith-tui-linux-amd64.tar.gz.sha256
+          sha256sum --check --strict dist/linux/arm64/kubesmith-tui-linux-arm64.tar.gz.sha256
+      - name: Unpack the static executables
+        run: |
+          mkdir --parents image/amd64 image/arm64
+          tar --extract --gzip --file dist/linux/amd64/kubesmith-tui-linux-amd64.tar.gz --directory image/amd64
+          tar --extract --gzip --file dist/linux/arm64/kubesmith-tui-linux-arm64.tar.gz --directory image/arm64
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Build and publish the request image
+        run: |
+          docker buildx create --name "kubesmith-pr-$PR_NUMBER" --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
+          docker buildx build --builder "kubesmith-pr-$PR_NUMBER" --platform linux/amd64,linux/arm64 --file Dockerfile --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/mihalych-pro/kubesmith --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.version="0.0.0-pr.$PR_NUMBER" --tag "$IMAGE:pr-$PR_NUMBER" --push image
+          docker buildx rm "kubesmith-pr-$PR_NUMBER"
+
+  browser-only-image:
+    name: Publish browser-only request image
+    needs: browser-only-site
+    if: >-
+      needs.browser-only-site.result == 'success' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'ok-to-test') &&
+      contains(github.event.pull_request.labels.*.name, 'ok-to-build')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # Publish the same-repository request image.
+    env:
+      IMAGE: ghcr.io/mihalych-pro/kubesmith
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2 # v8.0.2
+        with:
+          name: pr-${{ github.event.pull_request.number }}-browser-only-site
+          path: gui/dist/browser-only
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Build and publish the browser-only request image
+        run: |
+          docker buildx create --name "kubesmith-browser-only-pr-$PR_NUMBER" --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
+          docker buildx build --builder "kubesmith-browser-only-pr-$PR_NUMBER" --platform linux/amd64,linux/arm64 --file Dockerfile.browser-only --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/mihalych-pro/kubesmith --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.version="0.0.0-pr.$PR_NUMBER" --tag "$IMAGE:browser-only-pr-$PR_NUMBER" --push .
+          docker buildx rm "kubesmith-browser-only-pr-$PR_NUMBER"

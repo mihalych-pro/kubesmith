@@ -1,0 +1,46 @@
+name: Schema drift
+
+# Compare the pinned client-go schema and localized help on a weekly schedule.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: schema-drift
+  cancel-in-progress: false
+
+jobs:
+  schema-drift:
+    name: schema drift
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Go 1.27.5
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/go.tar.gz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+          echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  $RUNNER_TEMP/go.tar.gz" | sha256sum --check --strict
+          tar --extract --gzip --file "$RUNNER_TEMP/go.tar.gz" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
+      - name: Write schema drift report
+        id: drift
+        continue-on-error: true
+        run: go -C tools/schemagen run . -mode drift -overlay ../../schema/overlay.yaml -schema ../../schema/kubeconfig.openapi.yaml > "$RUNNER_TEMP/schema-drift.txt"
+      - name: Check localized schema help
+        run: go -C tools/schemagen run . -mode help-check -schema ../../schema/kubeconfig.openapi.yaml -help-dir ../../schema/i18n
+      - name: Upload schema drift report
+        uses: actions/upload-artifact@v7.0.2 # v7.0.2
+        if: always()
+        with:
+          name: schema-drift-report
+          path: ${{ runner.temp }}/schema-drift.txt
+          if-no-files-found: error
+      - name: Fail when schema drift is reported
+        env:
+          DRIFT_OUTCOME: ${{ steps.drift.outcome }}
+        run: test "$DRIFT_OUTCOME" = success

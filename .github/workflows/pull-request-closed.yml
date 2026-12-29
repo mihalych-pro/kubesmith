@@ -1,0 +1,60 @@
+name: Pull request cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-cleanup-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  artifacts:
+    name: Delete request artifacts
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write # Delete request workflow artifacts.
+      contents: read
+    env:
+      ARTIFACT_PREFIX: pr-${{ github.event.pull_request.number }}-
+    steps:
+      - name: Delete request artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.name | startswith(env.ARTIFACT_PREFIX)) | .id' | xargs --no-run-if-empty --replace gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/{}"
+
+  server-image:
+    name: Delete request server image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # Delete the request GHCR version.
+    env:
+      IMAGE_TAG: pr-${{ github.event.pull_request.number }}
+    steps:
+      - name: Delete the request GHCR version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/kubesmith/versions?per_page=100" --jq '.[] | select(.metadata.container.tags[]? == env.IMAGE_TAG) | .id' > "$RUNNER_TEMP/server-package-versions" || true
+          xargs --no-run-if-empty --replace gh api --method DELETE "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/kubesmith/versions/{}" < "$RUNNER_TEMP/server-package-versions"
+
+  browser-only-image:
+    name: Delete browser-only request image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # Delete the browser-only GHCR version.
+    env:
+      IMAGE_TAG: browser-only-pr-${{ github.event.pull_request.number }}
+    steps:
+      - name: Delete the browser-only GHCR version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/kubesmith/versions?per_page=100" --jq '.[] | select(.metadata.container.tags[]? == env.IMAGE_TAG) | .id' > "$RUNNER_TEMP/browser-only-package-versions" || true
+          xargs --no-run-if-empty --replace gh api --method DELETE "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/kubesmith/versions/{}" < "$RUNNER_TEMP/browser-only-package-versions"

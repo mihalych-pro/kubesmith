@@ -1,0 +1,9 @@
+rules:
+  # actionlint 1.7.12 rejects the self-repository syntax `uses: $/...` for reusable workflows.
+  # The workflows use `uses: ./...` until actionlint supports the new syntax.
+  self-repository:
+    disable: true
+
+  # Release tags are the project policy for external actions.
+  unpinned-uses:
+    disable: true

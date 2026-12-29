@@ -1,0 +1,140 @@
+name: Browser-only image
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      prerelease:
+        type: boolean
+        required: true
+      registry:
+        type: string
+        required: true
+      image:
+        type: string
+        required: true
+    secrets:
+      registry_username:
+        required: false
+      registry_password:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ${{ inputs.image }}
+  KUBESMITH_VERSION: ${{ inputs.version }}
+
+jobs:
+  publish:
+    name: Build and publish browser-only image
+    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_protected && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # Publish the browser-only image to the selected registry.
+      id-token: write # Obtain the Sigstore identity for the image signature.
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain and WASM target
+        run: |
+          rustup toolchain install
+          rustup target add wasm32-unknown-unknown
+      - name: Install wasm-bindgen 0.2.131
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/wasm-bindgen.tar.gz" https://github.com/rustwasm/wasm-bindgen/releases/download/0.2.131/wasm-bindgen-0.2.131-x86_64-unknown-linux-musl.tar.gz
+          echo "ee95cb207a25e5756ab3d951a748dbb722095becb00796c76bbc260a053c9937  $RUNNER_TEMP/wasm-bindgen.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/wasm-bindgen"
+          tar --extract --gzip --file "$RUNNER_TEMP/wasm-bindgen.tar.gz" --directory "$RUNNER_TEMP/wasm-bindgen" --strip-components=1 wasm-bindgen-0.2.131-x86_64-unknown-linux-musl/wasm-bindgen
+          echo "$RUNNER_TEMP/wasm-bindgen" >> "$GITHUB_PATH"
+      - name: Install Node.js 26.14.0 and pnpm 12.31.0
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/node.tar.gz" https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
+          echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  $RUNNER_TEMP/node.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/node"
+          tar --extract --gzip --file "$RUNNER_TEMP/node.tar.gz" --directory "$RUNNER_TEMP/node" --strip-components=1
+          echo "$RUNNER_TEMP/node/bin" >> "$GITHUB_PATH"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/pnpm.tar.gz" https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
+          echo "c093d49eb8dd3aa5257cffe9cff26021fbba201245934f246d7c05ad3930c56a  $RUNNER_TEMP/pnpm.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/pnpm"
+          tar --extract --gzip --file "$RUNNER_TEMP/pnpm.tar.gz" --directory "$RUNNER_TEMP/pnpm"
+          echo "$RUNNER_TEMP/pnpm" >> "$GITHUB_PATH"
+      - name: Install frontend dependencies
+        run: pnpm --dir gui install --frozen-lockfile
+      - name: Build the browser-only site
+        run: |
+          cargo build --locked --package kubesmith-browser-core --release --target wasm32-unknown-unknown
+          mkdir --parents gui/src/generated/browser-core
+          wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
+          pnpm --dir gui run build:browser-only
+      - name: Install Cosign 3.1.7
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cosign" https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64
+          echo "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  $RUNNER_TEMP/cosign" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/cosign"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Install Go 1.27.5
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/go.tar.gz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+          echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  $RUNNER_TEMP/go.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/go"
+          tar --extract --gzip --file "$RUNNER_TEMP/go.tar.gz" --directory "$RUNNER_TEMP" go
+          "$RUNNER_TEMP/go/bin/go" -C "$GITHUB_WORKSPACE/tools/release" build -o "$RUNNER_TEMP/release" .
+          echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Install crane 0.22.1
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/crane.tar.gz" https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
+          echo "0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0  $RUNNER_TEMP/crane.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/crane"
+          tar --extract --gzip --file "$RUNNER_TEMP/crane.tar.gz" --directory "$RUNNER_TEMP/crane" crane
+          echo "$RUNNER_TEMP/crane" >> "$GITHUB_PATH"
+      - name: Log in to GHCR
+        if: inputs.registry == 'ghcr.io'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Log in to Docker Hub
+        if: inputs.registry == 'docker.io'
+        env:
+          REGISTRY_USERNAME: ${{ secrets.registry_username }}
+          REGISTRY_PASSWORD: ${{ secrets.registry_password }}
+        run: |
+          test -n "$REGISTRY_USERNAME"
+          test -n "$REGISTRY_PASSWORD"
+          printf '%s' "$REGISTRY_PASSWORD" | docker login docker.io --username "$REGISTRY_USERNAME" --password-stdin
+      - name: Build and publish the multi-architecture image
+        run: |
+          docker buildx create --name kubesmith-browser-only --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
+          docker buildx build --builder kubesmith-browser-only --platform linux/amd64,linux/arm64 --file Dockerfile.browser-only --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/mihalych-pro/kubesmith --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.version="$KUBESMITH_VERSION" --metadata-file metadata.json --output "type=image,name=$IMAGE,push-by-digest=true,push=true,oci-mediatypes=true" .
+      - name: Verify the image index
+        id: index
+        run: |
+          DIGEST=$(jq --exit-status --raw-output '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' metadata.json)
+          docker buildx imagetools inspect --raw "$IMAGE@$DIGEST" > index.json
+          jq --exit-status '.mediaType == "application/vnd.oci.image.index.v1+json" and ([.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"])' index.json
+          jq --exit-status -r '.manifests[] | .digest | select(test("^sha256:[0-9a-f]{64}$"))' index.json > platform-digests
+          test "$(wc -l < platform-digests)" -eq 2
+          printf 'digest=%s\n' "$DIGEST" >> "$GITHUB_OUTPUT"
+          printf 'Published %s:browser-only-%s at %s\n' "$IMAGE" "$KUBESMITH_VERSION" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+      - name: Sign and verify the index and both platform manifests
+        env:
+          IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- image-sign
+      - name: Publish the verified version tag
+        env:
+          IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- image-publish
+      - name: Publish the stable latest tag without rollback
+        if: inputs.prerelease == false
+        env:
+          IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- image-promote
+      - name: Remove the BuildKit builder
+        if: always()
+        run: docker buildx rm kubesmith-browser-only

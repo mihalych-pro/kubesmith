@@ -1,0 +1,244 @@
+name: Pull request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  workflow-lint:
+    name: workflow lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install zizmor 1.33.1
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/zizmor.tar.gz" https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          echo "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43  $RUNNER_TEMP/zizmor.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/tools"
+          tar --extract --gzip --file "$RUNNER_TEMP/zizmor.tar.gz" --directory "$RUNNER_TEMP/tools" zizmor
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Install actionlint 1.7.12
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/actionlint.tar.gz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/tools"
+          tar --extract --gzip --file "$RUNNER_TEMP/actionlint.tar.gz" --directory "$RUNNER_TEMP/tools" actionlint
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Check workflow syntax with actionlint
+        run: actionlint
+      - name: Audit workflows with zizmor (pinned actions, version comments, permissions, concurrency)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --pedantic .github/workflows
+
+  lint:
+    name: rust lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2.9.3 # v2.9.3
+      - name: Check formatting
+        run: cargo fmt --check
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --locked -- --deny warnings
+      - name: Remove the generated TypeScript types
+        run: rm -r crates/kubesmith-app/bindings
+      - name: Generate the TypeScript types of the command layer
+        run: cargo test --package kubesmith-app --locked
+      - name: Check that the generated TypeScript types are committed
+        run: test -z "$(git status --porcelain --untracked-files=all crates/kubesmith-app/bindings)"
+      - name: Check that the field help and the core texts are complete in every language
+        run: cargo run --locked --package kubesmith-texts-check
+      - name: Export the frontend texts for comparison
+        run: cargo run --locked --package kubesmith-core --example export-ui-texts -- target/gui-ui-texts-check.json
+      - name: Check that the generated frontend texts are current
+        run: cmp gui/src/generated/ui-texts.json target/gui-ui-texts-check.json
+      - name: Install Go 1.27.5
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/go.tar.gz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+          echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  $RUNNER_TEMP/go.tar.gz" | sha256sum --check --strict
+          tar --extract --gzip --file "$RUNNER_TEMP/go.tar.gz" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
+      - name: Check the release tool
+        run: go -C tools/release vet ./...
+      - name: Check the schema generator with go vet
+        run: go -C tools/schemagen vet ./...
+      - name: Run the tests of the schema generator
+        run: go -C tools/schemagen test ./...
+      - name: Generate the kubeconfig schema
+        run: go -C tools/schemagen run . -overlay ../../schema/overlay.yaml -output ../../schema/kubeconfig.openapi.yaml
+      - name: Check that the generated kubeconfig schema is committed
+        run: test -z "$(git status --porcelain --untracked-files=all schema/kubeconfig.openapi.yaml)"
+      - name: Install jv 6.0.3
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/jv.tar.gz" https://github.com/santhosh-tekuri/jsonschema/releases/download/v6.0.3/jv-v6.0.3-linux-amd64.tar.gz
+          echo "36e9ab8481cc8e2cb27c8336decc9abdcbd606b05792ca88d6188e01ec28766b  $RUNNER_TEMP/jv.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/tools"
+          tar --extract --gzip --file "$RUNNER_TEMP/jv.tar.gz" --directory "$RUNNER_TEMP/tools" jv
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      # config/openapi holds the official OpenAPI 3.1 schema files at the paths of their URLs.
+      # The --map option makes jv read these files instead of the URLs, so the check needs no network.
+      - name: Check the kubeconfig schema against OpenAPI 3.1
+        run: jv --map https://spec.openapis.org/oas/3.1/=config/openapi https://spec.openapis.org/oas/3.1/schema-base/2026-11-05 schema/kubeconfig.openapi.yaml
+
+  frontend-lint:
+    name: frontend lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Node.js 26.14.0
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/node.tar.gz" https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
+          echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  $RUNNER_TEMP/node.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/node"
+          tar --extract --gzip --file "$RUNNER_TEMP/node.tar.gz" --directory "$RUNNER_TEMP/node" --strip-components=1
+          echo "$RUNNER_TEMP/node/bin" >> "$GITHUB_PATH"
+      - name: Install pnpm 12.31.0
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/pnpm.tar.gz" https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
+          echo "c093d49eb8dd3aa5257cffe9cff26021fbba201245934f246d7c05ad3930c56a  $RUNNER_TEMP/pnpm.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/pnpm"
+          tar --extract --gzip --file "$RUNNER_TEMP/pnpm.tar.gz" --directory "$RUNNER_TEMP/pnpm"
+          echo "$RUNNER_TEMP/pnpm" >> "$GITHUB_PATH"
+      - name: Install the frontend dependencies
+        run: pnpm --dir gui install --frozen-lockfile
+      - name: Lint the frontend
+        run: pnpm --dir gui lint
+      - name: Check the frontend types
+        run: pnpm --dir gui typecheck
+
+  # These checks read the shell manifest and lockfile and compile nothing,
+  # so the job needs no WebKitGTK packages.
+  gui-shell-checks:
+    name: GUI shell checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install cargo-deny 0.22.3
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-deny.tar.gz" https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
+          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  $RUNNER_TEMP/cargo-deny.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/tools"
+          tar --extract --gzip --file "$RUNNER_TEMP/cargo-deny.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Install cargo-audit 0.23.0
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-audit.tar.gz" https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz
+          echo "4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811  $RUNNER_TEMP/cargo-audit.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/tools"
+          tar --extract --gzip --file "$RUNNER_TEMP/cargo-audit.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-audit-x86_64-unknown-linux-musl-v0.23.0/cargo-audit
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: Check the formatting of the GUI shell
+        run: cargo fmt --check --manifest-path gui/src-tauri/Cargo.toml
+      - name: Check licenses, bans, sources and advisories of the GUI shell
+        run: cargo deny --locked --manifest-path gui/src-tauri/Cargo.toml check
+      - name: Audit the lockfile of the GUI shell
+        run: cargo audit --file gui/src-tauri/Cargo.lock
+      - name: The GUI shell has no plugin or client that opens URLs or makes network requests
+        run: cargo deny --locked --manifest-path gui/src-tauri/Cargo.toml --config config/cargo-deny/gui-shell.toml check bans
+      - name: Install jq 1.8.2
+        run: |
+          mkdir --parents "$RUNNER_TEMP/tools"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/tools/jq" https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64
+          echo "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f  $RUNNER_TEMP/tools/jq" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/tools/jq"
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: The GUI shell sets the Content Security Policy default-src 'self'
+        run: jq --exit-status --arg policy "default-src 'self'" '.app.security.csp == $policy' gui/src-tauri/tauri.conf.json
+
+  dependency-rules:
+    name: dependency rules
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install cargo-deny 0.22.3
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-deny.tar.gz" https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
+          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  $RUNNER_TEMP/cargo-deny.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/tools"
+          tar --extract --gzip --file "$RUNNER_TEMP/cargo-deny.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: kubesmith-core has no UI, HTTP, runtime or webview crate
+        run: cargo deny --locked --manifest-path crates/kubesmith-core/Cargo.toml --config config/cargo-deny/core.toml check bans
+      - name: kubesmith-tui has the HTTP server
+        run: cargo tree --locked --package kubesmith-tui --edges normal --prefix none --target all | grep --extended-regexp '^axum '
+
+  no-gui-rule:
+    name: no GUI crate (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-unknown-linux-musl
+          - aarch64-unknown-linux-musl
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install cargo-deny 0.22.3
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-deny.tar.gz" https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
+          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  $RUNNER_TEMP/cargo-deny.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/tools"
+          tar --extract --gzip --file "$RUNNER_TEMP/cargo-deny.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: kubesmith-tui has no GUI crate for the target
+        env:
+          TARGET: ${{ matrix.target }}
+        run: cargo deny --locked --manifest-path crates/kubesmith-tui/Cargo.toml --target "$TARGET" --config config/cargo-deny/no-gui.toml check bans
+
+  supply-chain:
+    name: supply chain
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install cargo-deny 0.22.3
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-deny.tar.gz" https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
+          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  $RUNNER_TEMP/cargo-deny.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/tools"
+          tar --extract --gzip --file "$RUNNER_TEMP/cargo-deny.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-deny-0.22.3-x86_64-unknown-linux-musl/cargo-deny
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Install cargo-audit 0.23.0
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cargo-audit.tar.gz" https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz
+          echo "4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811  $RUNNER_TEMP/cargo-audit.tar.gz" | sha256sum --check --strict
+          mkdir --parents "$RUNNER_TEMP/tools"
+          tar --extract --gzip --file "$RUNNER_TEMP/cargo-audit.tar.gz" --directory "$RUNNER_TEMP/tools" --strip-components=1 cargo-audit-x86_64-unknown-linux-musl-v0.23.0/cargo-audit
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: Check licenses, bans, sources and advisories
+        run: cargo deny --locked check
+      - name: Audit Cargo.lock
+        run: cargo audit

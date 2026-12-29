@@ -1,0 +1,108 @@
+name: Image
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+    outputs:
+      digest:
+        description: OCI index digest
+        value: ${{ jobs.stage.outputs.digest }}
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/mihalych-pro/kubesmith
+  KUBESMITH_VERSION: ${{ inputs.version }}
+
+jobs:
+  stage:
+    name: Stage the untagged OCI index
+    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_protected && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # Upload manifests and their index by digest.
+    outputs:
+      digest: ${{ steps.index.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2 # v8.0.2
+        with:
+          pattern: kubesmith-linux-*
+          path: dist
+          merge-multiple: true
+      - name: Verify the amd64 archive
+        working-directory: dist/linux/amd64
+        run: sha256sum --check --strict kubesmith-tui-linux-amd64.tar.gz.sha256
+      - name: Verify the arm64 archive
+        working-directory: dist/linux/arm64
+        run: sha256sum --check --strict kubesmith-tui-linux-arm64.tar.gz.sha256
+      - name: Unpack the static executables
+        run: |
+          mkdir --parents image/amd64 image/arm64
+          tar --extract --gzip --file dist/linux/amd64/kubesmith-tui-linux-amd64.tar.gz --directory image/amd64
+          tar --extract --gzip --file dist/linux/arm64/kubesmith-tui-linux-arm64.tar.gz --directory image/arm64
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Upload the index without a tag
+        run: |
+          docker buildx create --name kubesmith --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
+          docker buildx build --builder kubesmith --platform linux/amd64,linux/arm64 --file Dockerfile --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/mihalych-pro/kubesmith --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.version="$KUBESMITH_VERSION" --metadata-file metadata.json --output "type=image,name=$IMAGE,push-by-digest=true,push=true,oci-mediatypes=true" image
+      - name: Check both platform manifests
+        id: index
+        run: |
+          DIGEST=$(jq --exit-status --raw-output '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' metadata.json)
+          docker buildx imagetools inspect --raw "$IMAGE@$DIGEST" > index.json
+          jq --exit-status '.mediaType == "application/vnd.oci.image.index.v1+json" and ([.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"])' index.json
+          printf 'digest=%s\n' "$DIGEST" >> "$GITHUB_OUTPUT"
+          printf 'Staged %s@%s\n' "$IMAGE" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    name: Check image (${{ matrix.architecture }})
+    needs: stage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            architecture: amd64
+          - os: ubuntu-24.04-arm
+            architecture: arm64
+    runs-on: ${{ matrix.os }}
+    permissions:
+      packages: read # Pull the exact staged index.
+    env:
+      DIGEST: ${{ needs.stage.outputs.digest }}
+      PLATFORM: linux/${{ matrix.architecture }}
+    steps:
+      - uses: actions/download-artifact@v8.0.2 # v8.0.2
+        with:
+          name: frontend
+          path: gui/dist
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Start the default server
+        run: |
+          docker run --detach --name kubesmith-web --platform "$PLATFORM" --env KUBESMITH_WEB_PASSWORD=fictional-smoke-password --publish 127.0.0.1:8820:8820 "$IMAGE@$DIGEST"
+          docker inspect kubesmith-web | jq --exit-status --arg version "$KUBESMITH_VERSION" --arg revision "$GITHUB_SHA" '.[0].Config | .User == "65532:65532" and .Labels["org.opencontainers.image.version"] == $version and .Labels["org.opencontainers.image.revision"] == $revision'
+      - name: Verify the embedded frontend and application version
+        run: |
+          curl --disable --user :fictional-smoke-password --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 --fail --silent --show-error http://127.0.0.1:8820/healthz | grep -Fx ok
+          curl --disable --user :fictional-smoke-password --fail --silent --show-error http://127.0.0.1:8820/api/app-info | jq --exit-status --arg version "$KUBESMITH_VERSION" '. == {name:"kubesmith",version:$version}'
+          curl --disable --user :fictional-smoke-password --fail --silent --show-error http://127.0.0.1:8820/ | cmp - gui/dist/index.html
+          curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://127.0.0.1:8820/assets/$(basename gui/dist/assets/index-*.js)" | cmp - gui/dist/assets/index-*.js
+          curl --disable --user :fictional-smoke-password --fail --silent --show-error "http://127.0.0.1:8820/assets/$(basename gui/dist/assets/index-*.css)" | cmp - gui/dist/assets/index-*.css
+      - name: Check graceful shutdown
+        run: |
+          docker stop --signal SIGTERM --timeout 15 kubesmith-web
+          test "$(docker wait kubesmith-web)" = 0

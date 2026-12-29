@@ -1,0 +1,173 @@
+name: Tag
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Validate version
+    if: github.event.deleted == false
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ contains(github.ref_name, '-') }}
+    steps:
+      - name: Validate the release tag
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          printf '%s\n' "$TAG" | LC_ALL=C grep --extended-regexp '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$'
+          printf 'version=%s\n' "${TAG#v}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build release packages
+    needs: version
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  image:
+    name: Stage and test the OCI index
+    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_protected
+    needs: [version, build]
+    permissions:
+      contents: read
+      packages: write # Stage the index by digest in GHCR.
+    uses: ./.github/workflows/image.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  browser-only-ghcr:
+    name: Publish browser-only image to GHCR
+    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_protected
+    needs: version
+    permissions:
+      contents: read
+      packages: write # Publish the browser-only image to GHCR.
+      id-token: write # Obtain the Sigstore identity for the image signature.
+    uses: ./.github/workflows/browser-only-image.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
+      registry: ghcr.io
+      image: ghcr.io/mihalych-pro/kubesmith
+
+  browser-only-dockerhub:
+    name: Publish browser-only image to Docker Hub
+    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_protected && vars.KUBESMITH_DOCKERHUB_ENABLED == 'true'
+    needs: version
+    permissions:
+      contents: read
+      id-token: write # Obtain the Sigstore identity for the image signature.
+    uses: ./.github/workflows/browser-only-image.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
+      registry: docker.io
+      image: docker.io/mihalychpro/kubesmith
+    secrets:
+      registry_username: ${{ secrets.DOCKERHUB_USERNAME }}
+      registry_password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  sign:
+    name: Sign and verify files and all three image digests
+    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_protected
+    runs-on: ubuntu-24.04
+    needs: [version, build, image]
+    permissions:
+      contents: read
+      packages: write # Attach signatures to the staged digests.
+      id-token: write # Obtain the signing identity for this tag.
+    env: &release-inputs
+      VERSION: ${{ needs.version.outputs.version }}
+      INDEX: ${{ needs.image.outputs.digest }}
+    steps:
+      - &checkout
+        uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &install
+        name: Install Go, Cosign and crane and compile the publisher
+        run: |
+          mkdir "$RUNNER_TEMP/release-tools"
+          cd "$RUNNER_TEMP/release-tools"
+          curl --fail --silent --show-error --location --output go.tar.gz https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+          echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  go.tar.gz" | sha256sum --check --strict
+          tar --extract --gzip --file go.tar.gz
+          curl --fail --silent --show-error --location --output cosign https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64
+          echo "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  cosign" | sha256sum --check --strict
+          chmod +x cosign
+          curl --fail --silent --show-error --location --output crane.tar.gz https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
+          echo "0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0  crane.tar.gz" | sha256sum --check --strict
+          tar --extract --gzip --file crane.tar.gz crane
+          ./go/bin/go -C "$GITHUB_WORKSPACE/tools/release" build -o "$RUNNER_TEMP/release-tools/release" .
+          echo "$RUNNER_TEMP/release-tools" >> "$GITHUB_PATH"
+      - &login
+        name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - uses: actions/download-artifact@v8.0.2 # v8.0.2
+        with:
+          pattern: kubesmith-*
+          path: dist
+          merge-multiple: true
+      - name: Sign the complete inventory and verify the signatures
+        run: release --provider github --version "$VERSION" --revision "$GITHUB_SHA" --digest "$INDEX" --dist dist --files signed sign
+      - uses: actions/upload-artifact@v7.0.2 # v7.0.2
+        with:
+          name: signed-release
+          path: signed
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Recheck both signature sets and publish the version
+    runs-on: ubuntu-24.04
+    needs: [version, image, sign]
+    permissions:
+      contents: write # Create and complete the release draft.
+      packages: write # Assign the immutable version tag.
+    env: *release-inputs
+    steps:
+      - *checkout
+      - *install
+      - *login
+      - uses: actions/download-artifact@v8.0.2 # v8.0.2
+        with:
+          name: signed-release
+          path: signed
+      - name: Publish the verified files and image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: release --provider github --version "$VERSION" --revision "$GITHUB_SHA" --digest "$INDEX" --files signed publish
+
+  promote:
+    name: Select the highest verified stable version
+    if: needs.version.outputs.prerelease == 'false'
+    needs: [version, image, publish]
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: ghcr-kubesmith-latest
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write # Advance latest by digest.
+    env: *release-inputs
+    steps:
+      - *checkout
+      - *install
+      - *login
+      - name: Reconcile latest against published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: release --provider github --version "$VERSION" --revision "$GITHUB_SHA" --digest "$INDEX" promote

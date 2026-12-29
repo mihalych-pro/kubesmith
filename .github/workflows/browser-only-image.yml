@@ -129,7 +129,7 @@ jobs:
         if: inputs.prerelease == false
         env:
           IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
-        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- --workflow-file browser-only-image.yml image-promote
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- --workflow-file browser-only-image.yml --allow-unknown-latest image-promote
       - name: Remove the BuildKit builder
         if: always()
         run: docker buildx rm kubesmith-browser-only

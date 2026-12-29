@@ -91,7 +91,7 @@ promote-browser-only:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_PROTECTED == "true" && $KUBESMITH_SIGNING_ENABLED == "true" && $CI_COMMIT_TAG =~ /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/'
   script:
-    - release --provider gitlab --version "$KUBESMITH_VERSION" --revision "$CI_COMMIT_SHA" --digest "$BROWSER_ONLY_DIGEST" --image "$CI_REGISTRY_IMAGE" --tag-prefix browser-only- image-promote
+    - release --provider gitlab --version "$KUBESMITH_VERSION" --revision "$CI_COMMIT_SHA" --digest "$BROWSER_ONLY_DIGEST" --image "$CI_REGISTRY_IMAGE" --tag-prefix browser-only- --allow-unknown-latest image-promote
 
 publish-release:
   extends: .release-job

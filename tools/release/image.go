@@ -160,7 +160,9 @@ func (s service) promoteImage(r release) error {
 			}
 		}
 		if currentVersion == "" {
-			return fmt.Errorf("refusing to overwrite unknown %s", latest)
+			if !s.allowUnknownLatest {
+				return fmt.Errorf("refusing to overwrite unknown %s", latest)
+			}
 		}
 		if compareStableVersions(currentVersion, r.version) > 0 {
 			return fmt.Errorf("refusing to move %s from %s to %s", latest, currentVersion, r.version)

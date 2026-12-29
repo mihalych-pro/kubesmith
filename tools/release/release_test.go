@@ -331,6 +331,13 @@ func TestBrowserImagePromotion(t *testing.T) {
 	if err := s.promoteImage(top); err == nil {
 		t.Fatal("overwrote unknown browser-only-latest")
 	}
+	s.allowUnknownLatest = true
+	if err := s.promoteImage(top); err != nil {
+		t.Fatal(err)
+	}
+	if reg.tags["browser-only-latest"] != top.digest {
+		t.Fatal("did not initialize unknown browser-only-latest")
+	}
 }
 
 func TestAdmission(t *testing.T) {

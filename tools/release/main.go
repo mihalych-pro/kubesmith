@@ -46,6 +46,7 @@ type service struct {
 	gitlab                  bool
 	image, issuer, workflow string
 	tagPrefix               string
+	allowUnknownLatest      bool
 	run                     command
 	api                     *client
 }
@@ -107,6 +108,7 @@ func run() error {
 	image := flag.String("image", "", "OCI image repository override")
 	tagPrefix := flag.String("tag-prefix", "", "OCI tag prefix")
 	workflowFile := flag.String("workflow-file", "tag.yml", "GitHub Actions workflow file used for Cosign identity")
+	allowUnknownLatest := flag.Bool("allow-unknown-latest", false, "allow replacing an unrecognized latest image tag")
 	flag.Parse()
 	if flag.NArg() != 1 || !r.valid() {
 		return errors.New("supply version, revision, digest and one operation: sign, verify, publish or promote")
@@ -115,6 +117,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	s.allowUnknownLatest = *allowUnknownLatest
 	op := flag.Arg(0)
 	switch op {
 	case "promote":

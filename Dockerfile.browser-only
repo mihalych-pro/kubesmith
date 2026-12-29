@@ -1,0 +1,9 @@
+# Serve the static browser-only editor as the official unprivileged nginx image.
+# nginx 1.31.11-alpine is the current official mainline image on 2026-12-29.
+# Source: https://hub.docker.com/r/nginx/nginx-unprivileged/tags, checked 2026-12-29.
+# The release image is published to ghcr.io/mihalych-pro/kubesmith-browser-only.
+FROM nginx/nginx-unprivileged:1.31.11-alpine
+COPY docker/browser-only/nginx.conf /etc/nginx/conf.d/default.conf
+COPY dist/browser-only /usr/share/nginx/html
+USER 101
+EXPOSE 8080

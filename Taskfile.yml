@@ -1,0 +1,945 @@
+# Local development tasks. Run `task` to list them.
+# Every task runs plain commands. No task calls a script.
+# Pushing images and publishing releases run only in CI. No task here publishes anything.
+version: '3'
+
+tasks:
+  default:
+    desc: List all tasks.
+    silent: true
+    cmds:
+      - task --list
+
+  format:
+    desc: Format all Rust code.
+    cmds:
+      - cargo fmt
+
+  format-check:
+    desc: Check the formatting of all Rust code.
+    cmds:
+      - cargo fmt --check
+
+  lint:
+    desc: Run Clippy and check the kubeconfig schema against OpenAPI 3.1.
+    cmds:
+      - cargo clippy --workspace --all-targets --locked -- --deny warnings
+      - task: schema-lint
+
+  # config/openapi holds the official OpenAPI 3.1 schema files at the paths of their URLs.
+  # The --map option makes jv read these files instead of the URLs, so the check needs no network.
+  schema-lint:
+    desc: Check schema/kubeconfig.openapi.yaml against the official OpenAPI 3.1 schema with Schema Object validation (needs jv).
+    cmds:
+      - jv --map https://spec.openapis.org/oas/3.1/=config/openapi https://spec.openapis.org/oas/3.1/schema-base/2026-11-05 schema/kubeconfig.openapi.yaml
+
+  build:
+    desc: Build the Rust workspace.
+    cmds:
+      - cargo build --workspace --locked
+
+  test-rust-workspace:
+    desc: Run all Rust workspace tests.
+    cmds:
+      - cargo test --workspace --locked
+
+  test-rust:
+    desc: Run Rust tests.
+    deps:
+      - test-rust-workspace
+
+  mcp-test:
+    desc: Test the embedded MCP stdio and Streamable HTTP transports.
+    cmds:
+      - cargo test --package kubesmith-tui --locked mcp
+
+  public-access-test:
+    desc: Test password sources, loopback bind safety and HTTP Basic access for web and network MCP.
+    cmds:
+      - cargo test --package kubesmith-core --locked web_password
+      - cargo test --package kubesmith-web --locked auth::tests
+      - cargo test --package kubesmith-web --locked passwordless_
+
+  test-gui-frontend:
+    desc: Run GUI unit tests.
+    cmds:
+      - pnpm --dir gui test
+
+  test-gui-tauri:
+    desc: Run Tauri host tests.
+    cmds:
+      - cargo test --manifest-path gui/src-tauri/Cargo.toml --locked
+
+  test-gui-browser:
+    desc: Run GUI Playwright tests against the local web server.
+    cmds:
+      - pnpm --dir gui e2e
+
+  test-gui:
+    desc: Run frontend and Tauri GUI tests.
+    deps:
+      - test-gui-frontend
+      - test-gui-tauri
+
+  test:
+    desc: Run all Rust tests.
+    cmds:
+      - task: test-rust
+
+  file-actions-test:
+    desc: Test local file actions and cached browser reads with isolated fixtures.
+    cmds:
+      - cargo test --package kubesmith-app --locked file_actions
+      - cargo test --package kubesmith-web --locked workspace_routes
+
+  browser-transfer-test:
+    desc: Test shared browser workspace commands and HTTP transfers with fictional files.
+    cmds:
+      - cargo test --package kubesmith-app --locked browser_transfer
+      - cargo test --package kubesmith-web --locked browser_transfer
+
+  server-storage-test:
+    desc: Test server folder selection, file IO, shared workspace decisions and HTTP storage.
+    cmds:
+      - cargo test --locked --package kubesmith-core server_storage
+      - cargo test --locked --package kubesmith-app server_storage
+      - cargo test --locked --package kubesmith-web server_storage
+      - cargo test --locked --package kubesmith-tui server_storage
+
+  cluster-editor-test:
+    desc: Test server forms, atomic edits, shared history and host adapters.
+    cmds:
+      - cargo test --locked --package kubesmith-core cluster_editor
+      - cargo test --locked --package kubesmith-app cluster_editor
+      - cargo test --locked --package kubesmith-web cluster_editor
+      - cargo test --locked --package kubesmith-tui cluster_editor
+      - cargo test --locked --manifest-path gui/src-tauri/Cargo.toml
+      - pnpm --dir gui test
+
+  user-editor-test:
+    desc: Test user forms, exec presets, secret modes and document history.
+    cmds:
+      - cargo test --locked --package kubesmith-core user_editor
+      - cargo test --locked --package kubesmith-core exec_presets
+      - cargo test --locked --package kubesmith-core inspect::user_credentials
+      - cargo test --locked --package kubesmith-app user_editor
+      - cargo test --locked --package kubesmith-web user_editor
+      - cargo test --locked --package kubesmith-tui user_editor
+      - cargo test --locked --manifest-path gui/src-tauri/Cargo.toml
+      - pnpm --dir gui test
+
+  completions:
+    desc: Write five-language bash, elvish, fish, PowerShell and zsh completions into target/completions/<lang>.
+    cmds:
+      - cargo run --locked --package kubesmith-core --example completions -- target/completions
+
+  man-pages:
+    desc: Write five-language kubesmith.1 and kubesmith-gui.1 man pages into target/man/<lang>.
+    cmds:
+      - cargo run --locked --package kubesmith-core --example man-pages -- target/man
+
+  bindings:
+    desc: Generate the TypeScript types of the command layer into crates/kubesmith-app/bindings.
+    cmds:
+      - rm -r crates/kubesmith-app/bindings
+      - cargo test --package kubesmith-app --locked
+
+  bindings-check:
+    desc: Generate the TypeScript types and fail when they differ from the committed files.
+    cmds:
+      - task: bindings
+      - test -z "$(git status --porcelain --untracked-files=all crates/kubesmith-app/bindings)"
+
+  schema-generate:
+    desc: Generate schema/kubeconfig.openapi.yaml from the client-go types in tools/schemagen/go.mod and schema/overlay.yaml (needs Go).
+    cmds:
+      - go -C tools/schemagen run . -overlay ../../schema/overlay.yaml -output ../../schema/kubeconfig.openapi.yaml
+
+  schema-check:
+    desc: Generate the kubeconfig schema and fail when it differs from the committed file.
+    cmds:
+      - task: schema-generate
+      - test -z "$(git status --porcelain --untracked-files=all schema/kubeconfig.openapi.yaml)"
+
+  texts-check:
+    desc: Check that the field help and the core texts are complete in every supported language.
+    cmds:
+      - cargo run --locked --package kubesmith-texts-check
+
+  gui-texts-generate:
+    desc: Generate the frontend resource from the shared UI texts.
+    cmds:
+      - cargo run --locked --package kubesmith-core --example export-ui-texts -- gui/src/generated/ui-texts.json
+
+  gui-texts-check:
+    desc: Check that the generated frontend resource matches the shared UI texts.
+    cmds:
+      - cargo run --locked --package kubesmith-core --example export-ui-texts -- target/gui-ui-texts-check.json
+      - cmp gui/src/generated/ui-texts.json target/gui-ui-texts-check.json
+
+  gui-icons-generate:
+    desc: Generate the Tauri icon formats from the canonical color and macOS monochrome branding sources.
+    cmds:
+      - mkdir -p target/branding-icons/color target/branding-icons/macos
+      - pnpm --dir gui tauri icon public/branding/kubesmith-icon.png --output ../target/branding-icons/color
+      - cp target/branding-icons/color/32x32.png target/branding-icons/color/128x128.png target/branding-icons/color/128x128@2x.png target/branding-icons/color/icon.png target/branding-icons/color/StoreLogo.png target/branding-icons/color/Square*.png gui/src-tauri/icons/
+      - cp target/branding-icons/color/icon.ico gui/src-tauri/icons/icon.ico
+      - pnpm --dir gui tauri icon public/branding/kubesmith-mark-mono.png --output ../target/branding-icons/macos
+      - cp target/branding-icons/macos/icon.icns gui/src-tauri/icons/icon.icns
+
+  release-test:
+    desc: Check release admission, signing gates, retries and stable promotion against local fixtures.
+    cmds:
+      - go -C tools/release vet ./...
+      - go -C tools/release test ./...
+
+  schema-test:
+    desc: Run go vet and the tests of the schema generator.
+    cmds:
+      - go -C tools/schemagen vet ./...
+      - go -C tools/schemagen test ./...
+
+  schema-drift:
+    desc: Report drift between the pinned client-go schema and the committed schema.
+    cmds:
+      - go -C tools/schemagen run . -mode drift -overlay ../../schema/overlay.yaml -schema ../../schema/kubeconfig.openapi.yaml
+
+  schema-help-check:
+    desc: Check that every generated schema property has help in all five languages.
+    cmds:
+      - go -C tools/schemagen run . -mode help-check -schema ../../schema/kubeconfig.openapi.yaml -help-dir ../../schema/i18n
+
+  gui-install:
+    desc: Install the frontend dependencies from the lockfile.
+    cmds:
+      - pnpm --dir gui install --frozen-lockfile
+
+  gui-lint:
+    desc: Lint the frontend.
+    cmds:
+      - pnpm --dir gui lint
+
+  gui-typecheck:
+    desc: Check the frontend types.
+    cmds:
+      - pnpm --dir gui typecheck
+
+  gui-build:
+    desc: Generate the frontend texts and build the frontend.
+    run: once
+    cmds:
+      - pnpm --dir gui build
+
+  gui-browser-only-build:
+    desc: Build the offline browser-only frontend into dist/browser-only and verify its checksums.
+    run: once
+    cmds:
+      - rm -rf dist/browser-only
+      - mkdir -p gui/src/generated/browser-core
+      - cargo build --locked --package kubesmith-browser-core --release --target wasm32-unknown-unknown
+      - wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
+      - pnpm --dir gui run build:browser-only
+      - cd dist/browser-only && find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS
+      - cd dist/browser-only && sha256sum --check --strict SHA256SUMS
+
+  browser-only-docker-build:
+    desc: Build the separate static browser-only Docker image from dist/browser-only.
+    deps:
+      - gui-browser-only-build
+    cmds:
+      - docker build --file Dockerfile.browser-only --tag kubesmith/browser-only:local .
+
+  browser-only-test:
+    desc: Run browser-only transport, vault and local file tests.
+    cmds:
+      - pnpm --dir gui test -- --run src/transport/browser-only.test.ts src/transport/browser-local-files.test.ts src/transport/browser-settings.test.ts src/transport/browser-vault.test.ts src/transport/browser-yaml.test.ts
+
+  browser-only-docker-test:
+    desc: Build the browser-only image and run its offline Playwright smoke test.
+    cmds:
+      - task: browser-only-docker-build
+      - docker run --detach --rm --name kubesmith-browser-only-test --publish 18080:8080 kubesmith/browser-only:local
+      - BROWSER_ONLY_URL=http://127.0.0.1:18080 pnpm --dir gui exec playwright test e2e/browser-only-docker.spec.ts
+      - docker stop kubesmith-browser-only-test
+
+  gui-e2e-browser:
+    desc: Download the Chromium headless shell of the Playwright version in gui/package.json into the Playwright cache.
+    cmds:
+      - pnpm --dir gui exec playwright install --only-shell chromium
+
+  gui-e2e:
+    desc: Build the frontend and kubesmith, then run the Playwright tests against kubesmith --web on a free port (needs gui-e2e-browser once).
+    cmds:
+      - cargo build --locked --package kubesmith-tui
+      - pnpm --dir gui e2e
+
+  docs-screenshots:
+    desc: Build the web mode and capture the documentation screenshot in every language folder.
+    cmds:
+      - pnpm --dir gui build
+      - cargo build --locked --package kubesmith-tui
+      - DOCS_SCREENSHOTS=1 pnpm --dir gui exec playwright test --config playwright.docs.config.ts e2e/docs-screenshots.spec.ts
+
+  gui-dev:
+    desc: Start the GUI in development mode with live reload.
+    cmds:
+      - pnpm --dir gui tauri dev
+
+  build-kubesmith-gui-binary-macos-arm64:
+    desc: Build the unsigned macOS arm64 kubesmith-gui binary without a bundle.
+    deps: [gui-icons-generate]
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add aarch64-apple-darwin
+      - pnpm --dir gui tauri build --target aarch64-apple-darwin --no-bundle --ci --no-sign --config '{"version":"{{.VERSION}}"}'
+      - mkdir -p dist/macos/arm64
+      - cp gui/src-tauri/target/aarch64-apple-darwin/release/kubesmith-gui dist/macos/arm64/kubesmith-gui-macos-arm64
+
+  build-kubesmith-gui-binary-macos-intel:
+    desc: Build the unsigned macOS Intel kubesmith-gui binary without a bundle.
+    deps: [gui-icons-generate]
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add x86_64-apple-darwin
+      - pnpm --dir gui tauri build --target x86_64-apple-darwin --no-bundle --ci --no-sign --config '{"version":"{{.VERSION}}"}'
+      - mkdir -p dist/macos/amd64
+      - cp gui/src-tauri/target/x86_64-apple-darwin/release/kubesmith-gui dist/macos/amd64/kubesmith-gui-macos-amd64
+
+  build-kubesmith-gui-binary-linux-amd64:
+    desc: Build the unsigned Linux amd64 kubesmith-gui binary without a bundle.
+    deps: [gui-icons-generate]
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add x86_64-unknown-linux-gnu
+      - pnpm --dir gui tauri build --target x86_64-unknown-linux-gnu --no-bundle --ci --no-sign --config '{"version":"{{.VERSION}}"}'
+      - mkdir -p dist/linux/amd64
+      - cp gui/src-tauri/target/x86_64-unknown-linux-gnu/release/kubesmith-gui dist/linux/amd64/kubesmith-gui-linux-amd64
+      - COPYFILE_DISABLE=1 tar -czf dist/linux/amd64/kubesmith-gui-linux-amd64.tar.gz -C gui/src-tauri/target/x86_64-unknown-linux-gnu/release kubesmith-gui
+      - task: payload-checksum
+        vars:
+          DIRECTORY: dist/linux/amd64
+          FILE: kubesmith-gui-linux-amd64.tar.gz
+
+  build-kubesmith-gui-binary-linux-arm64:
+    desc: Build the unsigned Linux arm64 kubesmith-gui binary without a bundle.
+    deps: [gui-icons-generate]
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add aarch64-unknown-linux-gnu
+      - pnpm --dir gui tauri build --target aarch64-unknown-linux-gnu --no-bundle --ci --no-sign --config '{"version":"{{.VERSION}}"}'
+      - mkdir -p dist/linux/arm64
+      - cp gui/src-tauri/target/aarch64-unknown-linux-gnu/release/kubesmith-gui dist/linux/arm64/kubesmith-gui-linux-arm64
+      - COPYFILE_DISABLE=1 tar -czf dist/linux/arm64/kubesmith-gui-linux-arm64.tar.gz -C gui/src-tauri/target/aarch64-unknown-linux-gnu/release kubesmith-gui
+      - task: payload-checksum
+        vars:
+          DIRECTORY: dist/linux/arm64
+          FILE: kubesmith-gui-linux-arm64.tar.gz
+
+  build-kubesmith-gui-binary-windows-amd64:
+    desc: Build the unsigned Windows amd64 kubesmith-gui binary without a bundle.
+    deps: [gui-icons-generate]
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add x86_64-pc-windows-msvc
+      - pnpm --dir gui tauri build --target x86_64-pc-windows-msvc --no-bundle --ci --no-sign --config '{"version":"{{.VERSION}}"}'
+      - mkdir -p dist/windows/amd64
+      - cp gui/src-tauri/target/x86_64-pc-windows-msvc/release/kubesmith-gui.exe dist/windows/amd64/kubesmith-gui-windows-amd64.exe
+      - tar --format zip -cf dist/windows/amd64/kubesmith-gui-windows-amd64.zip -C gui/src-tauri/target/x86_64-pc-windows-msvc/release kubesmith-gui.exe
+      - task: payload-checksum
+        vars:
+          DIRECTORY: dist/windows/amd64
+          FILE: kubesmith-gui-windows-amd64.zip
+
+  build-kubesmith-gui-binary-windows-arm64:
+    desc: Build the unsigned Windows arm64 kubesmith-gui binary without a bundle.
+    deps: [gui-icons-generate]
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add aarch64-pc-windows-msvc
+      - pnpm --dir gui tauri build --target aarch64-pc-windows-msvc --no-bundle --ci --no-sign --config '{"version":"{{.VERSION}}"}'
+      - mkdir -p dist/windows/arm64
+      - cp gui/src-tauri/target/aarch64-pc-windows-msvc/release/kubesmith-gui.exe dist/windows/arm64/kubesmith-gui-windows-arm64.exe
+      - tar --format zip -cf dist/windows/arm64/kubesmith-gui-windows-arm64.zip -C gui/src-tauri/target/aarch64-pc-windows-msvc/release kubesmith-gui.exe
+      - task: payload-checksum
+        vars:
+          DIRECTORY: dist/windows/arm64
+          FILE: kubesmith-gui-windows-arm64.zip
+
+  build-kubesmith-gui-binaries-macos:
+    desc: Build both macOS kubesmith-gui raw binaries.
+    cmds:
+      - task: build-kubesmith-gui-binary-macos-arm64
+      - task: build-kubesmith-gui-binary-macos-intel
+
+  build-kubesmith-gui-binaries-linux:
+    desc: Build both Linux kubesmith-gui raw binaries.
+    cmds:
+      - task: build-kubesmith-gui-binary-linux-amd64
+      - task: build-kubesmith-gui-binary-linux-arm64
+
+  build-kubesmith-gui-binaries-windows:
+    desc: Build both Windows kubesmith-gui raw binaries.
+    cmds:
+      - task: build-kubesmith-gui-binary-windows-amd64
+      - task: build-kubesmith-gui-binary-windows-arm64
+
+  build-kubesmith-gui-binaries:
+    desc: Build raw kubesmith-gui binaries for all supported platforms and architectures.
+    cmds:
+      - task: build-kubesmith-gui-binaries-macos
+      - task: build-kubesmith-gui-binaries-linux
+      - task: build-kubesmith-gui-binaries-windows
+
+  build-kubesmith-gui-app-macos-arm64:
+    desc: Build the unsigned macOS arm64 Kubesmith.app bundle.
+    deps: [gui-icons-generate]
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add aarch64-apple-darwin
+      - pnpm --dir gui tauri build --target aarch64-apple-darwin --bundles app --ci --no-sign --config '{"version":"{{.VERSION}}"}'
+      - mkdir -p dist/macos/arm64
+      - rm -R -f dist/macos/arm64/kubesmith-gui-macos-arm64.app
+      - cp -R gui/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Kubesmith.app dist/macos/arm64/kubesmith-gui-macos-arm64.app
+
+  build-kubesmith-gui-app-macos-intel:
+    desc: Build the unsigned macOS Intel Kubesmith.app bundle.
+    deps: [gui-icons-generate]
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add x86_64-apple-darwin
+      - pnpm --dir gui tauri build --target x86_64-apple-darwin --bundles app --ci --no-sign --config '{"version":"{{.VERSION}}"}'
+      - mkdir -p dist/macos/amd64
+      - rm -R -f dist/macos/amd64/kubesmith-gui-macos-amd64.app
+      - cp -R gui/src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Kubesmith.app dist/macos/amd64/kubesmith-gui-macos-amd64.app
+
+  build-kubesmith-gui-apps-macos:
+    desc: Build Kubesmith.app for both macOS architectures.
+    cmds:
+      - task: build-kubesmith-gui-app-macos-arm64
+      - task: build-kubesmith-gui-app-macos-intel
+
+  build-kubesmith-gui-dmg-macos-arm64:
+    desc: Build the unsigned macOS arm64 dmg containing Kubesmith.app.
+    deps: [build-kubesmith-gui-app-macos-arm64]
+    cmds:
+      - mkdir -p dist/macos/arm64
+      - rm -rf target/dmg/arm64
+      - mkdir -p target/dmg/arm64
+      - cp -R dist/macos/arm64/kubesmith-gui-macos-arm64.app target/dmg/arm64/Kubesmith.app
+      - ln -s /Applications target/dmg/arm64/Applications
+      - hdiutil create -volname Kubesmith -srcfolder target/dmg/arm64 -ov -format UDZO dist/macos/arm64/kubesmith-gui-macos-arm64.dmg
+      - task: payload-checksum
+        vars:
+          DIRECTORY: dist/macos/arm64
+          FILE: kubesmith-gui-macos-arm64.dmg
+
+  build-kubesmith-gui-dmg-macos-intel:
+    desc: Build the unsigned macOS Intel dmg containing Kubesmith.app.
+    deps: [build-kubesmith-gui-app-macos-intel]
+    cmds:
+      - mkdir -p dist/macos/amd64
+      - rm -rf target/dmg/amd64
+      - mkdir -p target/dmg/amd64
+      - cp -R dist/macos/amd64/kubesmith-gui-macos-amd64.app target/dmg/amd64/Kubesmith.app
+      - ln -s /Applications target/dmg/amd64/Applications
+      - hdiutil create -volname Kubesmith -srcfolder target/dmg/amd64 -ov -format UDZO dist/macos/amd64/kubesmith-gui-macos-amd64.dmg
+      - task: payload-checksum
+        vars:
+          DIRECTORY: dist/macos/amd64
+          FILE: kubesmith-gui-macos-amd64.dmg
+
+  build-kubesmith-gui-dmgs-macos:
+    desc: Build macOS dmg files for both architectures.
+    cmds:
+      - task: build-kubesmith-gui-dmg-macos-arm64
+      - task: build-kubesmith-gui-dmg-macos-intel
+
+  build-kubesmith-gui-macos:
+    desc: Build macOS raw binaries, app bundles and dmg files.
+    cmds:
+      - task: build-kubesmith-gui-binaries-macos
+      - task: build-kubesmith-gui-dmgs-macos
+
+  build-kubesmith-gui-all:
+    desc: Build GUI raw binaries for every platform and macOS app and dmg files.
+    cmds:
+      - task: build-kubesmith-gui-macos
+      - task: build-kubesmith-gui-binaries-linux
+      - task: build-kubesmith-gui-binaries-windows
+
+  payload-checksum:
+    internal: true
+    dir: '{{.DIRECTORY}}'
+    cmds:
+      - sha256sum {{.FILE}} > {{.FILE}}.sha256
+
+  verify-payload:
+    internal: true
+    dir: '{{.DIRECTORY}}'
+    cmds:
+      - test -s {{.FILE}}
+      - sha256sum {{.FILE}} | cmp - {{.FILE}}.sha256
+
+  release-checksums:
+    desc: Verify the twelve release files in dist and write SHA256SUMS for a flat download directory.
+    vars:
+      PAYLOADS: &release-payloads
+        - linux/amd64/kubesmith-tui-linux-amd64.tar.gz
+        - linux/amd64/kubesmith-gui-linux-amd64.tar.gz
+        - linux/arm64/kubesmith-tui-linux-arm64.tar.gz
+        - linux/arm64/kubesmith-gui-linux-arm64.tar.gz
+        - macos/amd64/kubesmith-tui-macos-amd64.tar.gz
+        - macos/amd64/kubesmith-gui-macos-amd64.dmg
+        - macos/arm64/kubesmith-tui-macos-arm64.tar.gz
+        - macos/arm64/kubesmith-gui-macos-arm64.dmg
+        - windows/amd64/kubesmith-tui-windows-amd64.zip
+        - windows/amd64/kubesmith-gui-windows-amd64.zip
+        - windows/arm64/kubesmith-tui-windows-arm64.zip
+        - windows/arm64/kubesmith-gui-windows-arm64.zip
+    cmds:
+      - rm -f dist/SHA256SUMS
+      - for: {var: PAYLOADS}
+        task: verify-payload
+        vars:
+          DIRECTORY: 'dist/{{dir .ITEM}}'
+          FILE: '{{base .ITEM}}'
+      - cat {{range .PAYLOADS}}dist/{{.}}.sha256 {{end}} > dist/SHA256SUMS
+
+  release-verify-file:
+    desc: Verify a downloaded release file, its checksum and both Cosign bundles.
+    requires:
+      vars: [DIRECTORY, FILE, WORKFLOW, ISSUER, TAG]
+    vars:
+      PAYLOADS: *release-payloads
+    env:
+      DOWNLOAD_NAME: '{{.FILE}}'
+    cmds:
+      - printf '%s\n' {{range .PAYLOADS}}{{base .}} {{end}} | grep -Fx -- "$DOWNLOAD_NAME"
+      - task: verify-signed-payload
+        vars:
+          PAYLOAD: '{{.FILE}}'
+
+  verify-signed-payload:
+    internal: true
+    dir: '{{.DIRECTORY}}'
+    env:
+      PAYLOAD_NAME: '{{.PAYLOAD}}'
+    cmds:
+      - task: verify-release-blob
+        vars:
+          BLOB: '{{.PAYLOAD}}'
+      - task: verify-release-blob
+        vars:
+          BLOB: '{{.PAYLOAD}}.sha256'
+      - sha256sum "$PAYLOAD_NAME" | cmp - "$PAYLOAD_NAME.sha256"
+
+  verify-release-blob:
+    internal: true
+    dir: '{{.DIRECTORY}}'
+    env:
+      SIGNED_FILE: '{{.BLOB}}'
+      EXPECTED_SIGNER: '{{.WORKFLOW}}@refs/tags/{{.TAG}}'
+      EXPECTED_ISSUER: '{{.ISSUER}}'
+      TRUSTED_ROOT_PATH: '{{.TRUSTED_ROOT | default ""}}'
+    cmds:
+      - test -s "$SIGNED_FILE"
+      - cosign verify-blob --trusted-root="$TRUSTED_ROOT_PATH" --certificate-identity "$EXPECTED_SIGNER" --certificate-oidc-issuer "$EXPECTED_ISSUER" --bundle "$SIGNED_FILE.sigstore.json" "$SIGNED_FILE"
+
+  release-verify-all:
+    desc: Verify all 50 files in a flat release download directory.
+    requires:
+      vars: [DIRECTORY, WORKFLOW, ISSUER, TAG]
+    dir: '{{.DIRECTORY}}'
+    vars:
+      PAYLOADS: *release-payloads
+    cmds:
+      - test "$(find . ! -name . | wc -l)" -eq 50
+      - test -z "$(find . ! -name . ! -type f)"
+      - task: verify-release-blob
+        vars:
+          BLOB: SHA256SUMS
+      - for: {var: PAYLOADS}
+        task: verify-signed-payload
+        vars:
+          PAYLOAD: '{{base .ITEM}}'
+      - cat {{range .PAYLOADS}}{{base .}}.sha256 {{end}} | cmp - SHA256SUMS
+
+  release-verify-image:
+    desc: Verify the signed OCI index and both Linux manifests at a release digest.
+    requires:
+      vars: [REPOSITORY, DIGEST, REVISION, WORKFLOW, ISSUER, TAG]
+    env:
+      IMAGE_REPOSITORY: '{{.REPOSITORY}}'
+      IMAGE_DIGEST: '{{.DIGEST}}'
+      IMAGE_VERSION: '{{trimPrefix "v" .TAG}}'
+      IMAGE_REVISION: '{{.REVISION}}'
+      EXPECTED_SIGNER: '{{.WORKFLOW}}@refs/tags/{{.TAG}}'
+      EXPECTED_ISSUER: '{{.ISSUER}}'
+      TRUSTED_ROOT_PATH: '{{.TRUSTED_ROOT | default ""}}'
+    cmds:
+      - printf '%s\n' "$IMAGE_DIGEST" | grep -E '^sha256:[0-9a-f]{64}$'
+      - cosign verify --trusted-root="$TRUSTED_ROOT_PATH" --certificate-identity "$EXPECTED_SIGNER" --certificate-oidc-issuer "$EXPECTED_ISSUER" --annotations "version=$IMAGE_VERSION" --annotations "revision=$IMAGE_REVISION" "$IMAGE_REPOSITORY@$IMAGE_DIGEST"
+      - crane manifest "$IMAGE_REPOSITORY@$IMAGE_DIGEST" | jq --exit-status '(.manifests | map(.platform.os + "/" + .platform.architecture) | sort) == ["linux/amd64", "linux/arm64"] and (.manifests | map(.digest) | unique | length) == 2'
+      - for: [amd64, arm64]
+        cmd: cosign verify --trusted-root="$TRUSTED_ROOT_PATH" --certificate-identity "$EXPECTED_SIGNER" --certificate-oidc-issuer "$EXPECTED_ISSUER" --annotations "version=$IMAGE_VERSION" --annotations "revision=$IMAGE_REVISION" "$IMAGE_REPOSITORY@$(crane digest --platform=linux/{{.ITEM}} "$IMAGE_REPOSITORY@$IMAGE_DIGEST")"
+
+  build-all-release:
+    desc: Build every terminal and GUI release artifact for every supported platform and architecture.
+    cmds:
+      - task: build-kubesmith-all
+      - task: build-kubesmith-gui-all
+      - task: release-checksums
+
+  gui-shell-lint:
+    desc: Check the formatting of the GUI shell and run clippy on it (needs the WebKitGTK packages on Linux).
+    cmds:
+      - cargo fmt --check --manifest-path gui/src-tauri/Cargo.toml
+      - cargo clippy --manifest-path gui/src-tauri/Cargo.toml --locked --all-targets -- --deny warnings
+
+  gui-security:
+    desc: Check that the GUI shell has no network plugin or HTTP client and that its Content Security Policy is default-src 'self'.
+    cmds:
+      - cargo deny --locked --manifest-path gui/src-tauri/Cargo.toml --config config/cargo-deny/gui-shell.toml check bans
+      - jq --exit-status --arg policy "default-src 'self'" '.app.security.csp == $policy' gui/src-tauri/tauri.conf.json
+
+  gui-shell-supply-chain:
+    desc: Check licenses, bans, sources and advisories of the GUI shell dependencies.
+    cmds:
+      - cargo deny --locked --manifest-path gui/src-tauri/Cargo.toml check
+      - cargo audit --file gui/src-tauri/Cargo.lock
+
+  run:
+    desc: Run kubesmith with the arguments that follow two dashes.
+    cmds:
+      - cargo run --package kubesmith-tui -- {{.CLI_ARGS}}
+
+  web-run:
+    desc: Build the frontend and run kubesmith --web (127.0.0.1:8820) with the flags that follow two dashes.
+    cmds:
+      - task: gui-build
+      - cargo run --locked --package kubesmith-tui -- --web {{.CLI_ARGS}}
+
+  web-build:
+    desc: Build the frontend and the release binary kubesmith with the frontend embedded.
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - task: gui-build
+      - cargo build --release --locked --package kubesmith-tui
+
+  dependency-rules:
+    desc: Check the dependency rules of the crates and run the no-gui rule for each musl target in parallel.
+    deps:
+      - task: no-gui-rule
+        vars:
+          TARGET: x86_64-unknown-linux-musl
+      - task: no-gui-rule
+        vars:
+          TARGET: aarch64-unknown-linux-musl
+    cmds:
+      - cargo deny --locked --manifest-path crates/kubesmith-core/Cargo.toml --config config/cargo-deny/core.toml check bans
+      - cargo tree --locked --package kubesmith-tui --edges normal --prefix none --target all | grep --extended-regexp '^axum '
+
+  no-gui-rule:
+    desc: Check that kubesmith-tui has no GUI crate for the given TARGET.
+    requires:
+      vars:
+        - name: TARGET
+          enum: [x86_64-unknown-linux-musl, aarch64-unknown-linux-musl]
+    cmds:
+      - cargo deny --locked --manifest-path crates/kubesmith-tui/Cargo.toml --target {{.TARGET}} --config config/cargo-deny/no-gui.toml check bans
+
+  supply-chain:
+    desc: Check licenses, bans, sources and advisories of the dependencies.
+    cmds:
+      - cargo deny --locked check
+      - cargo audit
+
+  workflows-lint:
+    desc: Check the syntax and the security rules of the GitHub workflows.
+    requires:
+      vars: [GH_TOKEN]
+    cmds:
+      - actionlint
+      - zizmor --pedantic .github/workflows
+
+  gitlab-lint:
+    desc: Check the GitLab pipeline files against the GitLab schema and list its jobs.
+    cmds:
+      - check-jsonschema --builtin-schema vendor.gitlab-ci .gitlab-ci.yml .gitlab/ci/base.yml .gitlab/ci/checks.yml .gitlab/ci/supply-chain.yml .gitlab/ci/build.yml .gitlab/ci/image.yml .gitlab/ci/release.yml
+      - gitlab-ci-local --list
+
+  gitlab-run:
+    desc: Run one GitLab pipeline job in Docker on amd64, as in a merge request pipeline (test as in a main pipeline).
+    requires:
+      vars:
+        - name: JOB
+          enum: [lint, dependency-rules, test, supply-chain]
+    env:
+      DOCKER_DEFAULT_PLATFORM: linux/amd64
+    vars:
+      PIPELINE_SOURCE: '{{if eq .JOB "test"}}push{{else}}merge_request_event{{end}}'
+    cmds:
+      - gitlab-ci-local --variable CI_PIPELINE_SOURCE={{.PIPELINE_SOURCE}} {{.JOB}}
+
+  gitlab-run-no-gui-rule:
+    desc: Run the no-gui-rule entry of the given TARGET of the GitLab pipeline in Docker on amd64.
+    requires:
+      vars:
+        - name: TARGET
+          enum: [x86_64-unknown-linux-musl, aarch64-unknown-linux-musl]
+    env:
+      DOCKER_DEFAULT_PLATFORM: linux/amd64
+    cmds:
+      - 'gitlab-ci-local --variable CI_PIPELINE_SOURCE=merge_request_event "no-gui-rule: [{{.TARGET}}]"'
+
+  build-kubesmith-tui-target:
+    internal: true
+    deps: [gui-build]
+    desc: Build and package the kubesmith TUI binary for one Zig-supported target.
+    requires:
+      vars:
+        - name: TARGET
+          enum: [x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, x86_64-apple-darwin, aarch64-apple-darwin]
+        - name: PLATFORM
+        - name: ARCH
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+      ARTIFACT_BASE: kubesmith-tui-{{.PLATFORM}}-{{.ARCH}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add {{.TARGET}}
+      - cargo zigbuild --release --locked --target {{.TARGET}} --package kubesmith-tui
+      - mkdir -p dist/{{.PLATFORM}}/{{.ARCH}}
+      - cp target/{{.TARGET}}/release/kubesmith dist/{{.PLATFORM}}/{{.ARCH}}/{{.ARTIFACT_BASE}}
+      - COPYFILE_DISABLE=1 tar -czf dist/{{.PLATFORM}}/{{.ARCH}}/{{.ARTIFACT_BASE}}.tar.gz -C target/{{.TARGET}}/release kubesmith
+      - task: payload-checksum
+        vars:
+          DIRECTORY: dist/{{.PLATFORM}}/{{.ARCH}}
+          FILE: "{{.ARTIFACT_BASE}}.tar.gz"
+
+  build-kubesmith-tui-linux-amd64:
+    desc: Build the kubesmith binary for Linux amd64.
+    cmds:
+      - task: build-kubesmith-tui-target
+        vars:
+          TARGET: x86_64-unknown-linux-musl
+          PLATFORM: linux
+          ARCH: amd64
+
+  build-kubesmith-tui-linux-arm64:
+    desc: Build the kubesmith binary for Linux arm64.
+    cmds:
+      - task: build-kubesmith-tui-target
+        vars:
+          TARGET: aarch64-unknown-linux-musl
+          PLATFORM: linux
+          ARCH: arm64
+
+  build-kubesmith-tui-macos-intel:
+    desc: Build the kubesmith binary for macOS Intel.
+    cmds:
+      - task: build-kubesmith-tui-target
+        vars:
+          TARGET: x86_64-apple-darwin
+          PLATFORM: macos
+          ARCH: amd64
+
+  build-kubesmith-tui-macos-arm64:
+    desc: Build the kubesmith binary for macOS arm64.
+    cmds:
+      - task: build-kubesmith-tui-target
+        vars:
+          TARGET: aarch64-apple-darwin
+          PLATFORM: macos
+          ARCH: arm64
+
+  build-kubesmith-tui-windows-amd64:
+    deps: [gui-build]
+    desc: Build and package the kubesmith TUI binary for Windows amd64 with the MSVC target.
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add x86_64-pc-windows-msvc
+      - cargo build --release --locked --target x86_64-pc-windows-msvc --package kubesmith-tui
+      - mkdir -p dist/windows/amd64
+      - cp target/x86_64-pc-windows-msvc/release/kubesmith.exe dist/windows/amd64/kubesmith-tui-windows-amd64.exe
+      - tar --format zip -cf dist/windows/amd64/kubesmith-tui-windows-amd64.zip -C target/x86_64-pc-windows-msvc/release kubesmith.exe
+      - task: payload-checksum
+        vars:
+          DIRECTORY: dist/windows/amd64
+          FILE: kubesmith-tui-windows-amd64.zip
+
+  build-kubesmith-tui-windows-arm64:
+    deps: [gui-build]
+    desc: Build and package the kubesmith TUI binary for Windows arm64 with the MSVC target.
+    vars:
+      GIT_COMMIT:
+        sh: git rev-parse --short=7 HEAD
+      VERSION: 0.0.0-dev-{{.GIT_COMMIT}}
+    env:
+      KUBESMITH_VERSION: '{{.VERSION}}'
+    cmds:
+      - rustup target add aarch64-pc-windows-msvc
+      - cargo build --release --locked --target aarch64-pc-windows-msvc --package kubesmith-tui
+      - mkdir -p dist/windows/arm64
+      - cp target/aarch64-pc-windows-msvc/release/kubesmith.exe dist/windows/arm64/kubesmith-tui-windows-arm64.exe
+      - tar --format zip -cf dist/windows/arm64/kubesmith-tui-windows-arm64.zip -C target/aarch64-pc-windows-msvc/release kubesmith.exe
+      - task: payload-checksum
+        vars:
+          DIRECTORY: dist/windows/arm64
+          FILE: kubesmith-tui-windows-arm64.zip
+
+  build-kubesmith-linux:
+    desc: Build kubesmith binaries for Linux amd64 and arm64.
+    cmds:
+      - task: build-kubesmith-tui-linux-amd64
+      - task: build-kubesmith-tui-linux-arm64
+
+  build-kubesmith-macos:
+    desc: Build kubesmith binaries for macOS Intel and arm64.
+    cmds:
+      - task: build-kubesmith-tui-macos-intel
+      - task: build-kubesmith-tui-macos-arm64
+
+  build-kubesmith-windows:
+    desc: Build kubesmith binaries for Windows amd64 and arm64.
+    cmds:
+      - task: build-kubesmith-tui-windows-amd64
+      - task: build-kubesmith-tui-windows-arm64
+
+  build-kubesmith-all:
+    desc: Build the terminal binary for every platform and architecture.
+    cmds:
+      - task: build-kubesmith-linux
+      - task: build-kubesmith-macos
+      - task: build-kubesmith-windows
+
+  image:
+    desc: Build the local kubesmith TUI image for one architecture from dist and load it into Docker.
+    requires:
+      vars:
+        - name: ARCH
+          enum: [amd64, arm64]
+    preconditions:
+      - sh: test -f dist/linux/{{.ARCH}}/kubesmith-tui-linux-{{.ARCH}}.tar.gz
+        msg: The packed terminal binary is missing. Run `task build-kubesmith-tui-linux-{{.ARCH}}` first.
+    cmds:
+      - task: verify-payload
+        vars:
+          DIRECTORY: dist/linux/{{.ARCH}}
+          FILE: kubesmith-tui-linux-{{.ARCH}}.tar.gz
+      - mkdir -p image/{{.ARCH}}
+      - tar -xzf dist/linux/{{.ARCH}}/kubesmith-tui-linux-{{.ARCH}}.tar.gz -C image/{{.ARCH}}
+      - docker buildx build --platform linux/{{.ARCH}} --file Dockerfile --provenance=false --sbom=false --tag kubesmith:local-{{.ARCH}} --load image
+      - docker image save kubesmith:local-{{.ARCH}} > dist/linux/{{.ARCH}}/kubesmith-tui-linux-{{.ARCH}}.image.tar
+
+  image-all:
+    desc: Run image for both architectures in parallel.
+    deps:
+      - task: image
+        vars:
+          ARCH: amd64
+      - task: image
+        vars:
+          ARCH: arm64
+
+  musl-verify:
+    desc: Run the cross-built musl binary of the given TARGET in an Ubuntu container and check that it is static.
+    requires:
+      vars:
+        - name: TARGET
+          enum: [x86_64-unknown-linux-musl, aarch64-unknown-linux-musl]
+    preconditions:
+      - sh: test -f target/{{.TARGET}}/release/kubesmith
+        msg: The binary is missing. Run the matching `build-kubesmith-tui-linux-*` task first.
+    vars:
+      PLATFORM: '{{if eq .TARGET "aarch64-unknown-linux-musl"}}linux/arm64{{else}}linux/amd64{{end}}'
+    cmds:
+      - docker run --rm --platform {{.PLATFORM}} --volume "{{.ROOT_DIR}}/target/{{.TARGET}}/release:/binary:ro" ubuntu:24.04 /binary/kubesmith --version
+      - docker run --rm --platform {{.PLATFORM}} --volume "{{.ROOT_DIR}}/target/{{.TARGET}}/release:/binary:ro" ubuntu:24.04 sh -c "ldd /binary/kubesmith 2>&1 | grep --extended-regexp 'statically linked|not a dynamic executable'"
+
+  musl-verify-all:
+    desc: Run musl-verify for both musl targets in parallel.
+    deps:
+      - task: musl-verify
+        vars:
+          TARGET: x86_64-unknown-linux-musl
+      - task: musl-verify
+        vars:
+          TARGET: aarch64-unknown-linux-musl
+
+  check:
+    desc: Run the checks of the CI jobs lint (with the TypeScript types check, the shared and generated UI texts checks and the schema checks), test, dependency-rules, supply-chain, frontend-lint, frontend-test, gui-shell-checks and workflow-lint, and lint the GitLab pipeline.
+    cmds:
+      - task: format-check
+      - task: lint
+      - task: bindings-check
+      - task: release-test
+      - task: schema-test
+      - task: schema-check
+      - task: texts-check
+      - task: gui-texts-check
+      - task: test
+      - task: dependency-rules
+      - task: supply-chain
+      - task: gui-install
+      - task: gui-lint
+      - task: gui-typecheck
+      - task: test-gui-frontend
+      - task: gui-shell-lint
+      - task: gui-shell-supply-chain
+      - task: gui-security
+      - task: workflows-lint
+      - task: gitlab-lint

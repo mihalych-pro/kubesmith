@@ -40,6 +40,7 @@ jobs:
     if: github.repository == 'mihalych-pro/kubesmith'
     needs: [version, build]
     permissions:
+      actions: read
       contents: read
       packages: write # Stage the index by digest in GHCR.
     uses: ./.github/workflows/image.yml
@@ -51,6 +52,7 @@ jobs:
     if: github.repository == 'mihalych-pro/kubesmith'
     needs: version
     permissions:
+      actions: read
       contents: read
       packages: write # Publish the browser-only image to GHCR.
       id-token: write # Obtain the Sigstore identity for the image signature.
@@ -66,6 +68,7 @@ jobs:
     if: github.repository == 'mihalych-pro/kubesmith' && vars.KUBESMITH_DOCKERHUB_ENABLED == 'true'
     needs: version
     permissions:
+      actions: read
       contents: read
       id-token: write # Obtain the Sigstore identity for the image signature.
     uses: ./.github/workflows/browser-only-image.yml
@@ -84,6 +87,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [version, build, image]
     permissions:
+      actions: write
       contents: read
       packages: write # Attach signatures to the staged digests.
       id-token: write # Obtain the signing identity for this tag.
@@ -133,6 +137,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [version, image, sign]
     permissions:
+      actions: read
       contents: write # Create and complete the release draft.
       packages: write # Assign the immutable version tag.
     env:

@@ -1,0 +1,18 @@
+# Fictional kubeconfig for the validation tests. The removed azure auth provider.
+apiVersion: v1
+kind: Config
+clusters:
+- name: dev
+  cluster:
+    server: https://127.0.0.1:1
+users:
+- name: dev
+  user:
+    auth-provider:
+      name: azure
+contexts:
+- name: dev
+  context:
+    cluster: dev
+    user: dev
+current-context: dev

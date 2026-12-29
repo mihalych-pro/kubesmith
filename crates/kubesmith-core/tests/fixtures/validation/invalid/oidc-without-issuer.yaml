@@ -1,0 +1,20 @@
+# Fictional kubeconfig for the validation tests. An oidc auth provider without issuer.
+apiVersion: v1
+kind: Config
+clusters:
+- name: dev
+  cluster:
+    server: https://127.0.0.1:1
+users:
+- name: dev
+  user:
+    auth-provider:
+      name: oidc
+      config:
+        client-id: kubesmith
+contexts:
+- name: dev
+  context:
+    cluster: dev
+    user: dev
+current-context: dev

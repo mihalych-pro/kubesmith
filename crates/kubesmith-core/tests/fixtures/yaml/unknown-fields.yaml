@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Config
+x-top-level-tool: {version: 3, enabled: true}
+clusters:
+  - name: dev
+    x-cluster-entry-note: kept
+    cluster:
+      server: https://dev.example.invalid
+      x-vendor-flag: true
+      x-vendor-list:
+        - one
+        - two
+users:
+  - name: alice
+    x-user-entry-note: kept
+    user:
+      token: fictional-token
+      x-vendor-auth:
+        mode: example
+        retries: 3
+contexts:
+  - name: dev
+    context:
+      cluster: dev
+      user: alice
+      x-context-flag: 1
+    x-context-entry-note: kept
+current-context: dev
+x-trailing-unknown:
+  nested:
+    deeper: value

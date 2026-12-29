@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Config
+clusters:
+  - name: inline
+    cluster:
+      server: https://inline.example.invalid
+      certificate-authority-data: RklDVElPTkFMLUNBLURBVEE=
+      tls-server-name: api.example.invalid
+  - name: on-disk
+    cluster:
+      server: https://disk.example.invalid
+      certificate-authority: /home/example/.kube/ca.crt
+users:
+  - name: inline-cert
+    user:
+      client-certificate-data: RklDVElPTkFMLUNFUlQtREFUQQ==
+      client-key-data: RklDVElPTkFMLUtFWS1EQVRB
+  - name: on-disk-cert
+    user:
+      client-certificate: ./certs/client.crt
+      client-key: ./certs/client.key
+contexts:
+  - name: inline
+    context:
+      cluster: inline
+      user: inline-cert
+current-context: inline

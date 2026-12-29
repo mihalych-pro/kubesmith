@@ -1,0 +1,26 @@
+# File head comment, line one.
+# File head comment, line two.
+
+apiVersion: v1 # inline after a top-level value
+kind: Config
+
+# Comment above a key.
+clusters:
+  # Comment inside a list, above the first item.
+  - name: dev # inline after a list item key
+    cluster:
+      # Comment above a nested key.
+      server: https://dev.example.invalid
+    # Comment between two items, less indented than the item body.
+  - name: prod
+    cluster:
+      server: https://prod.example.invalid
+      # Comment at the end of a nested mapping.
+users:
+  - name: alice
+    user:
+      token: fictional-token   # inline with extra spaces
+contexts: [] # inline after an empty flow list
+#No space after the hash.
+current-context: dev
+# Comment at the end of the file.

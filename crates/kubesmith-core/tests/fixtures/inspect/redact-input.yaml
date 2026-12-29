@@ -1,0 +1,56 @@
+# Fictional kubeconfig with a value at every secret path.
+apiVersion: v1
+kind: Config
+clusters:
+- name: dev
+  cluster:
+    server: https://alice:fictional-server-pw@api.example.invalid:6443
+    proxy-url: http://bob:fictional-proxy-pw@proxy.example.invalid:3128 # proxy
+    certificate-authority-data: RklDVElPTkFMLUNBLURBVEE=
+- name: bare
+  cluster:
+    server: carol:fictional-bare-pw@127.0.0.1:18089
+users:
+- name: token-user
+  user:
+    token: fictional-token-value # keep this comment
+    x-unknown: stays as it is
+- name: cert-user
+  user:
+    client-certificate-data: RklDVElPTkFMLUNFUlQ=
+    client-key-data: ZmljdGlvbmFsLWNsaWVudC1rZXk=
+- name: basic-user
+  user:
+    username: dave
+    password: "fictional-password"
+- name: oidc-user
+  user:
+    auth-provider:
+      name: oidc
+      config:
+        client-id: fictional-client-id
+        id-token: fictional-id-token
+        empty: ''
+- name: exec-user
+  user:
+    exec:
+      apiVersion: client.authentication.k8s.io/v1
+      command: kubectl
+      args:
+      - oidc-login
+      - get-token
+      - --oidc-client-secret=fictional-arg-secret
+      - --oidc-client-id=demo
+      - --token
+      - fictional-next-arg
+      env:
+      - name: API_KEY
+        value: fictional-env-value
+      interactiveMode: Never
+- name: empty-user
+  user:
+    token: ""
+contexts:
+- name: dev
+  context: {cluster: dev, user: token-user}
+current-context: dev

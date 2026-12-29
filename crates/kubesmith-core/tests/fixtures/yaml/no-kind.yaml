@@ -1,0 +1,14 @@
+clusters:
+- cluster:
+    server: https://dev.example.invalid
+  name: dev
+contexts:
+- context:
+    cluster: dev
+    user: alice
+  name: dev
+current-context: dev
+users:
+- name: alice
+  user:
+    token: fictional-token

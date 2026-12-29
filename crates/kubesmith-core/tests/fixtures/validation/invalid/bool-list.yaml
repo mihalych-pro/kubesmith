@@ -1,0 +1,18 @@
+# Fictional kubeconfig for the validation tests. A list in a boolean field.
+apiVersion: v1
+kind: Config
+clusters:
+- name: dev
+  cluster:
+    server: https://127.0.0.1:1
+    insecure-skip-tls-verify: [true]
+users:
+- name: dev
+  user:
+    token: fictional-opaque-token
+contexts:
+- name: dev
+  context:
+    cluster: dev
+    user: dev
+current-context: dev

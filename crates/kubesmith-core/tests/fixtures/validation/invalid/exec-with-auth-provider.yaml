@@ -1,0 +1,25 @@
+# Fictional kubeconfig for the validation tests. Exec together with an auth provider.
+apiVersion: v1
+kind: Config
+clusters:
+- name: dev
+  cluster:
+    server: https://127.0.0.1:1
+users:
+- name: dev
+  user:
+    exec:
+      command: kubectl-login
+      apiVersion: client.authentication.k8s.io/v1
+      interactiveMode: Never
+    auth-provider:
+      name: oidc
+      config:
+        idp-issuer-url: https://issuer.example.invalid
+        client-id: kubesmith
+contexts:
+- name: dev
+  context:
+    cluster: dev
+    user: dev
+current-context: dev

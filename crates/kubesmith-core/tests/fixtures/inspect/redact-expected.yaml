@@ -1,0 +1,56 @@
+# Fictional kubeconfig with a value at every secret path.
+apiVersion: v1
+kind: Config
+clusters:
+- name: dev
+  cluster:
+    server: https://redacted@api.example.invalid:6443
+    proxy-url: http://redacted@proxy.example.invalid:3128 # proxy
+    certificate-authority-data: RklDVElPTkFMLUNBLURBVEE=
+- name: bare
+  cluster:
+    server: redacted@127.0.0.1:18089
+users:
+- name: token-user
+  user:
+    token: '<redacted>' # keep this comment
+    x-unknown: stays as it is
+- name: cert-user
+  user:
+    client-certificate-data: RklDVElPTkFMLUNFUlQ=
+    client-key-data: PHJlZGFjdGVkPg==
+- name: basic-user
+  user:
+    username: dave
+    password: '<redacted>'
+- name: oidc-user
+  user:
+    auth-provider:
+      name: oidc
+      config:
+        client-id: '<redacted>'
+        id-token: '<redacted>'
+        empty: ''
+- name: exec-user
+  user:
+    exec:
+      apiVersion: client.authentication.k8s.io/v1
+      command: kubectl
+      args:
+      - oidc-login
+      - get-token
+      - '--oidc-client-secret=<redacted>'
+      - --oidc-client-id=demo
+      - --token
+      - '<redacted>'
+      env:
+      - name: API_KEY
+        value: '<redacted>'
+      interactiveMode: Never
+- name: empty-user
+  user:
+    token: ""
+contexts:
+- name: dev
+  context: {cluster: dev, user: token-user}
+current-context: dev

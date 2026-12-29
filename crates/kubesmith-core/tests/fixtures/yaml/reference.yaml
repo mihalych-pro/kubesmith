@@ -1,0 +1,46 @@
+# Fictional kubeconfig. All hosts, tokens and keys are placeholders.
+apiVersion: v1
+kind: Config
+preferences: {}
+current-context: dev-alice # the default context
+clusters:
+  # Development cluster
+  - name: dev
+    cluster:
+      server: https://dev.example.invalid:6443 # API server
+      certificate-authority-data: RklDVElPTkFMLUNBLURBVEE=
+  - name: prod
+    cluster:
+      server: https://prod.example.invalid
+      insecure-skip-tls-verify: false
+users:
+  - name: alice
+    user:
+      token: fictional-token-alice
+  - name: bob
+    user:
+      exec:
+        apiVersion: client.authentication.k8s.io/v1
+        command: example-credential-plugin
+        args:
+          - --client-secret
+          - fictional-client-secret
+        env:
+          - name: EXAMPLE_API_KEY
+            value: fictional-api-key
+        interactiveMode: Never
+        provideClusterInfo: true
+contexts:
+  - name: dev-alice
+    context:
+      cluster: dev
+      user: alice
+      namespace: default
+  - name: dev-bob
+    context:
+      cluster: dev
+      user: bob
+  - name: prod-alice
+    context:
+      cluster: prod
+      user: alice

@@ -1,0 +1,17 @@
+users:
+  - user:
+      token: fictional-token
+    name: alice
+current-context: dev
+contexts:
+  - context:
+      user: alice
+      cluster: dev
+    name: dev
+clusters:
+  - cluster:
+      server: https://dev.example.invalid
+    name: dev
+preferences: {}
+kind: Config
+apiVersion: v1

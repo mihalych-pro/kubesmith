@@ -1,0 +1,14 @@
+# Comment before the document start marker.
+%YAML 1.2
+---
+apiVersion: v1
+kind: Config
+clusters:
+  - name: dev
+    cluster:
+      server: https://dev.example.invalid
+users: []
+contexts: []
+current-context: ""
+...
+# Comment after the document end marker.

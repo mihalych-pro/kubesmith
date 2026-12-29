@@ -1,0 +1,20 @@
+# Fictional kubeconfig for the validation tests. A removed exec apiVersion.
+apiVersion: v1
+kind: Config
+clusters:
+- name: dev
+  cluster:
+    server: https://127.0.0.1:1
+users:
+- name: dev
+  user:
+    exec:
+      command: kubectl-login
+      apiVersion: client.authentication.k8s.io/v1alpha1
+      interactiveMode: Never
+contexts:
+- name: dev
+  context:
+    cluster: dev
+    user: dev
+current-context: dev

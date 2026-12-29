@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Config
+clusters:
+  - name: dev
+    cluster:
+      server: https://dev.example.invalid
+      extensions:
+        - name: client.authentication.k8s.io/exec
+          extension:
+            audience: dev.example.invalid
+users:
+  - name: alice
+    user:
+      token: fictional-token
+contexts:
+  - name: dev
+    context:
+      cluster: dev
+      user: alice
+      extensions:
+        - name: example.invalid/context-color
+          extension:
+            color: green
+preferences:
+  colors: true
+  extensions:
+    - name: example.invalid/preference
+      extension:
+        enabled: true
+extensions:
+  - name: example.invalid/top-level
+    extension:
+      owner: platform-team
+      labels: [a, b]
+current-context: dev

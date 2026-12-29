@@ -1,0 +1,17 @@
+# Fictional kubeconfig for the validation tests. A path without a scheme.
+apiVersion: v1
+kind: Config
+clusters:
+- name: dev
+  cluster:
+    server: 127.0.0.1:1/prefix
+users:
+- name: dev
+  user:
+    token: fictional-opaque-token
+contexts:
+- name: dev
+  context:
+    cluster: dev
+    user: dev
+current-context: dev

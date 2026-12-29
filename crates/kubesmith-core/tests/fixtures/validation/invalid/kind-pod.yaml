@@ -1,0 +1,17 @@
+# Fictional kubeconfig for the validation tests. A kind other than Config.
+apiVersion: v1
+kind: Pod
+clusters:
+- name: dev
+  cluster:
+    server: https://127.0.0.1:1
+users:
+- name: dev
+  user:
+    token: fictional-opaque-token
+contexts:
+- name: dev
+  context:
+    cluster: dev
+    user: dev
+current-context: dev

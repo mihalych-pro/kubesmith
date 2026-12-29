@@ -1,0 +1,18 @@
+"apiVersion": 'v1'
+'kind': "Config"
+clusters:
+  - "name": "arn:aws:eks:us-east-1:000000000000:cluster/example"
+    cluster:
+      "server": 'https://eks.example.invalid'
+x-cluster-aliases:
+  "arn:aws:eks:example": prod
+  'gke_example-project_europe-west1_example': dev
+  plain.key.with.dots: staging
+  "key with spaces": qa
+users:
+  - name: "it's alice"
+    user:
+      token: 'fictional-token-with-''quotes'''
+      username: "line\twith\ttabs"
+contexts: []
+current-context: ""

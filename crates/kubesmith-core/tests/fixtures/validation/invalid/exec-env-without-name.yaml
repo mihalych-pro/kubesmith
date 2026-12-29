@@ -1,0 +1,22 @@
+# Fictional kubeconfig for the validation tests. An exec env item without a name.
+apiVersion: v1
+kind: Config
+clusters:
+- name: dev
+  cluster:
+    server: https://127.0.0.1:1
+users:
+- name: dev
+  user:
+    exec:
+      command: kubectl-login
+      apiVersion: client.authentication.k8s.io/v1
+      interactiveMode: Never
+      env:
+      - value: fictional
+contexts:
+- name: dev
+  context:
+    cluster: dev
+    user: dev
+current-context: dev

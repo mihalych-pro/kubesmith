@@ -31,7 +31,7 @@ env:
 jobs:
   publish:
     name: Build and publish browser-only image
-    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_protected && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
+    if: github.repository == 'mihalych-pro/kubesmith' && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
     runs-on: ubuntu-24.04
     permissions:
       contents: read

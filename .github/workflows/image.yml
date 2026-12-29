@@ -12,7 +12,7 @@ on:
         value: ${{ jobs.stage.outputs.digest }}
 
 permissions:
-  actions: read
+  actions: read # Download artifacts from reusable workflow jobs.
   contents: read
 
 env:
@@ -21,12 +21,12 @@ env:
 
 jobs:
   stage:
-    name: Stage the untagged OCI index
+    name: Publish and verify the version OCI image
     if: github.repository == 'mihalych-pro/kubesmith' && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      packages: write # Upload manifests and their index by digest.
+      packages: write # Publish the named version image tag.
     outputs:
       digest: ${{ steps.index.outputs.digest }}
     steps:
@@ -44,13 +44,30 @@ jobs:
           tar --extract --gzip --file dist/linux/amd64/kubesmith-tui-linux-amd64.tar.gz --directory image/amd64
           tar --extract --gzip --file dist/linux/arm64/kubesmith-tui-linux-arm64.tar.gz --directory image/arm64
       - name: Log in to GHCR
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        uses: docker/login-action@v4.8.0 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1 # v4.4.1
+        with:
+          driver-opts: image=moby/buildkit:v0.35.2
       - name: Upload the index without a tag
-        run: |
-          docker buildx create --name kubesmith --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
-          docker buildx build --builder kubesmith --platform linux/amd64,linux/arm64 --file Dockerfile --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/mihalych-pro/kubesmith --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.version="$KUBESMITH_VERSION" --metadata-file metadata.json --output "type=image,name=$IMAGE,push-by-digest=true,push=true,oci-mediatypes=true" image
+        uses: docker/build-push-action@v7.4.0 # v7.4.0
+        with:
+          context: image
+          file: ${{ github.workspace }}/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          provenance: false
+          sbom: false
+          labels: |
+            org.opencontainers.image.source=https://github.com/mihalych-pro/kubesmith
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ env.KUBESMITH_VERSION }}
+          metadata-file: metadata.json
+          tags: ${{ env.IMAGE }}:${{ env.KUBESMITH_VERSION }}
+          push: true
       - name: Check both platform manifests
         id: index
         run: |
@@ -58,7 +75,7 @@ jobs:
           docker buildx imagetools inspect --raw "$IMAGE@$DIGEST" > index.json
           jq --exit-status '.mediaType == "application/vnd.oci.image.index.v1+json" and ([.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"])' index.json
           printf 'digest=%s\n' "$DIGEST" >> "$GITHUB_OUTPUT"
-          printf 'Staged %s@%s\n' "$IMAGE" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Published %s:%s and verified digest %s\n' "$IMAGE" "$KUBESMITH_VERSION" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
 
   smoke:
     name: Check image (${{ matrix.architecture }})
@@ -73,7 +90,7 @@ jobs:
             architecture: arm64
     runs-on: ${{ matrix.os }}
     permissions:
-      packages: read # Pull the exact staged index.
+      packages: read # Pull the exact named version image.
     env:
       DIGEST: ${{ needs.stage.outputs.digest }}
       PLATFORM: linux/${{ matrix.architecture }}
@@ -83,9 +100,11 @@ jobs:
           name: frontend
           path: gui/dist
       - name: Log in to GHCR
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        uses: docker/login-action@v4.8.0 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
       - name: Start the default server
         run: |
           docker run --detach --name kubesmith-web --platform "$PLATFORM" --env KUBESMITH_WEB_PASSWORD=fictional-smoke-password --publish 127.0.0.1:8820:8820 "$IMAGE@$DIGEST"

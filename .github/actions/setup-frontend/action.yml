@@ -1,0 +1,25 @@
+name: Set up frontend tools
+description: Install the pinned Node.js and pnpm versions with pnpm cache
+inputs:
+  node-version:
+    description: Node.js version
+    required: false
+    default: 26.14.0
+  pnpm-version:
+    description: pnpm version
+    required: false
+    default: 12.31.0
+runs:
+  using: composite
+  steps:
+    - name: Set up pnpm
+      uses: pnpm/action-setup@v6.1.1 # v6.1.1
+      with:
+        version: ${{ inputs.pnpm-version }}
+        run_install: false
+    - name: Set up Node.js
+      uses: actions/setup-node@v7.2.0 # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: pnpm
+        cache-dependency-path: gui/pnpm-lock.yaml

@@ -1,0 +1,60 @@
+session-failed:
+  message: Die Terminalsitzung ist fehlgeschlagen.
+shortcut-help:
+  message: Hilfe
+shortcut-quit:
+  message: Beenden
+shortcut-retry:
+  message: Erneut versuchen
+shortcut-focus:
+  message: Fokus
+shortcut-list:
+  message: Liste
+shortcut-tabs:
+  message: Registerkarten
+entry-details-unavailable:
+  message: Eintragsdetails nicht verfügbar
+help-title:
+  message: "Terminalhilfe"
+help-focus:
+  message: "Tab / Umschalt+Tab · Wechselt den Fokus zwischen Dateien, Registerkarten und Einträgen."
+help-lists:
+  message: "↑/↓, Pos1/Ende, Bild auf/ab · Navigiert in der fokussierten Liste."
+help-tabs:
+  message: "←/→ · Wechselt die Registerkarte, wenn die Registerkarten fokussiert sind."
+help-backups:
+  message: "Eingabe oder Leertaste · Klappt die fokussierten Sicherungskopien auf oder zu."
+help-mouse:
+  message: "Klick · Wählt ein sichtbares Element. Mausrad · Scrollt die Liste unter dem Zeiger."
+help-close:
+  message: "Esc, F1 oder ? · Schließt die Hilfe. Pfeiltasten oder Bild auf/ab scrollen den Text."
+help-quit:
+  message: "q oder Strg+C · Fordert das Beenden an. Strg+C funktioniert auch in der Hilfe."
+help-retry:
+  message: "r · Liest die Arbeitsbereichsansicht erneut, wenn ihre Daten veraltet sind."
+compact:
+  message: "Zur Dateiansicht sind mindestens 80 Spalten und 16 Zeilen nötig."
+exit-question:
+  message: "Ungespeicherte Änderungen verwerfen?"
+exit-cancel:
+  message: "Abbrechen"
+exit-discard:
+  message: "Verwerfen"
+shortcut-files:
+  message: "Dateien"
+shortcut-save:
+  message: "Speichern"
+shortcut-cancel:
+  message: "Abbrechen"
+shortcut-confirm:
+  message: "Bestätigen"
+help-file-actions:
+  message: "Im Dateimenü können Sie Dokumente hinzufügen, speichern, exportieren oder schließen."
+help-file-paths:
+  message: "Pro Eintrag einen Pfad eingeben. Leerzeichen, q und ? gehören zum Pfad."
+help-file-paste:
+  message: "YAML nur in das verdeckte Feld einfügen. Zum Öffnen im Arbeitsspeicher bestätigen."
+help-file-save:
+  message: "„Speichern“ schreibt am aktuellen Pfad. „Speichern unter…“ wechselt zum neuen Pfad."
+help-file-prompts:
+  message: "F1 öffnet die Hilfe bei der Eingabe. Esc schließt die Hilfe oder bricht die Abfrage ab."

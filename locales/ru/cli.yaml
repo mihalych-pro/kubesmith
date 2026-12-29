@@ -1,0 +1,57 @@
+about-kubesmith:
+  message: "Редактирование kubeconfig в терминале или запуск веб-интерфейса и MCP."
+about-gui:
+  message: "Редактирование kubeconfig в настольном приложении kubesmith."
+heading-web:
+  message: "Веб-режим"
+heading-mcp:
+  message: "MCP"
+usage-heading:
+  message: "Использование:"
+options-heading:
+  message: "Параметры:"
+help:
+  message: "Показать справку"
+version:
+  message: "Показать версию"
+files:
+  message: "Открыть файл kubeconfig. Повторите параметр для нескольких файлов"
+dirs:
+  message: "Сканировать каталог kubeconfig. Повторите параметр для нескольких каталогов"
+paths:
+  message: "Открыть эти пути. Каталог сканируется как --dir, любой другой путь открывается как --file"
+recursive:
+  message: "Сканировать каталоги без ограничения глубины. --max-depth задаёт ограничение"
+max-depth:
+  message: "Сканировать каталоги до глубины N. Глубина 1 означает файлы в каталоге"
+ignore:
+  message: "Пропускать файлы и каталоги с именем, совпадающим с GLOB. Повторяйте флаг, чтобы добавить шаблоны к files.ignore"
+read-only:
+  message: "Не записывать kubeconfig в этом запуске"
+lang:
+  message: "Язык интерфейса для этого запуска"
+theme:
+  message: "Цветовой режим интерфейса для этого запуска"
+config:
+  message: "Использовать этот файл настроек. KUBESMITH_CONFIG также задаёт файл, параметр имеет приоритет"
+web:
+  message: "Предоставить интерфейс браузеру. Все клиенты используют kubeconfig из ~/.kube, sources.folders, --dir и позиционных каталогов. Позиционные файлы и KUBECONFIG игнорируются. Конфликтует с --file"
+listen:
+  message: "Слушать IP-адрес и порт, например 0.0.0.0:8820"
+web-password:
+  message: "Защитить web- и сетевой MCP-слушатели этим паролем. Если флаг не задан, используются KUBESMITH_WEB_PASSWORD и web.password из настроек"
+mcp:
+  message: "Запустить MCP-сервер через стандартный ввод и вывод"
+mcp-listen:
+  message: "Запустить MCP-сервер через Streamable HTTP. Без значения используется адрес по умолчанию"
+allowed-host:
+  message: "Также принимать запросы для этого имени хоста. Повторяйте параметр для новых имён"
+
+web-password-requires:
+  message: "--web-password требует --web или --mcp-listen"
+
+ignore-invalid:
+  message: "'{value}' не является допустимым glob-шаблоном"
+
+max-depth-invalid:
+  message: "'{value}' не является целым числом не менее 1"

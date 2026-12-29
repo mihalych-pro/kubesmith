@@ -1,0 +1,254 @@
+# German diagnostic messages of kubesmith validation. This file is the German
+# translation of locales/en/diagnostics.yaml, which is the source.
+# Each key is a diagnostic code. Each entry has one non-empty string: message.
+# {name} is a placeholder for an argument; keep the placeholders of English.
+
+type-not-string:
+  message: >
+    Der Wert von „{field}“ muss eine Zeichenkette sein: kubectl lehnt die ganze
+    Datei ab.
+
+type-not-bool:
+  message: >
+    Der Wert von „{field}“ muss true oder false sein: kubectl lehnt die ganze
+    Datei ab.
+
+type-not-mapping:
+  message: >
+    Der Wert von „{field}“ muss eine Zuordnung von Schlüsseln zu Werten sein:
+    kubectl lehnt die ganze Datei ab.
+
+type-not-sequence:
+  message: >
+    Der Wert von „{field}“ muss eine Liste sein: kubectl lehnt die ganze Datei
+    ab.
+
+document-not-mapping:
+  message: >
+    Das Dokument muss eine Zuordnung von Schlüsseln zu Werten sein: kubectl
+    lehnt die ganze Datei ab.
+
+unknown-field:
+  message: >
+    Der Schlüssel „{field}“ gehört nicht zum kubeconfig-Format: kubectl
+    ignoriert ihn und entfernt ihn beim Schreiben der Datei.
+
+kind-unsupported:
+  message: >
+    Der kind „{value}“ wird nicht unterstützt: kubectl lädt nur Dateien mit kind
+    Config.
+
+api-version-unsupported:
+  message: >
+    Die apiVersion „{value}“ wird nicht unterstützt: kubectl lädt nur Dateien
+    mit apiVersion v1.
+
+config-empty:
+  message: >
+    Die Konfiguration ist leer: Sie enthält keine Cluster, Benutzer oder
+    Kontexte.
+
+preferences-deprecated:
+  message: >
+    Der Abschnitt preferences ist seit Kubernetes 1.34 veraltet: Keine
+    Kubernetes-Komponente verwendet ihn.
+
+duplicate-name:
+  message: >
+    Der Name „{name}“ kommt in dieser Liste mehrmals vor: kubectl lehnt die
+    ganze Datei ab.
+
+current-context-not-found:
+  message: >
+    Der aktuelle Kontext „{context}“ existiert nicht: kubectl kann ihn nicht
+    verwenden.
+
+context-name-empty:
+  message: >
+    Der Kontext hat keinen Namen: kubectl kann ihn nicht auswählen.
+
+context-user-missing:
+  message: >
+    Der Kontext „{context}“ nennt keinen Benutzer: kubectl kann diesen Kontext
+    nicht verwenden.
+
+context-user-not-found:
+  message: >
+    Der Kontext „{context}“ verweist auf den Benutzer „{user}“, den es nicht
+    gibt: kubectl kann diesen Kontext nicht verwenden.
+
+context-cluster-missing:
+  message: >
+    Der Kontext „{context}“ nennt keinen Cluster: kubectl weiß nicht, welchen
+    Server es für diesen Kontext verwenden soll.
+
+context-cluster-not-found:
+  message: >
+    Der Kontext „{context}“ verweist auf den Cluster „{cluster}“, den es nicht
+    gibt: kubectl weiß nicht, welchen Server es für diesen Kontext verwenden
+    soll.
+
+context-namespace-invalid:
+  message: >
+    Der Namespace „{namespace}“ des Kontexts „{context}“ ist kein gültiges
+    DNS-Label: Verwenden Sie höchstens 63 Kleinbuchstaben, Ziffern und
+    Bindestriche, mit einem Buchstaben oder einer Ziffer am Anfang und am Ende.
+
+cluster-server-missing:
+  message: >
+    Der Cluster „{cluster}“ hat keine Serveradresse: kubectl weiß nicht, wohin
+    es sich verbinden soll.
+
+cluster-server-invalid:
+  message: >
+    Die Serveradresse des Clusters „{cluster}“ ist weder eine gültige URL noch
+    ein gültiges Paar host:port: kubectl verweigert die Verbindung.
+
+cluster-server-scheme-unsupported:
+  message: >
+    Die Serveradresse des Clusters „{cluster}“ verwendet das Schema „{scheme}“:
+    kubectl verbindet sich nur über https oder http.
+
+cluster-proxy-url-invalid:
+  message: >
+    Die Proxy-URL des Clusters „{cluster}“ ist ungültig: kubectl akzeptiert nur
+    URLs mit http, https oder socks5.
+
+cluster-ca-file-and-data:
+  message: >
+    Der Cluster „{cluster}“ setzt sowohl certificate-authority als auch
+    certificate-authority-data: kubectl verwendet nur die Daten. Behalten Sie
+    nur eines der beiden Felder.
+
+tls-insecure-with-ca:
+  message: >
+    Das Überspringen der TLS-Prüfung lässt sich nicht mit einer
+    Zertifizierungsstelle kombinieren: kubectl lehnt den Cluster „{cluster}“ ab.
+
+tls-insecure:
+  message: >
+    Der Cluster „{cluster}“ überspringt die TLS-Prüfung: kubectl prüft das
+    Serverzertifikat nicht, daher ist die Verbindung nicht sicher.
+
+user-cert-file-and-data:
+  message: >
+    Der Benutzer „{user}“ setzt sowohl client-certificate als auch
+    client-certificate-data: kubectl verwendet nur die Daten. Behalten Sie nur
+    eines der beiden Felder.
+
+user-key-file-and-data:
+  message: >
+    Der Benutzer „{user}“ setzt sowohl client-key als auch client-key-data:
+    kubectl verwendet nur die Daten. Behalten Sie nur eines der beiden Felder.
+
+user-key-missing:
+  message: >
+    Der Benutzer „{user}“ hat ein Clientzertifikat, aber keinen Clientschlüssel:
+    kubectl kann die Zertifikatsauthentifizierung nicht verwenden.
+
+user-auth-methods-conflict:
+  message: >
+    Der Benutzer „{user}“ setzt ein Token zusammen mit einem Benutzernamen oder
+    Passwort: kubectl erlaubt nur eine Authentifizierungsmethode.
+
+user-impersonation-without-user:
+  message: >
+    Der Benutzer „{user}“ fordert einen Identitätswechsel für UID, Gruppen oder
+    Zusatzfelder an, ohne den Zielbenutzer (as) anzugeben: kubectl lehnt diesen
+    Benutzer ab.
+
+exec-with-auth-provider:
+  message: >
+    Der Benutzer „{user}“ setzt sowohl exec als auch auth-provider: kubectl
+    erlaubt nur eines davon.
+
+exec-command-missing:
+  message: >
+    Das exec-Plugin des Benutzers „{user}“ hat keinen Befehl: kubectl kann es
+    nicht ausführen.
+
+exec-api-version-missing:
+  message: >
+    Das exec-Plugin des Benutzers „{user}“ hat keine apiVersion: kubectl kann es
+    nicht ausführen.
+
+exec-api-version-unsupported:
+  message: >
+    Das exec-Plugin des Benutzers „{user}“ verwendet die apiVersion „{value}“:
+    kubectl unterstützt nur client.authentication.k8s.io/v1 und
+    client.authentication.k8s.io/v1beta1.
+
+exec-env-name-missing:
+  message: >
+    Eine Umgebungsvariable des exec-Plugins des Benutzers „{user}“ hat keinen
+    Namen: kubectl lehnt diesen Benutzer ab.
+
+exec-interactive-mode-missing:
+  message: >
+    Das exec-Plugin des Benutzers „{user}“ hat keinen interactiveMode: kubectl
+    verlangt ihn für diese apiVersion. Verwenden Sie Never, IfAvailable oder
+    Always.
+
+exec-interactive-mode-invalid:
+  message: >
+    Das exec-Plugin des Benutzers „{user}“ hat den interactiveMode „{value}“:
+    kubectl akzeptiert nur Never, IfAvailable oder Always.
+
+auth-provider-removed:
+  message: >
+    Der Authentifizierungsanbieter „{provider}“ des Benutzers „{user}“ wurde aus
+    kubectl entfernt: Verwenden Sie stattdessen sein exec-Plugin für
+    Anmeldedaten.
+
+auth-provider-unknown:
+  message: >
+    Der Authentifizierungsanbieter „{provider}“ des Benutzers „{user}“ ist
+    unbekannt: kubectl unterstützt nur oidc.
+
+auth-provider-config-missing:
+  message: >
+    Dem oidc-Anbieter des Benutzers „{user}“ fehlt „{key}“ in der Konfiguration:
+    kubectl lehnt diesen Benutzer ab.
+
+base64-invalid:
+  message: >
+    Der Wert von „{field}“ ist kein gültiges Base64: kubectl lehnt die ganze
+    Datei ab.
+
+certificate-unreadable:
+  message: >
+    Der Wert von „{field}“ enthält kein lesbares PEM-Zertifikat: kubectl kann
+    damit keine Verbindung herstellen.
+
+user-key-unreadable:
+  message: >
+    Die Clientschlüsseldaten des Benutzers „{user}“ enthalten keinen lesbaren,
+    unverschlüsselten privaten Schlüssel: kubectl kann damit keine Verbindung
+    herstellen.
+
+user-cert-key-mismatch:
+  message: >
+    Der Clientschlüssel des Benutzers „{user}“ gehört nicht zu seinem
+    Clientzertifikat: kubectl kann mit diesem Paar keine Verbindung herstellen.
+
+certificate-expired:
+  message: >
+    Ein Zertifikat in „{field}“ ist abgelaufen: Die Verbindung schlägt fehl, bis
+    es erneuert wird.
+
+certificate-not-yet-valid:
+  message: >
+    Ein Zertifikat in „{field}“ ist noch nicht gültig: Die Verbindung schlägt
+    bis zu seinem Startdatum fehl.
+
+certificate-expires-soon:
+  message: >
+    Ein Zertifikat in „{field}“ läuft bald ab (verbleibende Tage: {days}).
+
+token-expired:
+  message: >
+    Das Token des Benutzers „{user}“ ist abgelaufen: Der Server lehnt es ab.
+
+file-unreadable:
+  message: >
+    Die in „{field}“ genannte Datei lässt sich auf diesem Computer nicht öffnen.

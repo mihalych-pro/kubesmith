@@ -1,0 +1,57 @@
+about-kubesmith:
+  message: "在终端编辑 kubeconfig 文件，或提供网页和 MCP 界面。"
+about-gui:
+  message: "在 kubesmith 桌面应用中编辑 kubeconfig 文件。"
+heading-web:
+  message: "网页模式"
+heading-mcp:
+  message: "MCP"
+usage-heading:
+  message: "用法："
+options-heading:
+  message: "选项："
+help:
+  message: "显示帮助"
+version:
+  message: "显示版本"
+files:
+  message: "打开此 kubeconfig 文件。重复此选项可打开多个文件"
+dirs:
+  message: "扫描此目录中的 kubeconfig 文件。重复此选项可扫描多个目录"
+paths:
+  message: "打开这些路径。目录按 --dir 扫描，其他路径按 --file 打开"
+recursive:
+  message: "扫描目录时不限制深度。--max-depth 可设置限制"
+max-depth:
+  message: "扫描目录到深度 N。深度 1 表示目录中的文件"
+ignore:
+  message: "跳过名称匹配 GLOB 的文件和目录。重复此选项可将模式添加到 files.ignore"
+read-only:
+  message: "本次运行不写入 kubeconfig 文件"
+lang:
+  message: "本次运行的界面语言"
+theme:
+  message: "本次运行的界面颜色模式"
+config:
+  message: "使用此设置文件。KUBESMITH_CONFIG 也可指定文件，此选项优先"
+web:
+  message: "为浏览器提供界面。所有客户端共享来自 ~/.kube、sources.folders、--dir 和位置目录的 kubeconfig。忽略位置文件和 KUBECONFIG。与 --file 冲突"
+listen:
+  message: "监听此 IP 地址和端口，例如 0.0.0.0:8820"
+web-password:
+  message: "使用此密码保护网页和网络 MCP 监听器。未提供此选项时使用 KUBESMITH_WEB_PASSWORD 或设置中的 web.password"
+mcp:
+  message: "通过标准输入和标准输出运行 MCP 服务器"
+mcp-listen:
+  message: "通过 Streamable HTTP 运行 MCP 服务器。没有值时使用默认地址"
+allowed-host:
+  message: "也接受此主机名的请求。重复此选项可添加更多名称"
+
+web-password-requires:
+  message: "--web-password 需要 --web 或 --mcp-listen"
+
+ignore-invalid:
+  message: "'{value}' 不是有效的 glob"
+
+max-depth-invalid:
+  message: "'{value}' 不是大于或等于 1 的整数"

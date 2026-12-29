@@ -1,0 +1,141 @@
+# English texts of the JWT claims that kubesmith knows. This file is the source;
+# the other languages translate it.
+# Each key is a claim name. Each entry has two non-empty strings: title and
+# description. kubesmith shows them when it decodes a token.
+
+iss:
+  title: Issuer
+  description: >
+    Who issued the token. A bound service account token names the issuer of
+    the API server (the `--service-account-issuer` flag). A legacy service
+    account token has the issuer `kubernetes/serviceaccount`. An OpenID
+    Connect token names the URL of the identity provider.
+
+sub:
+  title: Subject
+  description: >
+    The user or service that the token is about. A service account token has
+    the form `system:serviceaccount:<namespace>:<name>`. An OpenID Connect
+    token holds an ID of the user that is unique at the issuer. By default
+    the API server uses this claim as the user name of an OpenID Connect
+    token.
+
+aud:
+  title: Audience
+  description: >
+    The receivers that the token is for: one string or a list. The API server
+    accepts the token only when one of these values is an audience that it
+    expects. For an OpenID Connect token this is usually the client ID.
+
+exp:
+  title: Expiration time
+  description: >
+    The time after which the token is not accepted, in seconds since the
+    Unix epoch. A bound service account token always has it. A legacy service
+    account token has none. It stays valid while its Secret and its service
+    account exist and the Secret is not marked invalid with the label
+    `kubernetes.io/legacy-token-invalid-since`. Kubernetes sets this label on
+    auto-generated tokens that stay unused.
+
+nbf:
+  title: Not before
+  description: >
+    The time before which the token is not accepted, in seconds since the
+    Unix epoch.
+
+iat:
+  title: Issued at
+  description: >
+    The time when the issuer created the token, in seconds since the Unix
+    epoch.
+
+jti:
+  title: Token ID
+  description: >
+    A unique ID of the token. An issuer can use it to prevent a replay of the
+    token. Kubernetes writes the ID of a bound service account token to the
+    audit log, so you can find the requests that used this token.
+
+azp:
+  title: Authorized party
+  description: >
+    The OAuth 2.0 client ID of the party that received the token from the
+    OpenID Connect provider. It is usually equal to the audience.
+
+auth_time:
+  title: Authentication time
+  description: >
+    The time when the user logged in at the identity provider, in seconds
+    since the Unix epoch. The token can be newer than the login.
+
+nonce:
+  title: Nonce
+  description: >
+    A random value that the client sent in its login request. The client
+    compares it with its request to stop a replay attack. The API server does
+    not use it.
+
+name:
+  title: Full name
+  description: >
+    The full name of the user, in a form that is easy to read, as the identity
+    provider has it.
+
+preferred_username:
+  title: Preferred user name
+  description: >
+    The short name that the user wants to use, for example `jane`. It is not
+    always unique and can change. Some clusters use it as the user name.
+
+email:
+  title: Email address
+  description: >
+    The email address of the user. A cluster can use it as the user name
+    (`--oidc-username-claim=email`). Then the API server refuses the token
+    when `email_verified` is present and is not true.
+
+email_verified:
+  title: Email verified
+  description: >
+    `true` when the identity provider has checked that the user controls the
+    email address, else `false`.
+
+groups:
+  title: Groups
+  description: >
+    The groups of the user, as a list of strings. The API server reads them
+    when the cluster sets this claim as the groups claim
+    (`--oidc-groups-claim`). RBAC rules can give permissions to these groups.
+
+kubernetes.io:
+  title: Kubernetes data
+  description: >
+    The data of a bound service account token: the `namespace`, the
+    `serviceaccount` (name and UID), and the object that the token is bound
+    to (`pod`, `secret` or `node`, with name and UID). The token is valid only
+    while the bound object exists. A token that is bound to a pod can also
+    name the node of the pod. After the time in `warnafter`, the API server
+    marks each use of the token as stale in the audit log.
+
+kubernetes.io/serviceaccount/namespace:
+  title: Service account namespace
+  description: >
+    The namespace of the service account of a legacy token.
+
+kubernetes.io/serviceaccount/service-account.name:
+  title: Service account name
+  description: >
+    The name of the service account of a legacy token.
+
+kubernetes.io/serviceaccount/service-account.uid:
+  title: Service account UID
+  description: >
+    The UID of the service account of a legacy token. The token is valid only
+    for the service account with this UID, so a new service account with the
+    same name does not accept it.
+
+kubernetes.io/serviceaccount/secret.name:
+  title: Secret name
+  description: >
+    The name of the Secret that holds this legacy token. When you delete the
+    Secret, the token becomes invalid.

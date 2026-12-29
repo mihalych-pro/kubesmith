@@ -1,0 +1,60 @@
+session-failed:
+  message: 终端会话失败。
+shortcut-help:
+  message: 帮助
+shortcut-quit:
+  message: 退出
+shortcut-retry:
+  message: 重试
+shortcut-focus:
+  message: 焦点
+shortcut-list:
+  message: 列表
+shortcut-tabs:
+  message: 标签页
+entry-details-unavailable:
+  message: 条目详情不可用
+help-title:
+  message: "终端帮助"
+help-focus:
+  message: "Tab / Shift+Tab · 在文件、标签页和条目之间切换焦点。"
+help-lists:
+  message: "↑/↓、Home/End、PageUp/PageDown · 浏览当前焦点所在的列表。"
+help-tabs:
+  message: "←/→ · 当焦点位于标签栏时切换标签页。"
+help-backups:
+  message: "Enter 或空格 · 当备份组获得焦点时展开或折叠。"
+help-mouse:
+  message: "单击 · 选择可见项目。滚轮 · 滚动指针下方的列表。"
+help-close:
+  message: "Esc、F1 或 ? · 关闭帮助。用方向键或 PageUp/PageDown 滚动。"
+help-quit:
+  message: "q 或 Ctrl+C · 请求退出。打开帮助时也可按 Ctrl+C。"
+help-retry:
+  message: "r · 工作区视图过时时重新读取。"
+compact:
+  message: "浏览文件至少需要 80 列和 16 行。"
+exit-question:
+  message: "要放弃未保存的更改吗？"
+exit-cancel:
+  message: "取消"
+exit-discard:
+  message: "放弃"
+shortcut-files:
+  message: "文件"
+shortcut-save:
+  message: "保存"
+shortcut-cancel:
+  message: "取消"
+shortcut-confirm:
+  message: "确认"
+help-file-actions:
+  message: "通过文件菜单添加、保存、导出或关闭文档。"
+help-file-paths:
+  message: "每项输入一个路径。空格、q 和 ? 都是路径的一部分。"
+help-file-paste:
+  message: "请仅在隐藏内容的输入框中粘贴 YAML。确认后在内存中打开。"
+help-file-save:
+  message: "“保存”写入当前工作路径。“另存为…”切换到新路径。"
+help-file-prompts:
+  message: "输入时按 F1 打开帮助。按 Esc 关闭帮助或取消当前提示。"

@@ -1,0 +1,1540 @@
+tab-servers:
+  label: "Servers"
+  help: "Browse and edit servers in the selected document."
+tab-users:
+  label: "Users"
+  help: "Browse user names in the selected file."
+tab-contexts:
+  label: "Contexts"
+  help: "Browse and edit contexts in the selected document."
+tab-linker:
+  label: "Linker"
+  help: "Show links between servers, contexts and users in the selected document."
+tab-yaml:
+  label: "YAML"
+  help: "The raw YAML of the selected file is unavailable in this view."
+tab-problems:
+  label: "Problems"
+  help: "Problem details are unavailable. This view can show known error and warning counts."
+files:
+  label: "Files"
+  help: "Select a file to browse its contents."
+file-name:
+  label: "File name"
+  help: "Name of the file in the workspace."
+entry-name:
+  label: "Name"
+  help: "Name of the entry in the selected file."
+file-origin:
+  label: "Origin"
+  help: "Where the file came from."
+file-path:
+  label: "File path"
+  help: "Full path of the file when available."
+file-search:
+  label: "Search files"
+  help: "Filter files by name or displayed path."
+file-search-empty:
+  label: "No matching files"
+  help: "Change the search to see other files."
+file-selection-hidden:
+  label: "Selected file is hidden"
+  help: "The selected file remains open while it is hidden in the file list."
+file-selection-empty:
+  label: "No file selected"
+  help: "Select a file to view its entries."
+group-memory:
+  label: "Session files"
+  help: "Files created in this session and kept in memory."
+group-disk:
+  label: "Disk files"
+  help: "Files with a source on disk."
+group-backups:
+  label: "Backups: {count}"
+  help: "Show or hide the backup files."
+origin-disk:
+  label: "Disk"
+  help: "The document has a source on disk."
+origin-file:
+  label: "File"
+  help: "The source was added as an individual file."
+origin-folder:
+  label: "Folder"
+  help: "The source was found in an added folder."
+origin-kubeconfig-env:
+  label: "KUBECONFIG"
+  help: "The source was listed in the KUBECONFIG environment variable."
+origin-default-file:
+  label: "Default file"
+  help: "The source is the default kubeconfig in the home directory."
+origin-default-folder:
+  label: "Default folder"
+  help: "The source was found in the default kubeconfig folder."
+origin-uploaded:
+  label: "Uploaded"
+  help: "This file is in the shared workspace."
+origin-pasted:
+  label: "Pasted"
+  help: "The file was created from pasted text."
+origin-new:
+  label: "New"
+  help: "The file was created in this session."
+count-servers:
+  label: "Servers: {count}"
+  help: "Number of entries in the servers list."
+count-users:
+  label: "Users: {count}"
+  help: "Number of entries in the users list."
+count-contexts:
+  label: "Contexts: {count}"
+  help: "Number of entries in the contexts list."
+count-files:
+  label: "Files: {count}"
+  help: "Number of file rows, including backups and source-only rows."
+count-open-documents:
+  label: "Open documents: {count}"
+  help: "Number of open documents in the workspace."
+count-changed-files:
+  label: "Changed files: {count}"
+  help: "Number of documents with unsaved changes."
+count-errors:
+  label: "Errors: {count}"
+  help: "Number of known validation errors."
+count-warnings:
+  label: "Warnings: {count}"
+  help: "Number of known validation warnings."
+count-pending-sources:
+  label: "Pending sources: {count}"
+  help: "Number of sources waiting to load."
+count-unavailable-sources:
+  label: "Unavailable sources: {count}"
+  help: "Number of sources that are currently unavailable or have unsupported content. Previously loaded data may still be available."
+count-unavailable-documents:
+  label: "Unavailable documents: {count}"
+  help: "Number of documents with at least one unavailable collection or an unavailable current-context value. Other parts may still be available."
+current-context:
+  label: "Current context: {name}"
+  help: "The current context name from the selected file."
+current-context-unset:
+  label: "Current context is unset"
+  help: "This file does not specify a current context."
+current-context-unavailable:
+  label: "Current context unavailable"
+  help: "The current context cannot be read from the available data."
+entry-name-missing:
+  label: "Unnamed entry"
+  help: "This entry has no name."
+entry-name-invalid:
+  label: "Invalid name"
+  help: "The name in this entry must be text."
+entry-invalid:
+  label: "Invalid entry"
+  help: "This entry does not have the expected structure."
+entries-empty:
+  label: "No entries"
+  help: "The selected list contains no entries."
+entries-unavailable:
+  label: "Entries unavailable"
+  help: "The selected list cannot be displayed from the available data."
+unavailable:
+  label: "Unavailable"
+  help: "There is no value available for this item."
+document-dirty:
+  label: "Unsaved changes"
+  help: "The loaded document has changes that have not been saved."
+validation-clear:
+  label: "No known problems"
+  help: "Validation reported no errors or warnings for this document."
+validation-errors:
+  label: "Validation errors"
+  help: "Validation reported errors for this document."
+validation-warnings:
+  label: "Validation warnings"
+  help: "Validation reported warnings for this document."
+validation-unavailable:
+  label: "Validation unavailable"
+  help: "The available data does not include a validation result."
+workspace-empty:
+  label: "No files in the workspace"
+  help: "There are no files to browse."
+workspace-read-failed:
+  label: "Could not read the workspace"
+  help: "The current workspace view is unavailable."
+workspace-stale:
+  label: "Workspace data is out of date"
+  help: "The last available view is still visible because the update failed."
+startup-initializing:
+  label: "Initializing workspace"
+  help: "Preparing the file sources for this workspace."
+startup-loading:
+  label: "Loading workspace"
+  help: "The workspace is loading file sources."
+startup-ready:
+  label: "Workspace ready"
+  help: "Workspace startup is complete."
+startup-incomplete:
+  label: "Startup incomplete"
+  help: "Some startup work did not finish. Loaded files remain available."
+work-cancelled:
+  label: "Cancelled"
+  help: "The work was cancelled before it finished."
+work-stopped:
+  label: "Stopped"
+  help: "The workspace stopped processing this work."
+startup-preparation-failed:
+  label: "Source preparation failed"
+  help: "The workspace could not prepare its file sources."
+startup-identity-limit:
+  label: "Workspace limit reached"
+  help: "The workspace could not assign another source or document identity."
+monitor-reconciling:
+  label: "Checking disk files"
+  help: "The workspace is still checking files against their loaded state."
+monitor-ready:
+  label: "File monitoring active"
+  help: "The workspace is monitoring disk files for changes."
+monitor-off:
+  label: "File monitoring off"
+  help: "The workspace is not monitoring disk files for changes."
+monitor-degraded:
+  label: "File monitoring limited"
+  help: "The workspace cannot fully monitor disk files. Loaded data remains available."
+monitor-watch-failed:
+  label: "File watch failed"
+  help: "The workspace could not start or keep file monitoring active."
+monitor-watch-limit:
+  label: "File watch limit reached"
+  help: "The system could not allocate another file watch."
+monitor-verification-failed:
+  label: "File verification failed"
+  help: "The workspace could not verify one or more files."
+monitor-disconnected:
+  label: "File monitor disconnected"
+  help: "The workspace stopped receiving file monitoring updates."
+progress-attempted:
+  label: "Loads attempted: {count}"
+  help: "Number of source load attempts reported by the workspace."
+progress-remaining:
+  label: "Loads remaining: {count}"
+  help: "Number of sources still waiting to load, when known."
+load-pending:
+  label: "Pending load"
+  help: "The source is waiting to load."
+load-loaded:
+  label: "Loaded"
+  help: "The workspace has loaded the document."
+load-unavailable:
+  label: "File unavailable"
+  help: "The source has no loaded document available to browse."
+load-closed:
+  label: "Document closed"
+  help: "The associated document is closed."
+file-empty:
+  label: "Empty file"
+  help: "The file contains no configuration data."
+file-not-kubeconfig:
+  label: "Not a kubeconfig"
+  help: "The file does not have the expected kubeconfig structure."
+file-invalid-yaml:
+  label: "Invalid YAML"
+  help: "The file could not be parsed as a YAML document."
+file-unreadable:
+  label: "Unreadable file"
+  help: "The workspace could not read this source file."
+external-unverified:
+  label: "Disk state not yet checked"
+  help: "The current disk contents have not been verified."
+external-unchanged:
+  label: "Unchanged on disk"
+  help: "The last check found the expected file contents."
+external-changed:
+  label: "Changed on disk"
+  help: "The disk file changed outside the workspace. The loaded contents are still shown."
+external-missing:
+  label: "Missing on disk"
+  help: "The disk file is missing. The loaded contents are still shown."
+external-unknown:
+  label: "Disk state unknown: {reason}"
+  help: "The workspace could not verify the disk file. The loaded contents are still shown."
+reason-permission-denied:
+  label: "Access denied"
+  help: "The workspace does not have permission to read the file."
+reason-too-large:
+  label: "File too large"
+  help: "The file exceeds the supported size limit."
+reason-not-found:
+  label: "File not found"
+  help: "The specified file could not be found."
+reason-directory:
+  label: "Path is a folder"
+  help: "The path points to a folder."
+reason-not-file:
+  label: "Not a regular file"
+  help: "The path does not point to a regular file."
+reason-not-utf8:
+  label: "Invalid UTF-8"
+  help: "The file does not contain valid UTF-8 text."
+reason-io:
+  label: "Read error"
+  help: "A system error prevented the file from being read."
+reason-wrong-collection-type:
+  label: "Invalid list format"
+  help: "The configuration value for this list has the wrong type."
+placeholder-linker:
+  label: "Linker unavailable"
+  help: "Links between servers, users and contexts are unavailable in this view."
+placeholder-yaml:
+  label: "YAML view unavailable"
+  help: "The raw YAML of the selected file is unavailable in this view."
+placeholder-problems:
+  label: "Problem details unavailable"
+  help: "This view can show known error and warning counts."
+placeholder-entry-details:
+  label: "Entry details unavailable"
+  help: "This view shows entry names and name states."
+action-add:
+  label: "Add"
+  help: "Show actions for adding a kubeconfig to the workspace."
+action-open-file:
+  label: "Open file"
+  help: "Opening a file is unavailable in this view."
+action-open-folder:
+  label: "Open folder"
+  help: "Opening a folder is unavailable in this view."
+action-paste-yaml:
+  label: "Paste YAML"
+  help: "Pasting YAML is unavailable in this view."
+action-new-kubeconfig:
+  label: "New kubeconfig"
+  help: "Creating a kubeconfig is unavailable in this view."
+action-save:
+  label: "Save"
+  help: "Saving files is unavailable in this view."
+action-settings:
+  label: "Settings"
+  help: "Settings are unavailable in this view."
+action-retry:
+  label: "Retry"
+  help: "Request the current workspace view again."
+action-close:
+  label: "Close"
+  help: "Close this overlay and return to the previous control."
+action-focus-file-search:
+  label: "Focus file search"
+  help: "Move focus to the file search field."
+command-palette:
+  label: "Command palette"
+  help: "Find a workspace command or switch to another tab."
+command-search:
+  label: "Search commands"
+  help: "Filter the commands by name."
+command-search-empty:
+  label: "No matching commands"
+  help: "Change the search to see other commands."
+workspace-tabs:
+  label: "Workspace tabs"
+  help: "Switch between names and read-only views for the selected file."
+workspace-status:
+  label: "Workspace status"
+  help: "Show startup progress and totals for the workspace."
+file-action-menu:
+  label: "File actions"
+  help: "Choose an action for this workspace or the selected file."
+file-action-open-file:
+  label: "Open file"
+  help: "Review one or more local files before adding them."
+file-action-open-folder:
+  label: "Open folder"
+  help: "Scan a folder for this session using the current discovery settings."
+file-action-paste-yaml:
+  label: "Paste YAML"
+  help: "Paste a kubeconfig into a private input to open it in memory."
+file-action-new-kubeconfig:
+  label: "New kubeconfig"
+  help: "Create an empty configuration in memory."
+file-action-close:
+  label: "Close file"
+  help: "Close the document without deleting the file on disk."
+file-action-reopen:
+  label: "Reopen"
+  help: "Review the current disk file before opening it again."
+file-action-save:
+  label: "Save"
+  help: "Save to the working path or choose a destination for a file in memory."
+file-action-save-as:
+  label: "Save as…"
+  help: "Save the document at a new path and use that path for future saves."
+file-action-export:
+  label: "Export without secrets"
+  help: "Write a separate copy with recognized secrets masked. Check for other sensitive data before sharing."
+file-action-reload:
+  label: "Reload"
+  help: "Read the working file from disk again. This resets its undo history."
+file-action-compare:
+  label: "Compare"
+  help: "Check the destination against the open document without writing."
+file-action-replace:
+  label: "Replace file"
+  help: "Overwrite the inspected file with the current document."
+file-action-recreate:
+  label: "Recreate file"
+  help: "Write the current document to the inspected missing path."
+file-action-cancel:
+  label: "Cancel"
+  help: "Dismiss this prompt without confirming the action."
+file-action-discard:
+  label: "Discard"
+  help: "Give up unsaved work for the requested action."
+file-action-discard-exit:
+  label: "Discard and quit"
+  help: "Quit without saving the listed documents."
+file-action-continue:
+  label: "Continue"
+  help: "Confirm this decision and proceed."
+file-action-add-path:
+  label: "Add path"
+  help: "Enter another file path as a separate item."
+file-action-remove-path:
+  label: "Remove path"
+  help: "Remove this item from the selection without deleting the file."
+file-action-preview:
+  label: "Review files"
+  help: "Check the selected files before choosing where to keep them."
+file-action-browse:
+  label: "Choose folder"
+  help: "Select an existing folder for the copies."
+file-action-open:
+  label: "Open"
+  help: "Open the reviewed selection using the chosen storage option."
+file-action-copy:
+  label: "Save copy and open"
+  help: "Create and open the copy without changing the original."
+file-action-create:
+  label: "Create"
+  help: "Open a new document in memory."
+file-review-title:
+  label: "Add {name}"
+  help: "Check the file and choose where to keep it."
+file-review-batch:
+  label: "Add files"
+  help: "One storage choice applies to all selected files."
+file-review-drop:
+  label: "Dropped into the window"
+  help: "Review the files you dropped before adding them."
+file-review-valid:
+  label: "Valid kubeconfig"
+  help: "The configuration passed validation without errors."
+file-review-yaml:
+  label: "Kubeconfig YAML"
+  help: "Paste the entire YAML document here. Its contents stay hidden."
+file-review-bytes:
+  label: "Input size in bytes: {count}"
+  help: "Size of the private input in UTF-8 bytes."
+file-review-folder:
+  label: "Folder path"
+  help: "Enter a folder to scan for kubeconfigs."
+file-review-syntax:
+  label: "Line {line}, column {column}"
+  help: "The parser found a YAML error at this position."
+file-review-document:
+  label: "Open document"
+  help: "Current version in the workspace."
+file-review-disk:
+  label: "On disk"
+  help: "Version found at the destination during comparison."
+file-review-equal:
+  label: "Same version"
+  help: "The comparison found no difference."
+file-review-different:
+  label: "Different version"
+  help: "The contents or the resolved destination differ."
+file-review-missing:
+  label: "Destination missing"
+  help: "No file was found at this destination during comparison."
+file-storage-question:
+  label: "Where should kubesmith keep it?"
+  help: "Choose how to open the reviewed file."
+file-storage-original:
+  label: "Edit the original file"
+  help: "Save writes to the original path when writing is allowed."
+file-storage-memory:
+  label: "Keep in memory"
+  help: "Work on a separate copy for this session. Use Save as to keep it on disk."
+file-storage-copy:
+  label: "Save a copy to a folder"
+  help: "Write a new file now and open it from there. The original stays untouched."
+file-storage-folder:
+  label: "Destination folder"
+  help: "Choose an existing folder for the new file."
+file-storage-name:
+  label: "File name"
+  help: "Enter a file name without folder separators."
+file-storage-destination:
+  label: "Destination"
+  help: "Check the exact path before writing."
+file-storage-collision:
+  label: "Name already taken"
+  help: "A new name was suggested to avoid replacing another file."
+file-storage-permissions:
+  label: "New files get permissions 0600"
+  help: "Only the owner can read and write a new file under these Unix permissions."
+file-storage-read-only:
+  label: "Read-only mode"
+  help: "This session cannot write kubeconfig files to disk."
+file-storage-sensitive:
+  label: "The file may contain secrets"
+  help: "Protect it like a password."
+file-confirm-validation:
+  label: "Continue with validation errors?"
+  help: "Review the error count before writing. The configuration may not work."
+file-confirm-replace:
+  label: "Replace the file on disk?"
+  help: "This replaces the inspected version with the current document."
+file-confirm-recreate:
+  label: "Recreate the missing file?"
+  help: "This writes the current document to the missing path."
+file-confirm-reload:
+  label: "Discard changes and reload?"
+  help: "Reloading discards unsaved changes and resets undo history."
+file-confirm-close:
+  label: "Close without saving?"
+  help: "Unsaved changes and copies kept only in memory will be lost."
+file-confirm-exit:
+  label: "Quit without saving?"
+  help: "Check all unsaved documents, including those kept only in memory."
+file-confirm-count:
+  label: "Unsaved documents: {count}"
+  help: "Each changed document or document without a destination counts once."
+file-result-pending:
+  label: "Working…"
+  help: "Wait for this operation to finish before starting another."
+file-result-folder:
+  label: "Folder added for this session"
+  help: "Check the workspace status for scan progress."
+file-result-opened:
+  label: "Opened"
+  help: "The document is available in the workspace."
+file-result-saved:
+  label: "Saved"
+  help: "The document now uses the saved path."
+file-result-exported:
+  label: "Redacted copy exported"
+  help: "The working path and saved state are unchanged."
+file-result-reloaded:
+  label: "Reloaded"
+  help: "The document now reflects the version read from disk."
+file-result-closed:
+  label: "Closed"
+  help: "The document was closed without deleting the file."
+file-result-batch:
+  label: "File results"
+  help: "Check the outcome for each file before trying again."
+file-error-busy:
+  label: "Another action is in progress"
+  help: "Wait until the current action finishes."
+file-error-stale:
+  label: "Review again"
+  help: "The document or selection changed. Check its current state and try again."
+file-error-invalid-input:
+  label: "Invalid file request"
+  help: "Check the selection and file details before trying again."
+file-error-batch-limit:
+  label: "Selection too large"
+  help: "Select at most 32 files totaling up to 32 MiB at a time."
+file-error-name:
+  label: "Invalid file name"
+  help: "Enter a name other than . or .. without path separators."
+file-error-folder:
+  label: "Folder unavailable"
+  help: "Choose an existing folder you can access."
+file-error-occupied:
+  label: "Destination already exists"
+  help: "Choose another file name or folder."
+file-error-in-use:
+  label: "File already open"
+  help: "Another document already uses this destination."
+file-error-changed:
+  label: "File or destination changed"
+  help: "Review the latest version and path before continuing."
+file-error-locked:
+  label: "File locked"
+  help: "Wait for the other writer to finish before trying again."
+file-error-backup:
+  label: "Backup failed"
+  help: "The file was not replaced. Check the folder permissions and free space."
+file-error-write:
+  label: "Could not write the file"
+  help: "Check the destination, permissions and free space."
+file-error-redaction:
+  label: "Cannot mask secrets safely"
+  help: "No copy was exported. Check the file and secret patterns."
+file-error-action:
+  label: "File action failed"
+  help: "Check the current workspace and file status before trying again."
+web-shared:
+  label: "Shared workspace"
+  help: "Anyone with access to this server can list uploads, download them with secrets and remove them."
+web-open:
+  label: "Open file"
+  help: "Upload from this computer"
+web-drop:
+  label: "Or drop files anywhere in the window"
+  help: "Review the selection before uploading."
+web-upload-title:
+  label: "Upload to the shared workspace?"
+  help: "Closing the tab leaves files in server memory until someone removes them or the server stops."
+web-upload:
+  label: "Upload"
+  help: "Share these files with everyone who has access to this server."
+web-remove:
+  label: "Remove from shared workspace"
+  help: "Review removal of the selected upload for everyone."
+web-remove-title:
+  label: "Remove {name} for everyone?"
+  help: "Everyone will lose access to this upload. Your original and previous downloads stay on disk."
+web-remove-confirm:
+  label: "Remove for everyone"
+  help: "Remove this file from server memory for all clients."
+web-download:
+  label: "Download"
+  help: "Choose a file name and whether to remove secrets."
+web-download-title:
+  label: "Download {name}"
+  help: "Your browser handles the download. The shared original stays available."
+web-filename:
+  label: "File name"
+  help: "Choose a name for the downloaded copy."
+web-format:
+  label: "YAML"
+  help: "The download uses the kubeconfig YAML format."
+web-mask:
+  label: "Remove secrets (for sharing)"
+  help: "Mask recognized secrets in this download only. Check for other sensitive data before sharing."
+web-plaintext:
+  label: "The file may contain secrets in plain text. Protect it like a password."
+  help: "Masking does not limit access to the shared original."
+web-validation:
+  label: "Validation"
+  help: "These counts describe the uploaded file. The server checks the download separately."
+web-confirm-errors:
+  label: "Download anyway (errors: {count})"
+  help: "The chosen copy has validation errors and may not work."
+web-invalid-yaml:
+  label: "Download unavailable"
+  help: "This file has invalid YAML. Remove it and upload a corrected copy."
+web-uncertain:
+  label: "Result unknown"
+  help: "Check the refreshed workspace before trying again."
+web-catalog:
+  label: "Server files"
+  help: "Browse the server folders shared with all clients."
+web-refresh:
+  label: "Refresh server files"
+  help: "Scan the shared folders again without opening files."
+web-server-open:
+  label: "Open from server"
+  help: "Choose a file or backup to share in the workspace."
+web-server-open-title:
+  label: "Open this file for everyone?"
+  help: "This opens a shared copy in memory. The file stays on the server."
+web-server-access:
+  label: "Shared server folders"
+  help: "Anyone with access can list uploads, open server files and backups, download them with secrets and remove uploads for everyone."
+web-server-write:
+  label: "Shared write access"
+  help: "Anyone can save any upload to disk, even from memory, and confirm replacement."
+web-server-save:
+  label: "Save to server…"
+  help: "Choose a server folder for a permanent copy."
+web-server-save-title:
+  label: "Save to server"
+  help: "The unmasked copy remains on disk after removal or server shutdown."
+web-memory:
+  label: "Keep in memory"
+  help: "Skip writing to disk now. You can save the shared copy later."
+web-upload-save:
+  label: "Upload and save"
+  help: "Share the files and save unmasked copies on the server."
+web-remove-saved:
+  label: "Keep the server file"
+  help: "Only the shared document closes. The server file and backups remain available."
+web-confirm-save-errors:
+  label: "Save anyway (errors: {count})"
+  help: "Accept these validation errors for this copy. The configuration may not work."
+web-suggestion:
+  label: "Use {name}"
+  help: "Check the suggested name again and save without replacing a file."
+web-replace:
+  label: "Back up and replace"
+  help: "Save a backup of the inspected version before replacing it with the shared copy."
+web-saved:
+  label: "Saved in {folder} · {name}"
+  help: "This location is on the server."
+web-storage-failed:
+  label: "Uploaded but not saved"
+  help: "Check the shared document before trying to save it again."
+web-catalog-failed:
+  label: "Server files unavailable"
+  help: "Refresh to check folder access and saved locations."
+web-server-empty:
+  label: "No server files"
+  help: "Refresh after adding a kubeconfig to the server folders."
+cluster-add:
+  label: "Add server"
+  help: "Create a server in the selected document."
+cluster-edit:
+  label: "Edit server"
+  help: "Review the connection settings and edit a private draft."
+cluster-select:
+  label: "Select a server"
+  help: "Choose a server to see its settings and the contexts that use it."
+cluster-apply:
+  label: "Apply"
+  help: "Apply all draft changes together in memory. Save separately to write a file."
+cluster-cancel:
+  label: "Cancel"
+  help: "Discard edits to this draft and return to the current settings."
+cluster-undo:
+  label: "Undo"
+  help: "Undo the latest change to this document."
+cluster-redo:
+  label: "Redo"
+  help: "Restore the last change undone in this document."
+cluster-back:
+  label: "Back"
+  help: "Return to the list of servers."
+cluster-loading:
+  label: "Loading server…"
+  help: "Wait for the current connection settings."
+cluster-unavailable:
+  label: "Server editor unavailable"
+  help: "Check the selected entry and document before trying again."
+cluster-failed:
+  label: "Server action failed"
+  help: "Check the current document before trying again."
+cluster-uncertain:
+  label: "Action outcome unknown"
+  help: "The reply was lost. Check the refreshed document before making another change."
+cluster-draft:
+  label: "Unapplied changes"
+  help: "These edits are private until you apply them."
+cluster-leave:
+  label: "Discard this draft?"
+  help: "Leaving will discard changes you haven’t applied."
+cluster-stay:
+  label: "Stay"
+  help: "Keep editing this draft."
+cluster-discard:
+  label: "Discard draft"
+  help: "Drop only the unapplied edits and continue."
+cluster-stale:
+  label: "Outdated draft"
+  help: "The document has changed. Reload the current settings or discard this draft."
+cluster-reload:
+  label: "Reload settings"
+  help: "Discard this draft and show the latest applied settings."
+cluster-invalidated:
+  label: "Draft cleared"
+  help: "The document is no longer available in this workspace."
+cluster-shared:
+  label: "Shared edits and history"
+  help: "Apply, Undo and Redo affect everyone. Undo can reverse another person’s latest change."
+cluster-memory:
+  label: "Changes in memory"
+  help: "Download gets the latest applied version. The server file stays unchanged and the download does not mark edits as saved."
+cluster-keep:
+  label: "Keep"
+  help: "Leave the original field unchanged."
+cluster-replace:
+  label: "Replace"
+  help: "Enter a new value in place of the stored value."
+cluster-clear:
+  label: "Clear"
+  help: "Remove this field from the document on Apply."
+cluster-protected:
+  label: "Hidden value"
+  help: "Keep this value, replace it or clear the field."
+cluster-url-warning:
+  label: "Query or fragment may remain in masked exports"
+  help: "Masking removes recognized user information. Check URL queries and fragments before sharing."
+cluster-unset:
+  label: "Not set"
+  help: "This field is absent from the document."
+cluster-on:
+  label: "On"
+  help: "Set this option to true."
+cluster-off:
+  label: "Off"
+  help: "Set this option to false."
+cluster-invalid:
+  label: "Invalid value"
+  help: "Replace the value or clear the field if it is optional."
+cluster-tls-conflict:
+  label: "CA conflicts with Skip TLS"
+  help: "Enable certificate verification or remove the CA to resolve this conflict."
+cluster-insecure:
+  label: "TLS verification skipped"
+  help: "The client cannot verify the server’s identity."
+cluster-disable-skip:
+  label: "Enable TLS verification"
+  help: "Turn off Skip TLS so the client can verify the server certificate."
+cluster-remove-ca:
+  label: "Remove CA"
+  help: "Clear the CA path and embedded certificates. TLS verification stays off."
+cluster-ca-conflict:
+  label: "Two CA sources"
+  help: "Keep either the CA file path or the embedded CA data."
+cluster-ca-source:
+  label: "Certificate authority"
+  help: "Choose a file path or embed certificates. The editor never opens the configured path."
+cluster-ca-none:
+  label: "No custom CA"
+  help: "Remove the CA path and embedded data."
+cluster-ca-import:
+  label: "Import PEM"
+  help: "Choose a local PEM file to embed. Include only certificates, up to 3 MiB."
+cluster-ca-import-path:
+  label: "PEM file to import"
+  help: "Enter the literal local path. Only the certificates will be embedded."
+cluster-ca-paste:
+  label: "Paste base64"
+  help: "Paste a base64-encoded PEM certificate bundle without private keys."
+cluster-ca-send:
+  label: "Apply sends the certificates to the server"
+  help: "Everyone with access to the shared document can download them."
+cluster-ca-pending:
+  label: "New CA pending"
+  help: "Apply to inspect the new certificates."
+cluster-ca-error:
+  label: "Cannot import certificates"
+  help: "Check that the file is readable and contains only valid PEM certificates."
+cluster-ca-limit:
+  label: "CA bundle too large"
+  help: "The decoded PEM bundle can contain up to 3 MiB."
+cluster-cert-count:
+  label: "Certificates · {count}"
+  help: "Number of certificates in the embedded CA bundle."
+cluster-cert-name:
+  label: "Common name"
+  help: "Common name of the first certificate."
+cluster-cert-from:
+  label: "Valid from"
+  help: "Start of the first certificate’s validity period."
+cluster-cert-until:
+  label: "Valid until"
+  help: "End of the first certificate’s validity period."
+cluster-cert-expired:
+  label: "Expired certificate"
+  help: "At least one certificate in the bundle has expired."
+cluster-cert-invalid:
+  label: "Cannot inspect CA data"
+  help: "Check the embedded certificate bundle or replace it."
+cluster-usage:
+  label: "Used by"
+  help: "Contexts that refer to this server by name."
+cluster-unused:
+  label: "No referring contexts"
+  help: "No context in this document refers to this server."
+cluster-ambiguous:
+  label: "Ambiguous references"
+  help: "Several servers have this name. A rename will leave these references unchanged."
+cluster-extra:
+  label: "Extra fields"
+  help: "The editor preserves these unknown fields and hides their values."
+cluster-review:
+  label: "Review changes"
+  help: "Check which settings will change before you continue."
+cluster-confirm:
+  label: "Confirm"
+  help: "Accept the listed changes for this draft."
+cluster-clear-path:
+  label: "Remove CA path"
+  help: "Clear the file reference. The file stays on disk."
+cluster-clear-data:
+  label: "Remove embedded CA"
+  help: "Clear the certificate data stored in the document."
+cluster-replace-protected:
+  label: "Replace hidden value in “{field}”"
+  help: "The new value will replace the previous one on Apply."
+cluster-clear-protected:
+  label: "Clear hidden value in “{field}”"
+  help: "Apply will remove the stored value."
+cluster-terminal-help:
+  label: "Server controls"
+  help: "Enter opens details. Tab and Shift+Tab move focus. Space toggles a switch. Esc goes back."
+cluster-terminal-input:
+  label: "Text entry"
+  help: "Type q and ? as text. Paste into the focused input. F1 opens help."
+
+user-add:
+  label: "Add user"
+  help: "Create a user in the selected document."
+user-edit:
+  label: "Edit user"
+  help: "Review this user's settings and edit a private draft."
+user-select:
+  label: "Select a user"
+  help: "Choose a user to see its settings and the contexts that use it."
+user-back:
+  label: "Back"
+  help: "Return to the list of users."
+user-loading:
+  label: "Loading user…"
+  help: "Wait for the current user settings."
+user-unavailable:
+  label: "User editor unavailable"
+  help: "Check the selected user and document before trying again."
+user-failed:
+  label: "User action failed"
+  help: "Check the current document before trying again."
+user-auth-method:
+  label: "Authentication method"
+  help: "Choose a section to show its fields. Switching sections keeps the values in the draft."
+user-auth-none:
+  label: "No credentials"
+  help: "This user has no authentication fields set."
+user-auth-multiple:
+  label: "Multiple methods"
+  help: "Review the authentication sections with stored values."
+user-auth-token:
+  label: "Token"
+  help: "Set a bearer token, a token file reference or both."
+user-auth-certificate:
+  label: "Client certificate"
+  help: "Set the client certificate and its private key."
+user-auth-exec:
+  label: "Exec plugin"
+  help: "Configure the credential command that Kubernetes clients run."
+user-auth-provider:
+  label: "Auth provider"
+  help: "Review the legacy provider name and configuration values."
+user-auth-basic:
+  label: "Basic auth"
+  help: "Set a user name and password for servers that support Basic authentication."
+user-impersonation:
+  label: "Impersonation"
+  help: "Set the identity and optional groups or extra attributes that the client requests."
+user-usage:
+  label: "Used by"
+  help: "Contexts that refer to this user by name."
+user-unused:
+  label: "No referring contexts"
+  help: "No context in this document refers to this user."
+user-ambiguous:
+  label: "Ambiguous references"
+  help: "Several users have this name. A rename will leave these references unchanged."
+user-terminal-help:
+  label: "User controls"
+  help: "Enter opens details. Tab and Shift+Tab move focus. Space changes a choice. Esc goes back."
+user-credential-path:
+  label: "File path"
+  help: "Store a reference to a file. The editor keeps the path as text."
+user-credential-embedded:
+  label: "Embedded data"
+  help: "Store the selected data in the kubeconfig."
+user-cert-import:
+  label: "Import certificate"
+  help: "Choose a PEM file that contains the client certificate and any intermediate certificates."
+user-key-import:
+  label: "Import private key"
+  help: "Choose a PEM file that contains the private key for the client certificate."
+user-import-path:
+  label: "File to import"
+  help: "Enter the literal path to the credential file you want to import."
+user-credential-paste-encoding:
+  label: "Paste base64"
+  help: "Paste base64-encoded PEM for the selected credential field."
+user-import-pending:
+  label: "Import pending"
+  help: "Apply to validate the selected data. The current credential stays in the document until Apply succeeds."
+user-import-invalid:
+  label: "Cannot import credential"
+  help: "Check that the file is readable and contains the selected kind of PEM data."
+user-import-limit:
+  label: "Import too large"
+  help: "The decoded certificate and key data together can contain up to 3 MiB per draft."
+user-credential-share:
+  label: "Apply shares these credentials"
+  help: "Anyone with access to this shared document can download the applied credentials."
+user-cert-invalid:
+  label: "Cannot inspect the client certificate"
+  help: "Check the certificate data or import a replacement."
+user-key-invalid:
+  label: "Cannot read the private key"
+  help: "Check the selected file and PEM format."
+user-pair-match:
+  label: "Certificate and key match"
+  help: "The private key matches the first certificate in the bundle."
+user-pair-mismatch:
+  label: "Certificate and key do not match"
+  help: "Choose the private key that belongs to the certificate."
+user-pair-unavailable:
+  label: "Pair check unavailable"
+  help: "Use readable, supported certificate and key data for an offline check."
+user-pair-certificate-missing:
+  label: "Client certificate missing"
+  help: "Supply a client certificate to check the pair."
+user-pair-key-missing:
+  label: "Private key missing"
+  help: "Supply the private key for the client certificate."
+user-pair-unsupported:
+  label: "Unsupported key for pair check"
+  help: "This key type or curve cannot be checked offline."
+user-pair-encrypted:
+  label: "Encrypted private key"
+  help: "The offline check cannot read an encrypted private key."
+user-reveal:
+  label: "Show value"
+  help: "Show the selected value temporarily in this view."
+user-hide:
+  label: "Hide value"
+  help: "Mask the selected value again."
+user-copy-failed:
+  label: "Cannot copy"
+  help: "Select the visible text and copy it manually."
+user-credential-conflict:
+  label: "Conflicting credential fields"
+  help: "Review which fields to keep and which to clear before applying."
+user-clear-conflict:
+  label: "Clear “{field}”"
+  help: "Apply removes the conflicting field from the document."
+user-field-required:
+  label: "Required value"
+  help: "Enter a value for this field before applying the draft."
+user-field-duplicate:
+  label: "Value already in use"
+  help: "Use a different name or key for this entry."
+
+user-jwt-open:
+  label: "Decode JWT"
+  help: "Decode the selected token for this inspection."
+user-jwt-inspector:
+  label: "JWT inspector"
+  help: "Review the header, validity times and claims of the selected token."
+user-jwt-unverified:
+  label: "Signature not verified"
+  help: "Decoded values come from the token. Treat them as statements from an unverified source."
+user-jwt-header:
+  label: "Header"
+  help: "Show the decoded token header fields available for inspection."
+user-jwt-claims:
+  label: "Claims"
+  help: "List the payload claims in token order with explanations for known claims."
+user-jwt-json:
+  label: "Payload JSON"
+  help: "Show the decoded payload as formatted JSON."
+user-jwt-show-payload:
+  label: "Show payload"
+  help: "Reveal the claims and formatted JSON for this inspection."
+user-jwt-payload-sensitive:
+  label: "Payload can contain private data"
+  help: "Check the claims before sharing them."
+user-jwt-copy-payload:
+  label: "Copy JSON"
+  help: "Copy the displayed payload to the clipboard."
+user-jwt-select-file:
+  label: "Choose token file"
+  help: "Select a local file to decode for this inspection. The editor keeps the data in this view."
+user-jwt-invalid:
+  label: "Cannot decode token"
+  help: "Check that the value is a JWT with a readable header and payload."
+user-jwt-limit:
+  label: "Token too large"
+  help: "The inspector accepts up to 64 KiB of token data."
+user-jwt-no-expiry:
+  label: "No readable expiry"
+  help: "The token has no readable expiration time."
+user-jwt-expired:
+  label: "Expired"
+  help: "The token's stated expiry is in the past."
+user-jwt-expires-soon:
+  label: "Expires soon"
+  help: "The token's stated expiry is close."
+user-jwt-valid-time:
+  label: "Within time limits"
+  help: "The current time is within the token's stated validity period."
+user-jwt-not-yet-valid:
+  label: "Not yet valid"
+  help: "The token's stated start time is in the future."
+user-jwt-time-unreadable:
+  label: "Unreadable time"
+  help: "This claim could not be read as a Unix timestamp."
+user-jwt-time-absent:
+  label: "No time specified"
+  help: "The token does not have this time claim."
+user-jwt-alg:
+  label: "Algorithm"
+  help: "Show the algorithm identified by the token's header."
+user-jwt-typ:
+  label: "Token type"
+  help: "Show the type identified by the token's header."
+user-jwt-kid:
+  label: "Key ID"
+  help: "Show the key identifier claimed by the token's header."
+user-jwt-hide-payload:
+  label: "Hide payload"
+  help: "Close the claims and JSON views for this inspection."
+
+user-exec-preset:
+  label: "Preset"
+  help: "Choose a provider template or edit the current command manually."
+user-exec-preset-review:
+  label: "Review preset changes"
+  help: "Check which command, arguments and environment settings the preset will replace in this draft."
+user-exec-preview:
+  label: "Masked preview"
+  help: "Review the kubeconfig excerpt with secret values masked."
+user-exec-mode:
+  label: "Value type"
+  help: "Choose how to mask this argument or variable value in the editor."
+user-exec-mode-automatic:
+  label: "Auto"
+  help: "Use the configured secret flag patterns for arguments and name patterns for variables. Variable values are masked by default."
+user-exec-mode-text:
+  label: "Text"
+  help: "Use a plain input. A stored protected value still needs Show value. Masked export keeps its existing protections."
+user-exec-mode-secret:
+  label: "Secret"
+  help: "Mask this value in the editor, preview and masked export."
+user-exec-rebind:
+  label: "Review value types"
+  help: "This list was loaded from disk or changed outside the editor. Its values stay masked until you review the row types."
+user-exec-env-pattern-problem:
+  label: "Invalid environment name patterns"
+  help: "Check secrets.env_patterns in the settings file. Auto masks all environment values until the list is fixed."
+user-exec-keep-protected:
+  label: "Keep this value protected"
+  help: "Mark the row as Secret or replace or remove the old value before applying the change."
+user-list-add-arg:
+  label: "Add argument"
+  help: "Add one literal argument to the end of the list."
+user-list-add-env:
+  label: "Add variable"
+  help: "Add a name and a value for the plugin's environment."
+user-list-add-provider:
+  label: "Add setting"
+  help: "Add a configuration key and value for the legacy provider."
+user-list-add-group:
+  label: "Add group"
+  help: "Add a group for the impersonated identity."
+user-list-add-extra:
+  label: "Add attribute"
+  help: "Add an extra attribute for the impersonated identity."
+user-list-add-value:
+  label: "Add value"
+  help: "Append one value to this attribute."
+user-list-remove-row:
+  label: "Remove row"
+  help: "Remove this row from the draft. Apply accepts the change."
+user-list-move-up:
+  label: "Move up"
+  help: "Move this row one position earlier."
+user-list-move-down:
+  label: "Move down"
+  help: "Move this row one position later."
+user-exec-preset-install:
+  label: "Plugin documentation"
+  help: "Use these vendor instructions to set up the credential plugin separately."
+
+exec-preset-aws-eks:
+  label: "AWS EKS"
+  help: "Prepare the AWS CLI command for a named regional EKS cluster."
+exec-preset-gke:
+  label: "GKE"
+  help: "Use the GKE credential plugin with the current gcloud configuration."
+exec-preset-azure-kubelogin:
+  label: "Azure kubelogin"
+  help: "Prepare the Azure Public Cloud credential command in device code mode."
+exec-preset-oidc-login:
+  label: "OIDC login"
+  help: "Prepare the kubectl oidc-login credential command for an OpenID Connect provider."
+exec-preset-teleport:
+  label: "Teleport"
+  help: "Prepare the tsh credential command for a Kubernetes cluster registered with Teleport."
+exec-preset-digital-ocean:
+  label: "DigitalOcean"
+  help: "Prepare the doctl credential command for a DigitalOcean Kubernetes cluster."
+exec-preset-deckhouse:
+  label: "Deckhouse"
+  help: "Prepare the OIDC exec settings for the Kubelogin option of the Deckhouse kubeconfig generator."
+exec-preset-custom:
+  label: "Custom"
+  help: "Keep the current exec settings and edit them manually."
+exec-param-eks-cluster-name:
+  label: "EKS cluster name"
+  help: "Enter the name of the EKS cluster in the selected region."
+exec-param-aws-region:
+  label: "AWS region"
+  help: "Enter the AWS region of the cluster, such as eu-west-1."
+exec-param-aws-profile:
+  label: "AWS profile"
+  help: "Optionally choose the AWS CLI profile for this credential command."
+exec-param-aws-role-arn:
+  label: "AWS role ARN"
+  help: "Optionally enter the ARN of the IAM role for authentication."
+exec-param-azure-server-id:
+  label: "Server application ID"
+  help: "Enter the Microsoft Entra application ID for the server audience."
+exec-param-azure-client-id:
+  label: "Client application ID"
+  help: "Enter the Microsoft Entra application ID for the client that requests the token."
+exec-param-azure-tenant-id:
+  label: "Tenant ID"
+  help: "Enter the Microsoft Entra tenant ID used by the cluster."
+exec-param-oidc-issuer:
+  label: "OIDC issuer"
+  help: "Enter the issuer's HTTPS URL without a query or fragment."
+exec-param-oidc-client-id:
+  label: "OIDC client ID"
+  help: "Enter the client identifier registered with the issuer."
+exec-param-oidc-client-secret:
+  label: "OIDC client secret"
+  help: "Enter the secret for the registered client when the preset requires it."
+exec-param-oidc-ca-data:
+  label: "OIDC CA data"
+  help: "Optionally paste the issuer's CA certificate bundle as base64-encoded PEM."
+exec-param-teleport-kube-cluster:
+  label: "Kubernetes cluster name"
+  help: "Enter the Kubernetes cluster name as registered in Teleport."
+exec-param-teleport-cluster:
+  label: "Teleport cluster name"
+  help: "Enter the separate name of the Teleport cluster that serves the Kubernetes cluster."
+exec-param-teleport-proxy:
+  label: "Teleport proxy"
+  help: "Optionally enter the proxy host and port, such as teleport.example.invalid:443."
+exec-param-digital-ocean-cluster-id:
+  label: "DigitalOcean cluster ID"
+  help: "Enter the UUID of the DigitalOcean Kubernetes cluster."
+exec-param-digital-ocean-context:
+  label: "doctl auth context"
+  help: "Optionally choose an existing doctl authentication context."
+user-provider-key:
+  label: "Setting name"
+  help: "Enter a unique configuration key for this provider."
+user-provider-value:
+  label: "Setting value"
+  help: "Keep or replace the hidden value for this provider setting."
+user-extra-key:
+  label: "Attribute name"
+  help: "Enter a unique key for the impersonated user’s extra attribute."
+user-extra-value:
+  label: "Attribute value"
+  help: "Enter one value for this attribute. Each row is a separate string."
+user-cert-inspect:
+  label: "Inspect certificate and key"
+  help: "Inspect the applied embedded data offline. The editor does not open referenced files or check pending replacements."
+
+context-add:
+  label: "Add context"
+  help: "Create a context in the selected document."
+context-edit:
+  label: "Edit context"
+  help: "Change this context in a draft. Apply all changes together."
+context-select:
+  label: "Select a context"
+  help: "Choose a context to view its server, user and namespace."
+context-loading:
+  label: "Loading context…"
+  help: "Wait for the selected context to load."
+context-failed:
+  label: "Context action failed"
+  help: "Check the selected document and context before trying again."
+context-current:
+  label: "Current"
+  help: "This context is current in the selected document."
+context-set-current:
+  label: "Set as current"
+  help: "Use this context as the current context in the selected document. Save separately to write the change to disk."
+context-shared:
+  label: "Shared edits and history"
+  help: "Applying edits, setting the current context, Undo and Redo affect everyone. Undo can reverse another person’s latest change."
+context-namespace-unset:
+  label: "Not set"
+  help: "Leave this field empty to omit the namespace. Kubernetes clients then use the default namespace."
+context-terminal-help:
+  label: "Context controls"
+  help: "Choose a context to open its fields. Move focus through the draft to edit, apply or cancel."
+linker-link:
+  label: "Link"
+  help: "Open a draft for the selected server and user."
+linker-new-link:
+  label: "New link"
+  help: "Create a context that links this server and user."
+linker-auto-name:
+  label: "Auto-name"
+  help: "Suggest an unused context name based on the selected user."
+linker-select-pair:
+  label: "Select a server and user"
+  help: "In the selected document, the server name must be unique among servers and the user name among users. A server and a user can have the same name."
+linker-loading:
+  label: "Loading links…"
+  help: "Wait for the relationships in the selected document to load."
+linker-failed:
+  label: "Could not load links"
+  help: "Check the selected document before trying again."
+linker-empty:
+  label: "No context links"
+  help: "Use a server and user in this document to create a context."
+linker-unavailable:
+  label: "Links unavailable"
+  help: "The relationships cannot be read from the available data in the selected document."
+linker-reference-missing:
+  label: "Missing reference"
+  help: "The reference field in this context is absent, empty or names an entry that is missing from the corresponding list in the selected document."
+linker-reference-ambiguous:
+  label: "Ambiguous reference"
+  help: "More than one entry with this name exists in the selected document."
+linker-terminal-help:
+  label: "Linker controls"
+  help: "Move through the servers, contexts and users. Open a context to edit it or select a server and user to create one."
+
+settings-title:
+  label: "Settings"
+  help: "Edit shared application settings."
+settings-edit:
+  label: "Edit"
+  help: "Edit the selected setting."
+settings-section-general:
+  label: "General"
+  help: "Choose language and appearance settings."
+settings-section-sources:
+  label: "Sources"
+  help: "Choose files and folders used for discovery."
+settings-section-files:
+  label: "Files"
+  help: "Configure scan, backup and write rules."
+settings-section-secrets:
+  label: "Secrets"
+  help: "Configure automatic masking for exec arguments and environment names."
+settings-language:
+  label: "Language"
+  help: "Language used by the application."
+settings-theme:
+  label: "Theme"
+  help: "Color theme used by the application."
+settings-source-files:
+  label: "Source files"
+  help: "Files opened during local discovery."
+settings-source-folders:
+  label: "Source folders"
+  help: "Folders scanned during local discovery."
+settings-recent-sources:
+  label: "Recent sources"
+  help: "Previously selected sources kept for quick access."
+settings-max-depth:
+  label: "Scan depth"
+  help: "Maximum folder depth used during discovery."
+settings-ignore:
+  label: "Ignore patterns"
+  help: "Glob patterns skipped during discovery."
+settings-backup-patterns:
+  label: "Backup patterns"
+  help: "Glob patterns that identify backup files."
+settings-backup-before-write:
+  label: "Backup before first write"
+  help: "Create a backup before the first write to a file."
+settings-read-only:
+  label: "Read-only"
+  help: "Prevent writes to kubeconfig files."
+settings-secret-arg-patterns:
+  label: "Secret argument patterns"
+  help: "Argument names masked by Automatic exec protection."
+settings-secret-env-patterns:
+  label: "Secret environment patterns"
+  help: "Environment names masked by Automatic exec protection."
+settings-origin:
+  label: "Origin"
+  help: "Layer that supplies the effective value."
+settings-theme-mode-system:
+  label: "System"
+  help: "Use the system appearance mode."
+settings-theme-mode-light:
+  label: "Light"
+  help: "Use the light appearance mode."
+settings-theme-mode-dark:
+  label: "Dark"
+  help: "Use the dark appearance mode."
+settings-tui-scheme-source-terminal:
+  label: "Terminal"
+  help: "Read colors from the terminal."
+settings-tui-scheme-source-builtin:
+  label: "Built-in"
+  help: "Use the embedded terminal scheme."
+settings-tui-scheme-source-app:
+  label: "Application"
+  help: "Use the application color scheme."
+settings-tui-color-depth-auto:
+  label: "Auto"
+  help: "Detect the terminal color depth."
+settings-tui-color-depth-truecolor:
+  label: "Truecolor"
+  help: "Use truecolor terminal output."
+settings-tui-color-depth-256:
+  label: "256 colors"
+  help: "Use the 256-color terminal palette."
+settings-tui-color-depth-16:
+  label: "16 colors"
+  help: "Use the 16-color terminal palette."
+settings-origin-built-in:
+  label: "built-in"
+  help: "Value supplied by the built-in defaults."
+settings-origin-user-file:
+  label: "user file"
+  help: "Value supplied by the user settings file."
+settings-origin-system-file:
+  label: "system file"
+  help: "Value supplied by a system settings file."
+settings-origin-override:
+  label: "override"
+  help: "Value supplied by a command or environment override."
+settings-override:
+  label: "Active override"
+  help: "This value is supplied by the current command or environment and is not saved."
+settings-apply:
+  label: "Apply"
+  help: "Validate and save the settings draft."
+settings-cancel:
+  label: "Cancel"
+  help: "Discard all unsaved settings changes."
+settings-preview:
+  label: "Preview"
+  help: "Show the exact settings text that Apply would write."
+settings-reload:
+  label: "Reload"
+  help: "Reload the settings file and keep compatible draft changes."
+settings-revert:
+  label: "Revert"
+  help: "Revert this setting to its stored value."
+settings-conflict:
+  label: "Settings changed on disk"
+  help: "Reload the settings file before applying this draft."
+settings-invalid:
+  label: "Invalid setting"
+  help: "Fix the highlighted value before applying settings."
+settings-pending:
+  label: "Saving settings…"
+  help: "Wait for the settings owner to finish this action."
+settings-section-appearance:
+  label: "Appearance"
+  help: "Choose the application and terminal color schemes."
+settings-section-fonts:
+  label: "Fonts"
+  help: "Choose fonts used by the desktop application."
+settings-section-terminal-ui:
+  label: "Terminal UI"
+  help: "Choose the terminal color source and color depth."
+settings-dark-scheme:
+  label: "Dark color scheme"
+  help: "Scheme used when the application is in dark mode."
+settings-light-scheme:
+  label: "Light color scheme"
+  help: "Scheme used when the application is in light mode."
+settings-tui-scheme-source:
+  label: "Terminal UI color source"
+  help: "Use the terminal theme through escape queries or a built-in scheme."
+settings-tui-scheme:
+  label: "Terminal UI scheme"
+  help: "Built-in scheme used when the terminal theme source is not selected."
+settings-tui-color-depth:
+  label: "Terminal color depth"
+  help: "Color depth used by the terminal UI. Auto detects terminal truecolor support."
+theme-scheme-kubesmith-dark:
+  label: "kubesmith Dark"
+  help: "The default dark Kubesmith scheme."
+theme-scheme-kubesmith-light:
+  label: "kubesmith Light"
+  help: "The default light Kubesmith scheme."
+theme-scheme-dark:
+  label: "Classic Dark"
+  help: "A dark Termix Classic Themes scheme."
+theme-scheme-catppuccin:
+  label: "Catppuccin"
+  help: "A dark Termix Classic Themes scheme."
+theme-scheme-dracula:
+  label: "Dracula"
+  help: "A dark Termix Classic Themes scheme."
+theme-scheme-gruvbox:
+  label: "Gruvbox"
+  help: "A dark Termix Classic Themes scheme."
+theme-scheme-nord:
+  label: "Nord"
+  help: "A dark Termix Classic Themes scheme."
+theme-scheme-one-dark:
+  label: "One Dark"
+  help: "A dark Termix Classic Themes scheme."
+theme-scheme-solarized:
+  label: "Solarized"
+  help: "A dark Termix Classic Themes scheme."
+theme-scheme-tokyo-night:
+  label: "Tokyo Night"
+  help: "A dark Termix Classic Themes scheme."
+theme-scheme-colorblind-dark:
+  label: "Colorblind Dark"
+  help: "A dark scheme with colorblind-friendly status colors."
+theme-scheme-high-contrast-dark:
+  label: "High Contrast Dark"
+  help: "A dark scheme with high contrast colors."
+theme-scheme-light:
+  label: "Classic Light"
+  help: "A light Termix Classic Themes scheme."
+theme-scheme-colorblind-light:
+  label: "Colorblind Light"
+  help: "A light scheme with colorblind-friendly status colors."
+theme-scheme-high-contrast-light:
+  label: "High Contrast Light"
+  help: "A light scheme with high contrast colors."
+
+browser-vault-title:
+  label: 'Browser storage'
+  help: 'Keep selected documents and settings encrypted in this browser.'
+browser-vault-passphrase:
+  label: 'Vault passphrase'
+  help: 'The passphrase stays in memory and is never saved.'
+browser-vault-persist:
+  label: 'Save locally'
+  help: 'Encrypt the current document and settings in IndexedDB.'
+browser-vault-unlock:
+  label: 'Unlock'
+  help: 'Unlock the encrypted browser vault with its passphrase.'
+browser-vault-lock:
+  label: 'Lock'
+  help: 'Clear the active decryption key and local plaintext.'
+browser-vault-delete:
+  label: 'Delete local data'
+  help: 'Delete encrypted browser records after confirmation.'
+browser-vault-import:
+  label: 'Import settings'
+  help: 'Load validated YAML or TOML settings without kubeconfig bytes.'
+browser-vault-export:
+  label: 'Export settings'
+  help: 'Download validated YAML or TOML settings without kubeconfig bytes.'
+browser-vault-persisted:
+  label: 'Saved locally'
+  help: 'The encrypted browser vault was updated.'
+browser-vault-unlocked:
+  label: 'Unlocked'
+  help: 'The encrypted browser vault is available for this page.'
+browser-vault-locked:
+  label: 'Locked'
+  help: 'Plaintext records and the decryption key were cleared.'
+browser-vault-deleted:
+  label: 'Deleted'
+  help: 'Encrypted browser records were deleted.'
+browser-vault-unavailable:
+  label: 'Browser storage unavailable'
+  help: 'Continue in memory. The browser did not provide IndexedDB or Web Crypto.'
+browser-vault-quota:
+  label: 'Browser storage quota exceeded'
+  help: 'The previous active state is unchanged. Export it or remove older local data.'
+browser-font:
+  label: 'Browser font'
+  help: 'Choose the font family and size for this browser-only editor.'
+browser-font-family:
+  label: 'Font family'
+  help: 'Use a local CSS font family name.'
+browser-font-size:
+  label: 'Font size'
+  help: 'Use a font size from 8 through 40 pixels.'
+browser-offline:
+  label: 'Offline editor'
+  help: 'After loading, this editor keeps documents and settings in the browser.'

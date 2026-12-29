@@ -1,0 +1,104 @@
+# Simplified Chinese texts of the JWT claims that kubesmith knows. This file is
+# the Chinese translation of locales/en/jwt-claims.yaml, which is the source.
+# Each key is a claim name. Each entry has two non-empty strings: title and
+# description. kubesmith shows them when it decodes a token.
+
+iss:
+  title: 签发者
+  description: >
+    签发该令牌的一方。绑定的服务账号令牌写有 API 服务器的签发者（即 `--service-account-issuer` 参数的值）。旧版服务账号令牌的签发者为 `kubernetes/serviceaccount`。OpenID Connect 令牌写有身份提供方的 URL。
+
+sub:
+  title: 主体
+  description: >
+    令牌所代表的用户或服务。服务账号令牌的格式为 `system:serviceaccount:<namespace>:<name>`。OpenID Connect 令牌中是该用户在签发者处唯一的 ID。默认情况下，API 服务器把此声明用作 OpenID Connect 令牌的用户名。
+
+aud:
+  title: 受众
+  description: >
+    令牌的接收方：一个字符串或一个列表。只有当其中某个值是 API 服务器所期望的受众时，它才接受该令牌。在 OpenID Connect 令牌中，这通常是客户端 ID。
+
+exp:
+  title: 过期时间
+  description: >
+    令牌在此时间之后不再被接受，单位为自 Unix 纪元起的秒数。绑定的服务账号令牌总是带有此声明。旧版服务账号令牌没有此声明；只要其 Secret 和服务账号仍然存在，且该 Secret 未被标签 `kubernetes.io/legacy-token-invalid-since` 标记为无效，令牌就一直有效。Kubernetes 会给长期未使用的自动生成令牌加上此标签。
+
+nbf:
+  title: 生效时间
+  description: >
+    令牌在此时间之前不被接受，单位为自 Unix 纪元起的秒数。
+
+iat:
+  title: 签发时间
+  description: >
+    签发者创建令牌的时间，单位为自 Unix 纪元起的秒数。
+
+jti:
+  title: 令牌 ID
+  description: >
+    令牌的唯一 ID。签发者可以用它来防止令牌被重放。Kubernetes 会把绑定的服务账号令牌的 ID 写入审计日志，因此可以据此找到使用过该令牌的请求。
+
+azp:
+  title: 授权方
+  description: >
+    从 OpenID Connect 提供方获得该令牌的一方的 OAuth 2.0 客户端 ID。它通常与受众相同。
+
+auth_time:
+  title: 认证时间
+  description: >
+    用户在身份提供方登录的时间，单位为自 Unix 纪元起的秒数。令牌的签发时间可以晚于登录时间。
+
+nonce:
+  title: 随机数（Nonce）
+  description: >
+    客户端在登录请求中发送的随机值。客户端将其与自己的请求进行比对，以防止重放攻击。API 服务器不使用它。
+
+name:
+  title: 全名
+  description: >
+    用户的全名，采用易读的形式，与身份提供方中记录的一致。
+
+preferred_username:
+  title: 首选用户名
+  description: >
+    用户希望使用的简短名称，例如 `jane`。它不一定唯一，也可能会变化。有些集群把它用作用户名。
+
+email:
+  title: 电子邮件地址
+  description: >
+    用户的电子邮件地址。集群可以把它用作用户名（`--oidc-username-claim=email`）。此时，如果存在 `email_verified` 且其值不为 true，API 服务器会拒绝该令牌。
+
+email_verified:
+  title: 邮箱已验证
+  description: >
+    如果身份提供方已确认该电子邮件地址归用户所有，则为 `true`，否则为 `false`。
+
+groups:
+  title: 用户组
+  description: >
+    用户所属的组，形式为字符串列表。当集群把此声明设为组声明（`--oidc-groups-claim`）时，API 服务器会读取它们。RBAC 规则可以为这些组授予权限。
+
+kubernetes.io:
+  title: Kubernetes 数据
+  description: >
+    绑定的服务账号令牌中的数据：`namespace`、`serviceaccount`（名称和 UID），以及令牌所绑定的对象（`pod`、`secret` 或 `node`，带名称和 UID）。只有在所绑定的对象存在时，令牌才有效。绑定到 Pod 的令牌还可能写有该 Pod 所在的节点。超过 `warnafter` 中的时间后，API 服务器会在审计日志中把该令牌的每次使用标记为过时。
+
+kubernetes.io/serviceaccount/namespace:
+  title: 服务账号命名空间
+  description: >
+    旧版令牌所属服务账号的命名空间。
+
+kubernetes.io/serviceaccount/service-account.name:
+  title: 服务账号名称
+  description: >
+    旧版令牌所属服务账号的名称。
+
+kubernetes.io/serviceaccount/service-account.uid:
+  title: 服务账号 UID
+  description: >
+    旧版令牌所属服务账号的 UID。令牌只对具有此 UID 的服务账号有效，因此同名的新服务账号不会接受它。
+
+kubernetes.io/serviceaccount/secret.name:
+  title: Secret 名称
+  description: >
+    存放该旧版令牌的 Secret 的名称。删除该 Secret 后，令牌即失效。

@@ -1,0 +1,57 @@
+about-kubesmith:
+  message: "Edita archivos kubeconfig en la terminal o sirve interfaces web y MCP."
+about-gui:
+  message: "Edita archivos kubeconfig en la aplicación de escritorio kubesmith."
+heading-web:
+  message: "Modo web"
+heading-mcp:
+  message: "MCP"
+usage-heading:
+  message: "Uso:"
+options-heading:
+  message: "Opciones:"
+help:
+  message: "Muestra la ayuda"
+version:
+  message: "Muestra la versión"
+files:
+  message: "Abre este archivo kubeconfig. Repite la opción para más archivos"
+dirs:
+  message: "Explora esta carpeta en busca de archivos kubeconfig. Repite la opción para más carpetas"
+paths:
+  message: "Abrir estas rutas. Una carpeta se escanea como --dir y cualquier otra ruta se abre como --file"
+recursive:
+  message: "Explora carpetas sin límite de profundidad. --max-depth establece un límite"
+max-depth:
+  message: "Explora carpetas hasta la profundidad N. La profundidad 1 son los archivos de la carpeta"
+ignore:
+  message: "Omitir archivos y carpetas cuyo nombre coincida con GLOB. Repite la opción para añadir patrones a files.ignore"
+read-only:
+  message: "No escribas archivos kubeconfig en esta ejecución"
+lang:
+  message: "Idioma de la interfaz para esta ejecución"
+theme:
+  message: "Modo de color de la interfaz para esta ejecución"
+config:
+  message: "Usa este archivo de configuración. KUBESMITH_CONFIG también nombra un archivo; esta opción tiene prioridad"
+web:
+  message: "Servir la interfaz a un navegador. Todos los clientes comparten kubeconfig de ~/.kube, sources.folders, --dir y carpetas posicionales. Ignora archivos posicionales y KUBECONFIG. Entra en conflicto con --file"
+listen:
+  message: "Escucha en esta dirección IP y puerto, por ejemplo 0.0.0.0:8820"
+web-password:
+  message: "Proteger los escuchas web y MCP de red con esta contraseña. KUBESMITH_WEB_PASSWORD y web.password de la configuración son alternativas"
+mcp:
+  message: "Ejecuta el servidor MCP mediante la entrada y salida estándar"
+mcp-listen:
+  message: "Ejecuta el servidor MCP mediante Streamable HTTP. Sin valor usa la dirección predeterminada"
+allowed-host:
+  message: "Acepta también solicitudes para este nombre de host. Repite la opción para más nombres"
+
+web-password-requires:
+  message: "--web-password requiere --web o --mcp-listen"
+
+ignore-invalid:
+  message: "'{value}' no es un glob válido"
+
+max-depth-invalid:
+  message: "'{value}' no es un número entero de 1 o mayor"

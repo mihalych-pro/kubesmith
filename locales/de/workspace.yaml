@@ -1,0 +1,253 @@
+# Workspace actions and safe errors. English is the source language.
+
+apply:
+  message: >-
+    Änderungen anwenden
+
+undo:
+  message: >-
+    Rückgängig
+
+redo:
+  message: >-
+    Wiederholen
+
+unknown-source:
+  message: >-
+    Die Quelle ist nicht mehr verfügbar.
+
+unknown-document:
+  message: >-
+    Das Dokument ist in diesem Arbeitsbereich nicht mehr geöffnet.
+
+stale-revision:
+  message: >-
+    Das Dokument wurde geändert. Aktualisieren Sie es vor einem erneuten Versuch.
+
+discard-required:
+  message: >-
+    Bestätigen Sie das Verwerfen ungespeicherter Änderungen für die aktuelle Dokumentrevision.
+
+unavailable-content:
+  message: >-
+    Diese Quelle kann nicht als bearbeitbare kubeconfig geöffnet werden.
+
+closed:
+  message: >-
+    Diese Quelle wurde geschlossen. Öffnen Sie sie ausdrücklich, um sie erneut zu bearbeiten.
+
+local-files-unavailable:
+  message: >-
+    Lokale Dateioperationen sind in diesem Arbeitsbereich nicht verfügbar.
+
+identity-limit:
+  message: >-
+    Der Arbeitsbereich kann keine weitere Identität oder Revision zuweisen.
+
+invalid-syntax:
+  message: >-
+    Modelloperationen sind nicht verfügbar, da dieses Dokument ungültiges YAML enthält.
+
+operation-refused:
+  message: >-
+    Das Modell hat diese Operation abgelehnt. Das Dokument ist unverändert.
+
+new-errors:
+  message: >-
+    Die Änderung führt neue Validierungsfehler ein. Beheben Sie diese in derselben Operationsgruppe.
+
+history-failed:
+  message: >-
+    Der Verlaufsschritt konnte nicht wiederhergestellt werden. Das Dokument ist unverändert.
+needs-destination:
+  message: >-
+    Wählen Sie vor dem Speichern ein Ziel für dieses Dokument.
+
+read-only:
+  message: >-
+    Der schreibgeschützte Modus erlaubt keine Schreibzugriffe auf kubeconfig-Dateien.
+
+validation-required:
+  message: >-
+    Bestätigen Sie das Speichern mit Validierungsfehlern für diese Dokumentrevision.
+
+target-in-use:
+  message: >-
+    Ein anderes geöffnetes Dokument verwendet dieses Ziel bereits.
+
+comparison-required:
+  message: >-
+    Prüfen Sie dieses vorhandene Ziel und bestätigen Sie ausdrücklich dessen Ersetzung.
+
+invalid-comparison:
+  message: >-
+    Dieser Vergleich ist nicht mehr gültig. Prüfen Sie das Ziel erneut.
+
+read-failed:
+  message: >-
+    Die Datei konnte nicht gelesen werden. Der Editor ist unverändert.
+
+write-failed:
+  message: >-
+    Die Datei konnte nicht gespeichert werden. Der Editor ist unverändert.
+
+backup-failed:
+  message: >-
+    Die Sicherung ist fehlgeschlagen. Die Datei wurde nicht ersetzt.
+
+disk-conflict:
+  message: >-
+    Ziel oder Inhalt wurden nach der Prüfung geändert. Vergleichen Sie erneut.
+
+file-locked:
+  message: >-
+    Die Datei ist gesperrt. Der Editor ist unverändert.
+
+invalid-secret-location:
+  message: >-
+    Diese geheime Position gehört nicht zur aktuellen Dokumentrevision oder wird nicht erkannt.
+
+unavailable-secret-location:
+  message: >-
+    Dieses erkannte Geheimnis hat keinen skalaren Wert, der angezeigt werden kann.
+
+secret-patterns-invalid:
+  message: >-
+    Die wirksamen Muster für geheime Argumente können nicht verwendet werden.
+
+redaction-refused:
+  message: >-
+    Nicht alle erkannten Geheimnisse konnten entfernt werden. Es wurde kein Text zurückgegeben.
+
+workspace-read-failed:
+  message: >-
+    Der Arbeitsbereich konnte nicht gelesen werden.
+
+invalid-workspace-changes:
+  message: >-
+    Die Arbeitsbereichs-ID oder der Änderungszeiger ist ungültig.
+
+desktop-start-failed:
+  message: >-
+    Die Desktop-Anwendung von Kubesmith konnte nicht gestartet werden.
+
+desktop-stop-failed:
+  message: >-
+    Der Kubesmith-Arbeitsbereich konnte nicht vollständig beendet werden.
+
+invalid-browser-transfer:
+  message: >-
+    Die Anfrage zur Übertragung der freigegebenen Datei ist ungültig oder die Bestätigung fehlt.
+
+browser-transfer-failed:
+  message: >-
+    Die Dateiübertragung konnte nicht abgeschlossen werden. Aktualisieren Sie den Arbeitsbereich, um den Status zu prüfen.
+
+browser-upload-limit:
+  message: >-
+    Sie können bis zu 32 Dateien mit höchstens 5 MiB pro Datei und insgesamt höchstens 32 MiB hochladen.
+
+browser-storage-warning:
+  message: >-
+    Warnung! Alle mit Zugriff können Serverdateien öffnen, Konfigurationen mit Geheimnissen herunterladen und geteilte Uploads entfernen. Auch im schreibgeschützten Modus wirken sich Änderungen im Speicher, Rückgängig und Wiederholen auf alle aus. Bei Schreibzugriff können alle beliebige Uploads speichern und das Ersetzen vorhandener Dateien bestätigen. Verwenden Sie eigene Ordner und lassen Sie nur vertrauenswürdige Clients zu.
+
+browser-invalid-name:
+  message: >-
+    Wählen Sie einen gültigen Dateinamen ohne Pfad. Vermeiden Sie ausgeschlossene Namen.
+
+browser-storage-unavailable:
+  message: >-
+    Der Serverordner oder die Datei ist nicht verfügbar. Aktualisieren Sie die Dateiliste des Servers.
+
+browser-storage-failed:
+  message: >-
+    Die Dateioperation auf dem Server ist fehlgeschlagen. Aktualisieren Sie die Dateiliste des Servers.
+
+browser-not-config:
+  message: >-
+    Nur eine erkannte kubeconfig kann auf dem Server gespeichert werden.
+
+cluster-invalid-input:
+  message: >-
+    Die Serveranfrage oder ihre Bestätigung ist ungültig. Prüfen Sie die aktuellen Felder.
+
+cluster-busy:
+  message: >-
+    Eine andere Aktion läuft. Warten Sie, bis sie abgeschlossen ist.
+
+cluster-failed:
+  message: >-
+    Der Servereditor hat kein Ergebnis erhalten. Aktualisieren Sie den Arbeitsbereich und prüfen Sie das Dokument.
+
+cluster-unavailable:
+  message: >-
+    Dieser Servereintrag kann nicht sicher bearbeitet werden.
+
+cluster-name-required:
+  message: >-
+    Geben Sie einen Servernamen ein.
+
+cluster-name-duplicate:
+  message: >-
+    Dieses Dokument enthält bereits einen Server mit diesem Namen.
+
+cluster-ca-limit:
+  message: >-
+    Das dekodierte Zertifikatspaket darf höchstens 3 MiB groß sein.
+
+cluster-conflict:
+  message: >-
+    Wählen Sie eine CA-Quelle oder überspringen Sie die TLS-Prüfung ohne CA.
+
+cluster-server:
+  message: >-
+    Geben Sie eine gültige Server-URL ein, die mit http:// oder https:// beginnt.
+
+cluster-proxy:
+  message: >-
+    Geben Sie eine gültige HTTP-, HTTPS- oder SOCKS5-Proxy-URL ein.
+
+cluster-ca:
+  message: >-
+    Verwenden Sie ein PEM-Paket, das nur Zertifikate enthält, oder fügen Sie seinen Base64-Inhalt ein.
+
+cluster-required:
+  message: >-
+    Geben Sie einen Wert ein oder entfernen Sie das Feld.
+
+cluster-invalid:
+  message: >-
+    Geben Sie einen gültigen Wert für dieses Feld ein.
+
+context-invalid-input:
+  message: Die Kontextanfrage ist ungültig.
+
+context-busy:
+  message: Der Arbeitsbereich ist beschäftigt. Warte vor dem nächsten Versuch.
+
+context-failed:
+  message: Die Kontextanfrage ist fehlgeschlagen.
+
+context-unavailable:
+  message: Dieser Kontext oder dieses Feld ist nicht verfügbar.
+
+context-field-required:
+  message: Dieses Feld ist erforderlich.
+
+context-field-duplicate:
+  message: Wähle einen eindeutigen Namen.
+
+context-field-invalid:
+  message: Dieses Feld enthält einen ungültigen Wert.
+
+yaml-invalid-input:
+  message: >-
+    Die Eingabe des YAML-Befehls ist ungültig.
+
+yaml-busy:
+  message: >-
+    Eine andere YAML-Operation läuft. Warten Sie, bis sie beendet ist.
+
+yaml-failed:
+  message: >-
+    Die YAML-Operation ist fehlgeschlagen. Aktualisieren Sie das ausgewählte Dokument.

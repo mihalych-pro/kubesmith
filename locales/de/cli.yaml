@@ -1,0 +1,57 @@
+about-kubesmith:
+  message: "Kubeconfig-Dateien im Terminal bearbeiten oder Web- und MCP-Schnittstellen bereitstellen."
+about-gui:
+  message: "Kubeconfig-Dateien in der kubesmith-Desktopanwendung bearbeiten."
+heading-web:
+  message: "Webmodus"
+heading-mcp:
+  message: "MCP"
+usage-heading:
+  message: "Verwendung:"
+options-heading:
+  message: "Optionen:"
+help:
+  message: "Hilfe anzeigen"
+version:
+  message: "Version anzeigen"
+files:
+  message: "Diese Kubeconfig-Datei öffnen. Für weitere Dateien wiederholen"
+dirs:
+  message: "Diesen Ordner nach Kubeconfig-Dateien durchsuchen. Für weitere Ordner wiederholen"
+paths:
+  message: "Diese Pfade öffnen. Ein Ordner wird wie --dir durchsucht, jeder andere Pfad wie --file geöffnet"
+recursive:
+  message: "Ordner ohne Tiefenbegrenzung durchsuchen. --max-depth setzt eine Begrenzung"
+max-depth:
+  message: "Ordner bis zur Tiefe N durchsuchen. Tiefe 1 sind die Dateien im Ordner"
+ignore:
+  message: "Dateien und Ordner mit einem passenden Namen nach GLOB überspringen. Wiederholen, um Muster zu files.ignore hinzuzufügen"
+read-only:
+  message: "In diesem Lauf keine Kubeconfig-Dateien schreiben"
+lang:
+  message: "Sprache der Oberfläche für diesen Lauf"
+theme:
+  message: "Farbmodus der Oberfläche für diesen Lauf"
+config:
+  message: "Diese Einstellungsdatei verwenden. KUBESMITH_CONFIG benennt ebenfalls eine Datei; die Option hat Vorrang"
+web:
+  message: "Die Oberfläche für einen Browser bereitstellen. Alle Clients teilen Kubeconfigs aus ~/.kube, sources.folders, --dir und positionsbezogenen Ordnern. Positionsbezogene Dateien und KUBECONFIG werden ignoriert. In Konflikt mit --file"
+listen:
+  message: "Auf dieser IP-Adresse und diesem Port lauschen, zum Beispiel 0.0.0.0:8820"
+web-password:
+  message: "Web- und Netzwerk-MCP-Listener mit diesem Passwort schützen. KUBESMITH_WEB_PASSWORD und web.password aus den Einstellungen sind Alternativen"
+mcp:
+  message: "Den MCP-Server über Standardeingabe und Standardausgabe ausführen"
+mcp-listen:
+  message: "Den MCP-Server über Streamable HTTP ausführen. Ohne Wert die Standardadresse verwenden"
+allowed-host:
+  message: "Anfragen für diesen Hostnamen ebenfalls annehmen. Für weitere Namen wiederholen"
+
+web-password-requires:
+  message: "--web-password erfordert --web oder --mcp-listen"
+
+ignore-invalid:
+  message: "'{value}' ist kein gültiger Glob"
+
+max-depth-invalid:
+  message: "'{value}' ist keine ganze Zahl von 1 oder größer"

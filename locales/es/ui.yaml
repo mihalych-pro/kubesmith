@@ -1,0 +1,1540 @@
+tab-servers:
+  label: "Servidores"
+  help: "Consulta y edita los servidores del documento seleccionado."
+tab-users:
+  label: "Usuarios"
+  help: "Consulta los nombres de los usuarios del archivo seleccionado."
+tab-contexts:
+  label: "Contextos"
+  help: "Consulta y edita los contextos del documento seleccionado."
+tab-linker:
+  label: "Vínculos"
+  help: "Muestra los vínculos entre servidores, contextos y usuarios del documento seleccionado."
+tab-yaml:
+  label: "YAML"
+  help: "El YAML original del archivo seleccionado no está disponible en esta vista."
+tab-problems:
+  label: "Problemas"
+  help: "Los detalles de los problemas no están disponibles. Esta vista puede mostrar el número de errores y advertencias conocidos."
+files:
+  label: "Archivos"
+  help: "Selecciona un archivo para consultar su contenido."
+file-name:
+  label: "Nombre del archivo"
+  help: "Nombre del archivo en el espacio de trabajo."
+entry-name:
+  label: "Nombre"
+  help: "Nombre de la entrada en el archivo seleccionado."
+file-origin:
+  label: "Origen"
+  help: "Indica de dónde procede el archivo."
+file-path:
+  label: "Ruta del archivo"
+  help: "Ruta completa del archivo, si está disponible."
+file-search:
+  label: "Buscar archivos"
+  help: "Filtra los archivos por nombre o por la ruta mostrada."
+file-search-empty:
+  label: "No hay archivos que coincidan"
+  help: "Cambia la búsqueda para ver otros archivos."
+file-selection-hidden:
+  label: "El archivo seleccionado está oculto"
+  help: "El archivo seleccionado sigue abierto aunque esté oculto en la lista."
+file-selection-empty:
+  label: "Ningún archivo seleccionado"
+  help: "Selecciona un archivo para ver sus entradas."
+group-memory:
+  label: "Archivos de la sesión"
+  help: "Archivos creados en esta sesión y guardados en memoria."
+group-disk:
+  label: "Archivos en disco"
+  help: "Archivos cuyo origen está en el disco."
+group-backups:
+  label: "Copias de seguridad: {count}"
+  help: "Muestra u oculta las copias de seguridad."
+origin-disk:
+  label: "Disco"
+  help: "El origen del documento está en el disco."
+origin-file:
+  label: "Archivo"
+  help: "El origen se añadió como archivo individual."
+origin-folder:
+  label: "Carpeta"
+  help: "El origen se encontró en una carpeta añadida."
+origin-kubeconfig-env:
+  label: "KUBECONFIG"
+  help: "El origen figuraba en la variable de entorno KUBECONFIG."
+origin-default-file:
+  label: "Archivo predeterminado"
+  help: "El origen es el kubeconfig predeterminado del directorio personal."
+origin-default-folder:
+  label: "Carpeta predeterminada"
+  help: "El origen se encontró en la carpeta predeterminada de kubeconfig."
+origin-uploaded:
+  label: "Subido"
+  help: "El archivo está en el espacio de trabajo compartido."
+origin-pasted:
+  label: "Pegado"
+  help: "El archivo se creó a partir de texto pegado."
+origin-new:
+  label: "Nuevo"
+  help: "El archivo se creó en esta sesión."
+count-servers:
+  label: "Servidores: {count}"
+  help: "Número de entradas en la lista de servidores."
+count-users:
+  label: "Usuarios: {count}"
+  help: "Número de entradas en la lista de usuarios."
+count-contexts:
+  label: "Contextos: {count}"
+  help: "Número de entradas en la lista de contextos."
+count-files:
+  label: "Archivos: {count}"
+  help: "Número de filas de archivos, incluidas las copias de seguridad y los orígenes sin documento cargado."
+count-open-documents:
+  label: "Documentos abiertos: {count}"
+  help: "Número de documentos abiertos en el espacio de trabajo."
+count-changed-files:
+  label: "Archivos modificados: {count}"
+  help: "Número de documentos con cambios sin guardar."
+count-errors:
+  label: "Errores: {count}"
+  help: "Número de errores de validación conocidos."
+count-warnings:
+  label: "Advertencias: {count}"
+  help: "Número de advertencias de validación conocidas."
+count-pending-sources:
+  label: "Orígenes pendientes: {count}"
+  help: "Número de orígenes pendientes de cargar."
+count-unavailable-sources:
+  label: "Orígenes no disponibles: {count}"
+  help: "Número de orígenes que no están disponibles en este momento o cuyo contenido no es compatible. Los datos cargados anteriormente pueden seguir disponibles."
+count-unavailable-documents:
+  label: "Documentos no disponibles: {count}"
+  help: "Número de documentos en los que no está disponible al menos una colección o el valor del contexto actual. Otras partes pueden seguir disponibles."
+current-context:
+  label: "Contexto actual: {name}"
+  help: "Nombre del contexto actual del archivo seleccionado."
+current-context-unset:
+  label: "Contexto actual sin definir"
+  help: "Este archivo no especifica un contexto actual."
+current-context-unavailable:
+  label: "Contexto actual no disponible"
+  help: "Los datos disponibles no permiten leer el contexto actual."
+entry-name-missing:
+  label: "Entrada sin nombre"
+  help: "Esta entrada no tiene nombre."
+entry-name-invalid:
+  label: "Nombre no válido"
+  help: "El nombre de esta entrada debe ser texto."
+entry-invalid:
+  label: "Entrada no válida"
+  help: "Esta entrada no tiene la estructura esperada."
+entries-empty:
+  label: "No hay entradas"
+  help: "La lista seleccionada no contiene entradas."
+entries-unavailable:
+  label: "Entradas no disponibles"
+  help: "Los datos disponibles no permiten mostrar la lista seleccionada."
+unavailable:
+  label: "No disponible"
+  help: "No hay ningún valor disponible para este elemento."
+document-dirty:
+  label: "Cambios sin guardar"
+  help: "El documento cargado contiene cambios sin guardar."
+validation-clear:
+  label: "No se conocen problemas"
+  help: "La validación no detectó errores ni advertencias en este documento."
+validation-errors:
+  label: "Errores de validación"
+  help: "La validación detectó errores en este documento."
+validation-warnings:
+  label: "Advertencias de validación"
+  help: "La validación detectó advertencias en este documento."
+validation-unavailable:
+  label: "Validación no disponible"
+  help: "Los datos disponibles no incluyen un resultado de validación."
+workspace-empty:
+  label: "No hay archivos en el espacio de trabajo"
+  help: "No hay archivos que se puedan consultar."
+workspace-read-failed:
+  label: "No se pudo leer el espacio de trabajo"
+  help: "La vista actual del espacio de trabajo no está disponible."
+workspace-stale:
+  label: "Los datos del espacio de trabajo están desactualizados"
+  help: "La actualización falló y sigue visible la última vista disponible."
+startup-initializing:
+  label: "Inicializando el espacio de trabajo"
+  help: "Se están preparando los orígenes de archivos de este espacio de trabajo."
+startup-loading:
+  label: "Cargando el espacio de trabajo"
+  help: "El espacio de trabajo está cargando los orígenes de archivos."
+startup-ready:
+  label: "Espacio de trabajo listo"
+  help: "Ha finalizado el inicio del espacio de trabajo."
+startup-incomplete:
+  label: "Inicio incompleto"
+  help: "Quedaron tareas de inicio pendientes. Los archivos cargados siguen disponibles."
+work-cancelled:
+  label: "Cancelado"
+  help: "La tarea se canceló antes de completarse."
+work-stopped:
+  label: "Detenido"
+  help: "El espacio de trabajo dejó de procesar esta tarea."
+startup-preparation-failed:
+  label: "No se pudieron preparar los orígenes"
+  help: "El espacio de trabajo no pudo preparar los orígenes de archivos."
+startup-identity-limit:
+  label: "Límite del espacio de trabajo alcanzado"
+  help: "El espacio de trabajo no pudo asignar otro identificador de origen o documento."
+monitor-reconciling:
+  label: "Comprobando los archivos en disco"
+  help: "El espacio de trabajo aún compara los archivos con su estado cargado."
+monitor-ready:
+  label: "Supervisión de archivos activa"
+  help: "El espacio de trabajo supervisa cambios en los archivos en disco."
+monitor-off:
+  label: "Supervisión de archivos desactivada"
+  help: "El espacio de trabajo no supervisa cambios en los archivos en disco."
+monitor-degraded:
+  label: "Supervisión de archivos limitada"
+  help: "El espacio de trabajo no puede supervisar todos los archivos en disco. Los datos cargados siguen disponibles."
+monitor-watch-failed:
+  label: "Falló la vigilancia de archivos"
+  help: "El espacio de trabajo no pudo iniciar o mantener activa la vigilancia de archivos."
+monitor-watch-limit:
+  label: "Límite de vigilancia alcanzado"
+  help: "El sistema no pudo asignar otro recurso de vigilancia de archivos."
+monitor-verification-failed:
+  label: "Falló la verificación de archivos"
+  help: "El espacio de trabajo no pudo verificar uno o más archivos."
+monitor-disconnected:
+  label: "Se perdió la conexión con el monitor de archivos"
+  help: "El espacio de trabajo dejó de recibir avisos de cambios en los archivos."
+progress-attempted:
+  label: "Intentos de carga: {count}"
+  help: "Número de intentos de cargar orígenes que registró el espacio de trabajo."
+progress-remaining:
+  label: "Cargas pendientes: {count}"
+  help: "Número de orígenes que todavía quedan por cargar, si se conoce."
+load-pending:
+  label: "Carga pendiente"
+  help: "El origen está pendiente de cargar."
+load-loaded:
+  label: "Cargado"
+  help: "El espacio de trabajo ha cargado el documento."
+load-unavailable:
+  label: "Archivo no disponible"
+  help: "El origen no tiene un documento cargado que se pueda consultar."
+load-closed:
+  label: "Documento cerrado"
+  help: "El documento asociado está cerrado."
+file-empty:
+  label: "Archivo vacío"
+  help: "El archivo no contiene datos de configuración."
+file-not-kubeconfig:
+  label: "No es un kubeconfig"
+  help: "El archivo no tiene la estructura esperada de un kubeconfig."
+file-invalid-yaml:
+  label: "YAML no válido"
+  help: "No se pudo analizar el archivo como documento YAML."
+file-unreadable:
+  label: "Archivo ilegible"
+  help: "El espacio de trabajo no pudo leer este archivo de origen."
+external-unverified:
+  label: "Estado en disco sin comprobar"
+  help: "Aún no se ha verificado el contenido actual en disco."
+external-unchanged:
+  label: "Sin cambios en disco"
+  help: "La última comprobación encontró el contenido esperado."
+external-changed:
+  label: "Modificado en disco"
+  help: "El archivo cambió fuera del espacio de trabajo. Se sigue mostrando el contenido cargado."
+external-missing:
+  label: "No está en disco"
+  help: "El archivo ya no está en el disco. Se sigue mostrando el contenido cargado."
+external-unknown:
+  label: "Estado en disco desconocido: {reason}"
+  help: "El espacio de trabajo no pudo verificar el archivo en disco. Se sigue mostrando el contenido cargado."
+reason-permission-denied:
+  label: "Acceso denegado"
+  help: "El espacio de trabajo no tiene permiso para leer el archivo."
+reason-too-large:
+  label: "Archivo demasiado grande"
+  help: "El archivo supera el límite de tamaño admitido."
+reason-not-found:
+  label: "Archivo no encontrado"
+  help: "No se encontró el archivo indicado."
+reason-directory:
+  label: "La ruta es una carpeta"
+  help: "La ruta apunta a una carpeta."
+reason-not-file:
+  label: "No es un archivo normal"
+  help: "La ruta no apunta a un archivo normal."
+reason-not-utf8:
+  label: "UTF-8 no válido"
+  help: "El archivo no contiene texto UTF-8 válido."
+reason-io:
+  label: "Error de lectura"
+  help: "Un error del sistema impidió leer el archivo."
+reason-wrong-collection-type:
+  label: "Formato de lista no válido"
+  help: "El valor de configuración de esta lista tiene un tipo incorrecto."
+placeholder-linker:
+  label: "Vínculos no disponibles"
+  help: "Las relaciones entre servidores, usuarios y contextos no están disponibles en esta vista."
+placeholder-yaml:
+  label: "Vista YAML no disponible"
+  help: "El YAML original del archivo seleccionado no está disponible en esta vista."
+placeholder-problems:
+  label: "Detalles de problemas no disponibles"
+  help: "Esta vista puede mostrar el número de errores y advertencias conocidos."
+placeholder-entry-details:
+  label: "Detalles de la entrada no disponibles"
+  help: "Esta vista muestra los nombres de las entradas y su estado."
+action-add:
+  label: "Añadir"
+  help: "Muestra las opciones para añadir un kubeconfig al espacio de trabajo."
+action-open-file:
+  label: "Abrir archivo"
+  help: "No se pueden abrir archivos desde esta vista."
+action-open-folder:
+  label: "Abrir carpeta"
+  help: "No se pueden abrir carpetas desde esta vista."
+action-paste-yaml:
+  label: "Pegar YAML"
+  help: "No se puede pegar YAML en esta vista."
+action-new-kubeconfig:
+  label: "Nuevo kubeconfig"
+  help: "No se puede crear un kubeconfig desde esta vista."
+action-save:
+  label: "Guardar"
+  help: "No se pueden guardar archivos desde esta vista."
+action-settings:
+  label: "Configuración"
+  help: "La configuración no está disponible en esta vista."
+action-retry:
+  label: "Reintentar"
+  help: "Vuelve a solicitar la vista actual del espacio de trabajo."
+action-close:
+  label: "Cerrar"
+  help: "Cierra este cuadro y vuelve al control anterior."
+action-focus-file-search:
+  label: "Ir a la búsqueda de archivos"
+  help: "Mueve el foco al campo de búsqueda de archivos."
+command-palette:
+  label: "Paleta de comandos"
+  help: "Busca un comando del espacio de trabajo o cambia de pestaña."
+command-search:
+  label: "Buscar comandos"
+  help: "Filtra los comandos por nombre."
+command-search-empty:
+  label: "No hay comandos que coincidan"
+  help: "Cambia la búsqueda para ver otros comandos."
+workspace-tabs:
+  label: "Pestañas del espacio de trabajo"
+  help: "Cambia entre las listas de nombres y las vistas de solo lectura del archivo seleccionado."
+workspace-status:
+  label: "Estado del espacio de trabajo"
+  help: "Muestra el progreso de inicio y los totales del espacio de trabajo."
+file-action-menu:
+  label: "Acciones de archivo"
+  help: "Elige una acción para el espacio de trabajo o el archivo seleccionado."
+file-action-open-file:
+  label: "Abrir archivo"
+  help: "Revisa uno o varios archivos locales antes de añadirlos."
+file-action-open-folder:
+  label: "Abrir carpeta"
+  help: "Busca archivos en una carpeta para esta sesión con la configuración de búsqueda actual."
+file-action-paste-yaml:
+  label: "Pegar YAML"
+  help: "Pega un kubeconfig en un campo privado para abrirlo en memoria."
+file-action-new-kubeconfig:
+  label: "Nuevo kubeconfig"
+  help: "Crea una configuración vacía en memoria."
+file-action-close:
+  label: "Cerrar archivo"
+  help: "Cierra el documento sin borrar el archivo del disco."
+file-action-reopen:
+  label: "Volver a abrir"
+  help: "Revisa la versión actual del disco antes de abrirla de nuevo."
+file-action-save:
+  label: "Guardar"
+  help: "Guarda en la ruta de trabajo o elige un destino para un archivo en memoria."
+file-action-save-as:
+  label: "Guardar como…"
+  help: "Guarda el documento en otra ruta y úsala para los próximos guardados."
+file-action-export:
+  label: "Exportar sin secretos"
+  help: "Crea una copia con los secretos reconocidos ocultos. Comprueba si hay otros datos confidenciales antes de compartirla."
+file-action-reload:
+  label: "Recargar"
+  help: "Vuelve a leer el archivo de trabajo del disco. Se perderá el historial de deshacer."
+file-action-compare:
+  label: "Comparar"
+  help: "Compara el destino con el documento abierto sin escribir en el disco."
+file-action-replace:
+  label: "Reemplazar archivo"
+  help: "Sobrescribe la versión revisada con el documento actual."
+file-action-recreate:
+  label: "Volver a crear el archivo"
+  help: "Guarda el documento actual en la ruta revisada donde falta el archivo."
+file-action-cancel:
+  label: "Cancelar"
+  help: "Cierra este aviso sin confirmar la acción."
+file-action-discard:
+  label: "Descartar"
+  help: "Renuncia al trabajo sin guardar para realizar esta acción."
+file-action-discard-exit:
+  label: "Descartar y salir"
+  help: "Sal sin guardar los documentos de la lista."
+file-action-continue:
+  label: "Continuar"
+  help: "Confirma esta decisión y continúa."
+file-action-add-path:
+  label: "Añadir ruta"
+  help: "Introduce otra ruta de archivo por separado."
+file-action-remove-path:
+  label: "Quitar ruta"
+  help: "Quita este elemento de la selección sin borrar el archivo."
+file-action-preview:
+  label: "Revisar archivos"
+  help: "Comprueba los archivos seleccionados antes de elegir dónde guardarlos."
+file-action-browse:
+  label: "Elegir carpeta"
+  help: "Elige una carpeta existente para las copias."
+file-action-open:
+  label: "Abrir"
+  help: "Abre los archivos revisados con la opción de almacenamiento elegida."
+file-action-copy:
+  label: "Guardar copia y abrir"
+  help: "Crea y abre una copia sin cambiar el original."
+file-action-create:
+  label: "Crear"
+  help: "Abre un documento nuevo en memoria."
+file-review-title:
+  label: "Añadir {name}"
+  help: "Revisa el archivo y elige dónde guardarlo."
+file-review-batch:
+  label: "Añadir archivos"
+  help: "La opción de almacenamiento se aplica a todos los archivos seleccionados."
+file-review-drop:
+  label: "Arrastrado a la ventana"
+  help: "Revisa los archivos que arrastraste antes de añadirlos."
+file-review-valid:
+  label: "Kubeconfig válido"
+  help: "La configuración superó la validación sin errores."
+file-review-yaml:
+  label: "YAML de kubeconfig"
+  help: "Pega aquí el documento YAML completo. El contenido permanecerá oculto."
+file-review-bytes:
+  label: "Tamaño en bytes: {count}"
+  help: "Tamaño del texto privado en bytes UTF-8."
+file-review-folder:
+  label: "Ruta de la carpeta"
+  help: "Indica una carpeta donde buscar archivos kubeconfig."
+file-review-syntax:
+  label: "Línea {line}, columna {column}"
+  help: "Se detectó un error de YAML en esta posición."
+file-review-document:
+  label: "Documento abierto"
+  help: "Versión actual en el espacio de trabajo."
+file-review-disk:
+  label: "En disco"
+  help: "Versión encontrada en el destino al comparar."
+file-review-equal:
+  label: "Misma versión"
+  help: "No se detectaron diferencias al comparar."
+file-review-different:
+  label: "Versión diferente"
+  help: "El contenido o la ruta de destino resuelta son diferentes."
+file-review-missing:
+  label: "Falta el archivo de destino"
+  help: "No había ningún archivo en este destino al comparar."
+file-storage-question:
+  label: "¿Dónde debe guardar kubesmith el archivo?"
+  help: "Elige cómo abrir el archivo revisado."
+file-storage-original:
+  label: "Editar el archivo original"
+  help: "Si se permite la escritura, los cambios se guardan en la ruta original."
+file-storage-memory:
+  label: "Mantener en memoria"
+  help: "Trabaja con una copia independiente durante esta sesión. Usa «Guardar como…» para guardarla en disco."
+file-storage-copy:
+  label: "Guardar una copia en una carpeta"
+  help: "Crea un archivo ahora y ábrelo desde esa carpeta. El original se conserva intacto."
+file-storage-folder:
+  label: "Carpeta de destino"
+  help: "Elige una carpeta existente para el archivo nuevo."
+file-storage-name:
+  label: "Nombre del archivo"
+  help: "Introduce un nombre de archivo sin separadores de ruta."
+file-storage-destination:
+  label: "Destino"
+  help: "Comprueba la ruta exacta antes de escribir."
+file-storage-collision:
+  label: "Nombre en uso"
+  help: "Se sugiere un nombre nuevo para evitar reemplazar otro archivo."
+file-storage-permissions:
+  label: "Los archivos nuevos reciben permisos 0600"
+  help: "En Unix, solo el propietario puede leer y escribir un archivo nuevo con estos permisos."
+file-storage-read-only:
+  label: "Solo lectura"
+  help: "Esta sesión no permite escribir archivos kubeconfig en el disco."
+file-storage-sensitive:
+  label: "El archivo puede contener secretos"
+  help: "Protégelo como si fuera una contraseña."
+file-confirm-validation:
+  label: "¿Continuar con errores de validación?"
+  help: "Revisa el número de errores antes de escribir. Es posible que la configuración no funcione."
+file-confirm-replace:
+  label: "¿Reemplazar el archivo en disco?"
+  help: "El documento actual reemplazará la versión revisada."
+file-confirm-recreate:
+  label: "¿Volver a crear el archivo que falta?"
+  help: "El documento actual se guardará en la ruta del archivo que falta."
+file-confirm-reload:
+  label: "¿Descartar cambios y recargar?"
+  help: "Se perderán los cambios sin guardar y el historial de deshacer."
+file-confirm-close:
+  label: "¿Cerrar sin guardar?"
+  help: "Se perderán los cambios sin guardar y las copias que solo estén en memoria."
+file-confirm-exit:
+  label: "¿Salir sin guardar?"
+  help: "Revisa todos los documentos sin guardar, incluidos los que solo están en memoria."
+file-confirm-count:
+  label: "Documentos sin guardar: {count}"
+  help: "Cada documento modificado o sin destino se cuenta una sola vez."
+file-result-pending:
+  label: "Procesando…"
+  help: "Espera a que termine esta operación antes de iniciar otra."
+file-result-folder:
+  label: "Carpeta añadida para esta sesión"
+  help: "Consulta el progreso de la búsqueda en el estado del espacio de trabajo."
+file-result-opened:
+  label: "Abierto"
+  help: "El documento está disponible en el espacio de trabajo."
+file-result-saved:
+  label: "Guardado"
+  help: "El documento usa ahora la ruta donde se guardó."
+file-result-exported:
+  label: "Copia con secretos ocultos exportada"
+  help: "La ruta de trabajo y el estado de guardado no han cambiado."
+file-result-reloaded:
+  label: "Recargado"
+  help: "El documento muestra la versión leída del disco."
+file-result-closed:
+  label: "Cerrado"
+  help: "El documento se cerró sin borrar el archivo."
+file-result-batch:
+  label: "Resultados por archivo"
+  help: "Comprueba el resultado de cada archivo antes de volver a intentarlo."
+file-error-busy:
+  label: "Hay otra acción en curso"
+  help: "Espera a que termine la acción actual."
+file-error-stale:
+  label: "Revisa de nuevo"
+  help: "El documento o la selección ha cambiado. Comprueba su estado y vuelve a intentarlo."
+file-error-invalid-input:
+  label: "Solicitud de archivo no válida"
+  help: "Comprueba la selección y los detalles del archivo antes de volver a intentarlo."
+file-error-batch-limit:
+  label: "Selección demasiado grande"
+  help: "Selecciona hasta 32 archivos con un total máximo de 32 MiB cada vez."
+file-error-name:
+  label: "Nombre de archivo no válido"
+  help: "Introduce un nombre sin separadores de ruta. No se admiten «.» ni «..»."
+file-error-folder:
+  label: "Carpeta no disponible"
+  help: "Elige una carpeta existente a la que tengas acceso."
+file-error-occupied:
+  label: "El destino ya existe"
+  help: "Elige otro nombre de archivo u otra carpeta."
+file-error-in-use:
+  label: "Archivo ya abierto"
+  help: "Otro documento ya usa este destino."
+file-error-changed:
+  label: "El archivo o el destino ha cambiado"
+  help: "Revisa la última versión y la ruta antes de continuar."
+file-error-locked:
+  label: "Archivo bloqueado"
+  help: "Espera a que termine la otra escritura antes de volver a intentarlo."
+file-error-backup:
+  label: "Error al crear la copia de seguridad"
+  help: "No se reemplazó el archivo. Comprueba los permisos de la carpeta y el espacio disponible."
+file-error-write:
+  label: "No se pudo escribir el archivo"
+  help: "Comprueba el destino, los permisos y el espacio disponible."
+file-error-redaction:
+  label: "No se pueden ocultar los secretos de forma segura"
+  help: "No se exportó ninguna copia. Comprueba el archivo y los patrones de secretos."
+file-error-action:
+  label: "Falló la acción de archivo"
+  help: "Comprueba el estado del espacio de trabajo y del archivo antes de volver a intentarlo."
+web-shared:
+  label: "Espacio compartido"
+  help: "Quien tenga acceso a este servidor puede ver la lista de archivos, descargarlos con sus secretos y eliminarlos."
+web-open:
+  label: "Abrir archivo"
+  help: "Subir desde este equipo"
+web-drop:
+  label: "O suelte los archivos en cualquier parte de la ventana"
+  help: "Revise la selección antes de subirla."
+web-upload-title:
+  label: "¿Subir al espacio compartido?"
+  help: "Aunque cierre la pestaña, los archivos seguirán en la memoria del servidor hasta que alguien los elimine o el servidor se detenga."
+web-upload:
+  label: "Subir"
+  help: "Compartir estos archivos con todos los que tengan acceso al servidor."
+web-remove:
+  label: "Eliminar del espacio compartido"
+  help: "Revisar el archivo que se eliminará para todos."
+web-remove-title:
+  label: "¿Eliminar {name} para todos?"
+  help: "Todos perderán el acceso a este archivo. El original y las descargas anteriores se conservarán en el disco."
+web-remove-confirm:
+  label: "Eliminar para todos"
+  help: "Eliminar el archivo de la memoria del servidor para todos."
+web-download:
+  label: "Descargar"
+  help: "Elija un nombre e indique si quiere quitar los secretos."
+web-download-title:
+  label: "Descargar {name}"
+  help: "El navegador gestiona la descarga. El original seguirá disponible para todos."
+web-filename:
+  label: "Nombre del archivo"
+  help: "Elija un nombre para la copia que va a descargar."
+web-format:
+  label: "YAML"
+  help: "La descarga usa el formato YAML de kubeconfig."
+web-mask:
+  label: "Quitar secretos (para compartir)"
+  help: "Oculta los secretos conocidos solo en esta descarga. Compruebe si hay otros datos confidenciales antes de compartirla."
+web-plaintext:
+  label: "El archivo puede contener secretos en texto plano. Protéjalo como una contraseña."
+  help: "Ocultar los secretos no limita el acceso al original compartido."
+web-validation:
+  label: "Validación"
+  help: "Estas cifras corresponden al archivo original. El servidor comprueba la descarga por separado."
+web-confirm-errors:
+  label: "Descargar de todos modos (errores: {count})"
+  help: "La copia tiene errores de validación y podría no funcionar."
+web-invalid-yaml:
+  label: "Descarga no disponible"
+  help: "El archivo tiene errores de sintaxis YAML. Elimínelo y suba una copia corregida."
+web-uncertain:
+  label: "Resultado desconocido"
+  help: "Compruebe la lista actualizada antes de volver a intentarlo."
+web-catalog:
+  label: "Archivos del servidor"
+  help: "Consulta las carpetas del servidor compartidas con todos los clientes."
+web-refresh:
+  label: "Actualizar archivos del servidor"
+  help: "Vuelve a buscar en las carpetas compartidas sin abrir archivos."
+web-server-open:
+  label: "Abrir desde el servidor"
+  help: "Elige un archivo o una copia de seguridad para compartir."
+web-server-open-title:
+  label: "¿Abrir este archivo para todos?"
+  help: "Se abrirá una copia compartida en memoria. El archivo seguirá en el servidor."
+web-server-access:
+  label: "Carpetas compartidas del servidor"
+  help: "Cualquiera con acceso puede ver las subidas, abrir archivos y copias de seguridad del servidor, descargarlos con secretos y quitar las subidas para todos."
+web-server-write:
+  label: "Escritura compartida"
+  help: "Cualquiera puede guardar en disco cualquier archivo subido, incluso desde la memoria, y confirmar su sustitución."
+web-server-save:
+  label: "Guardar en el servidor…"
+  help: "Elige una carpeta del servidor para guardar una copia permanente."
+web-server-save-title:
+  label: "Guardar en el servidor"
+  help: "La copia con secretos permanecerá en disco aunque se quite del espacio de trabajo o se detenga el servidor."
+web-memory:
+  label: "Mantener en memoria"
+  help: "No escribir en disco por ahora. Puedes guardar la copia compartida más adelante."
+web-upload-save:
+  label: "Subir y guardar"
+  help: "Comparte los archivos y guarda copias con secretos en el servidor."
+web-remove-saved:
+  label: "Conservar el archivo del servidor"
+  help: "Solo se cerrará el documento compartido. El archivo del servidor y las copias de seguridad seguirán disponibles."
+web-confirm-save-errors:
+  label: "Guardar de todos modos (errores: {count})"
+  help: "Acepta estos errores de validación para esta copia. La configuración podría fallar."
+web-suggestion:
+  label: "Usar {name}"
+  help: "Vuelve a comprobar el nombre sugerido y guarda sin sustituir ningún archivo."
+web-replace:
+  label: "Crear copia de seguridad y sustituir"
+  help: "Guarda una copia de seguridad de la versión revisada antes de sustituirla por la copia compartida."
+web-saved:
+  label: "Guardado en {folder} · {name}"
+  help: "Esta ubicación está en el servidor."
+web-storage-failed:
+  label: "Subido pero sin guardar"
+  help: "Revisa el documento compartido antes de intentar guardarlo de nuevo."
+web-catalog-failed:
+  label: "Archivos del servidor no disponibles"
+  help: "Actualiza la lista para comprobar el acceso a las carpetas y las ubicaciones guardadas."
+web-server-empty:
+  label: "No hay archivos en el servidor"
+  help: "Actualiza la lista tras añadir un kubeconfig a las carpetas del servidor."
+cluster-add:
+  label: "Añadir servidor"
+  help: "Crea un servidor en el documento seleccionado."
+cluster-edit:
+  label: "Editar servidor"
+  help: "Revisa los ajustes de conexión y edítalos en un borrador privado."
+cluster-select:
+  label: "Selecciona un servidor"
+  help: "Elige un servidor para ver sus ajustes y los contextos que lo usan."
+cluster-apply:
+  label: "Aplicar"
+  help: "Aplica todos los cambios a la vez en memoria. Guarda el documento por separado para escribir en el disco."
+cluster-cancel:
+  label: "Cancelar"
+  help: "Descarta los cambios del borrador y vuelve a los ajustes actuales."
+cluster-undo:
+  label: "Deshacer"
+  help: "Deshace el último cambio del documento."
+cluster-redo:
+  label: "Rehacer"
+  help: "Restaura el último cambio deshecho en el documento."
+cluster-back:
+  label: "Volver"
+  help: "Vuelve a la lista de servidores."
+cluster-loading:
+  label: "Cargando el servidor…"
+  help: "Espera a que se carguen los ajustes de conexión actuales."
+cluster-unavailable:
+  label: "Editor de servidores no disponible"
+  help: "Revisa la entrada y el documento seleccionados antes de volver a intentarlo."
+cluster-failed:
+  label: "Falló la operación con el servidor"
+  help: "Revisa el documento actual antes de volver a intentarlo."
+cluster-uncertain:
+  label: "Resultado desconocido"
+  help: "Se perdió la respuesta. Revisa el documento actualizado antes de hacer otro cambio."
+cluster-draft:
+  label: "Cambios sin aplicar"
+  help: "Solo tú puedes ver estos cambios hasta que los apliques."
+cluster-leave:
+  label: "¿Descartar este borrador?"
+  help: "Si sales, perderás los cambios que aún no hayas aplicado."
+cluster-stay:
+  label: "Quedarme"
+  help: "Sigue editando este borrador."
+cluster-discard:
+  label: "Descartar borrador"
+  help: "Descarta solo los cambios sin aplicar y continúa."
+cluster-stale:
+  label: "Borrador desactualizado"
+  help: "El documento ha cambiado. Vuelve a cargar los ajustes actuales o descarta este borrador."
+cluster-reload:
+  label: "Recargar ajustes"
+  help: "Descarta el borrador y muestra los últimos ajustes aplicados."
+cluster-invalidated:
+  label: "Borrador eliminado"
+  help: "El documento ya no está disponible en este espacio."
+cluster-shared:
+  label: "Edición e historial compartidos"
+  help: "Aplicar, Deshacer y Rehacer afectan a todos. Puedes deshacer el último cambio de otra persona."
+cluster-memory:
+  label: "Cambios en memoria"
+  help: "Se descarga la última versión aplicada. El archivo del servidor no cambia y la descarga no marca los cambios como guardados."
+cluster-keep:
+  label: "Conservar"
+  help: "Deja el valor original del campo sin cambios."
+cluster-replace:
+  label: "Reemplazar"
+  help: "Introduce un nuevo valor en lugar del anterior."
+cluster-clear:
+  label: "Borrar"
+  help: "Elimina el campo del documento al aplicar los cambios."
+cluster-protected:
+  label: "Valor oculto"
+  help: "Conserva el valor, reemplázalo o borra el campo."
+cluster-url-warning:
+  label: "La exportación enmascarada puede conservar la consulta o el fragmento de la URL"
+  help: "El enmascaramiento elimina la información de usuario reconocida. Revisa las consultas y los fragmentos de las URL antes de compartir."
+cluster-unset:
+  label: "Sin definir"
+  help: "Este campo no está en el documento."
+cluster-on:
+  label: "Sí"
+  help: "Establece la opción en true."
+cluster-off:
+  label: "No"
+  help: "Establece la opción en false."
+cluster-invalid:
+  label: "Valor no válido"
+  help: "Reemplaza el valor o borra el campo si es opcional."
+cluster-tls-conflict:
+  label: "La CA requiere verificación TLS"
+  help: "Activa la verificación del certificado o elimina la CA para resolver el conflicto."
+cluster-insecure:
+  label: "Se omite la verificación TLS"
+  help: "El cliente no puede verificar la identidad del servidor."
+cluster-disable-skip:
+  label: "Activar verificación TLS"
+  help: "Permite que el cliente verifique el certificado del servidor."
+cluster-remove-ca:
+  label: "Eliminar CA"
+  help: "Quita la ruta de CA y los certificados integrados. La verificación TLS seguirá desactivada."
+cluster-ca-conflict:
+  label: "Dos orígenes de CA"
+  help: "Conserva solo la ruta del archivo de CA o los datos de CA integrados."
+cluster-ca-source:
+  label: "Autoridad de certificación"
+  help: "Indica una ruta o integra certificados. El editor nunca abre la ruta configurada."
+cluster-ca-none:
+  label: "Sin CA personalizada"
+  help: "Elimina la ruta de CA y los datos integrados."
+cluster-ca-import:
+  label: "Importar PEM"
+  help: "Elige un archivo PEM local de hasta 3 MiB que solo contenga certificados."
+cluster-ca-import-path:
+  label: "Archivo PEM para importar"
+  help: "Introduce la ruta local literal. Solo se integrarán los certificados."
+cluster-ca-paste:
+  label: "Pegar base64"
+  help: "Pega un conjunto de certificados PEM codificado en base64 sin claves privadas."
+cluster-ca-send:
+  label: "Al aplicar, se enviarán los certificados al servidor"
+  help: "Cualquier persona con acceso al documento compartido podrá descargarlos."
+cluster-ca-pending:
+  label: "Nueva CA pendiente"
+  help: "Aplica los cambios para examinar los nuevos certificados."
+cluster-ca-error:
+  label: "No se pueden importar los certificados"
+  help: "Comprueba que se pueda leer el archivo y que solo contenga certificados PEM válidos."
+cluster-ca-limit:
+  label: "Conjunto de CA demasiado grande"
+  help: "Los datos PEM decodificados no pueden superar los 3 MiB."
+cluster-cert-count:
+  label: "Certificados · {count}"
+  help: "Número de certificados de CA integrados."
+cluster-cert-name:
+  label: "Nombre común"
+  help: "Nombre común del primer certificado."
+cluster-cert-from:
+  label: "Válido desde"
+  help: "Inicio del periodo de validez del primer certificado."
+cluster-cert-until:
+  label: "Válido hasta"
+  help: "Fin del periodo de validez del primer certificado."
+cluster-cert-expired:
+  label: "Certificado caducado"
+  help: "Ha caducado al menos uno de los certificados del conjunto."
+cluster-cert-invalid:
+  label: "No se pueden examinar los datos de CA"
+  help: "Revisa o reemplaza los certificados integrados."
+cluster-usage:
+  label: "Contextos vinculados"
+  help: "Estos contextos hacen referencia al servidor por su nombre."
+cluster-unused:
+  label: "Sin contextos vinculados"
+  help: "Ningún contexto del documento hace referencia a este servidor."
+cluster-ambiguous:
+  label: "Referencias ambiguas"
+  help: "Varios servidores tienen este nombre. Si lo cambias, las referencias se mantendrán."
+cluster-extra:
+  label: "Campos adicionales"
+  help: "El editor conserva estos campos desconocidos y oculta sus valores."
+cluster-review:
+  label: "Revisar cambios"
+  help: "Comprueba qué ajustes cambiarán antes de continuar."
+cluster-confirm:
+  label: "Confirmar"
+  help: "Acepta los cambios indicados para este borrador."
+cluster-clear-path:
+  label: "Quitar la ruta de CA"
+  help: "Elimina la referencia al archivo. El archivo se conserva en disco."
+cluster-clear-data:
+  label: "Quitar la CA integrada"
+  help: "Elimina los certificados almacenados en el documento."
+cluster-replace-protected:
+  label: "Reemplazar el valor oculto de «{field}»"
+  help: "El nuevo valor sustituirá al anterior al aplicar los cambios."
+cluster-clear-protected:
+  label: "Borrar el valor oculto de «{field}»"
+  help: "Al aplicar los cambios se eliminará el valor guardado."
+cluster-terminal-help:
+  label: "Controles del servidor"
+  help: "Intro abre los detalles. Tab y Mayús+Tab mueven el foco. Espacio cambia el estado del interruptor. Esc vuelve atrás."
+cluster-terminal-input:
+  label: "Entrada de texto"
+  help: "Puedes escribir q y ? como texto. El contenido se pega en el campo activo. F1 abre la ayuda."
+
+user-add:
+  label: "Añadir usuario"
+  help: "Crea un usuario en el documento seleccionado."
+user-edit:
+  label: "Editar usuario"
+  help: "Revisa la configuración del usuario y edita un borrador privado."
+user-select:
+  label: "Selecciona un usuario"
+  help: "Elige un usuario para ver su configuración y los contextos que lo usan."
+user-back:
+  label: "Volver"
+  help: "Vuelve a la lista de usuarios."
+user-loading:
+  label: "Cargando usuario…"
+  help: "Espera a que se cargue la configuración del usuario."
+user-unavailable:
+  label: "Editor de usuario no disponible"
+  help: "Revisa el usuario y el documento seleccionados antes de volver a intentarlo."
+user-failed:
+  label: "Error en la acción de usuario"
+  help: "Revisa el documento actual antes de volver a intentarlo."
+user-auth-method:
+  label: "Método de autenticación"
+  help: "Elige una sección para ver sus campos. El borrador conserva los valores al cambiar de sección."
+user-auth-none:
+  label: "Sin credenciales"
+  help: "Este usuario no tiene campos de autenticación configurados."
+user-auth-multiple:
+  label: "Varios métodos"
+  help: "Revisa las secciones de autenticación que tienen valores guardados."
+user-auth-token:
+  label: "Token"
+  help: "Configura un token de portador, una referencia a un archivo de token o ambos."
+user-auth-certificate:
+  label: "Certificado de cliente"
+  help: "Configura el certificado de cliente y su clave privada."
+user-auth-exec:
+  label: "Complemento exec"
+  help: "Configura el comando de credenciales que ejecutan los clientes de Kubernetes."
+user-auth-provider:
+  label: "Proveedor de autenticación"
+  help: "Revisa el nombre y la configuración del proveedor heredado."
+user-auth-basic:
+  label: "Autenticación básica"
+  help: "Configura un nombre de usuario y una contraseña para servidores compatibles con la autenticación básica."
+user-impersonation:
+  label: "Suplantación de identidad"
+  help: "Configura la identidad y, si hace falta, los grupos o atributos adicionales que solicita el cliente."
+user-usage:
+  label: "Usado por"
+  help: "Contextos que hacen referencia a este usuario por su nombre."
+user-unused:
+  label: "Sin contextos asociados"
+  help: "Ningún contexto de este documento hace referencia a este usuario."
+user-ambiguous:
+  label: "Referencias ambiguas"
+  help: "Varios usuarios tienen este nombre. Cambiarlo dejará intactas estas referencias."
+user-terminal-help:
+  label: "Controles de usuario"
+  help: "Enter abre los detalles. Tab y Mayús+Tab mueven el foco. Espacio cambia la opción. Esc vuelve atrás."
+user-credential-path:
+  label: "Ruta de archivo"
+  help: "Guarda una referencia a un archivo. El editor conserva la ruta como texto."
+user-credential-embedded:
+  label: "Datos incrustados"
+  help: "Guarda los datos seleccionados en el kubeconfig."
+user-cert-import:
+  label: "Importar certificado"
+  help: "Elige un archivo PEM con el certificado de cliente y los certificados intermedios que tenga."
+user-key-import:
+  label: "Importar clave privada"
+  help: "Elige un archivo PEM con la clave privada del certificado de cliente."
+user-import-path:
+  label: "Archivo que se importará"
+  help: "Introduce la ruta literal al archivo de credenciales que quieres importar."
+user-credential-paste-encoding:
+  label: "Pegar base64"
+  help: "Pega el PEM codificado en base64 en el campo seleccionado."
+user-import-pending:
+  label: "Importación pendiente"
+  help: "Aplica el borrador para validar los datos. Las credenciales actuales se conservan hasta que se apliquen correctamente."
+user-import-invalid:
+  label: "No se pueden importar las credenciales"
+  help: "Comprueba que el archivo se pueda leer y contenga el tipo seleccionado de datos PEM."
+user-import-limit:
+  label: "Importación demasiado grande"
+  help: "El certificado y la clave descodificados pueden ocupar en conjunto hasta 3 MiB por borrador."
+user-credential-share:
+  label: "Aplicar comparte estas credenciales"
+  help: "Cualquier persona con acceso al documento compartido puede descargar las credenciales aplicadas."
+user-cert-invalid:
+  label: "No se puede inspeccionar el certificado de cliente"
+  help: "Revisa los datos del certificado o importa un reemplazo."
+user-key-invalid:
+  label: "No se puede leer la clave privada"
+  help: "Comprueba el archivo seleccionado y el formato PEM."
+user-pair-match:
+  label: "El certificado y la clave coinciden"
+  help: "La clave privada corresponde al primer certificado del conjunto."
+user-pair-mismatch:
+  label: "El certificado y la clave no coinciden"
+  help: "Elige la clave privada que corresponde al certificado."
+user-pair-unavailable:
+  label: "Comprobación de la pareja no disponible"
+  help: "Usa datos de certificado y clave legibles y compatibles para comprobar la pareja sin conexión."
+user-pair-certificate-missing:
+  label: "Falta el certificado de cliente"
+  help: "Indica un certificado de cliente para comprobar la pareja."
+user-pair-key-missing:
+  label: "Falta la clave privada"
+  help: "Indica la clave privada del certificado de cliente."
+user-pair-unsupported:
+  label: "Clave no compatible con la comprobación"
+  help: "Este tipo de clave o curva no se puede comprobar sin conexión."
+user-pair-encrypted:
+  label: "Clave privada cifrada"
+  help: "La comprobación sin conexión no puede leer una clave privada cifrada."
+user-reveal:
+  label: "Mostrar valor"
+  help: "Muestra temporalmente el valor seleccionado en esta vista."
+user-hide:
+  label: "Ocultar valor"
+  help: "Vuelve a enmascarar el valor seleccionado."
+user-copy-failed:
+  label: "No se puede copiar"
+  help: "Selecciona el texto visible y cópialo manualmente."
+user-credential-conflict:
+  label: "Campos de credenciales en conflicto"
+  help: "Revisa qué campos conservar y cuáles borrar antes de aplicar."
+user-clear-conflict:
+  label: "Borrar «{field}»"
+  help: "Al aplicar, se elimina del documento el campo en conflicto."
+user-field-required:
+  label: "Valor obligatorio"
+  help: "Introduce un valor en este campo antes de aplicar el borrador."
+user-field-duplicate:
+  label: "Valor ya en uso"
+  help: "Elige un nombre o una clave diferente para esta entrada."
+
+user-jwt-open:
+  label: "Decodificar JWT"
+  help: "Inspecciona un token reconocido sin contactar con un servidor externo."
+user-jwt-inspector:
+  label: "Inspector de JWT"
+  help: "Revisa el encabezado, los plazos de validez y las declaraciones del token seleccionado."
+user-jwt-unverified:
+  label: "Firma sin verificar"
+  help: "Los datos proceden del token. Trátalos como declaraciones de una fuente sin verificar."
+user-jwt-header:
+  label: "Encabezado"
+  help: "Muestra los campos del encabezado del token disponibles tras la decodificación."
+user-jwt-claims:
+  label: "Declaraciones"
+  help: "Enumera las declaraciones en el orden del token con explicaciones para las conocidas."
+user-jwt-json:
+  label: "Contenido JSON"
+  help: "Muestra el contenido decodificado como JSON con formato."
+user-jwt-show-payload:
+  label: "Mostrar contenido"
+  help: "Revela las declaraciones y el JSON con formato en esta inspección."
+user-jwt-payload-sensitive:
+  label: "El contenido puede incluir datos privados"
+  help: "Revisa las declaraciones antes de compartirlas."
+user-jwt-copy-payload:
+  label: "Copiar JSON"
+  help: "Copia al portapapeles el contenido que se muestra."
+user-jwt-select-file:
+  label: "Elegir archivo de token"
+  help: "Elige un archivo local para esta inspección. El editor conserva los datos en esta vista."
+user-jwt-invalid:
+  label: "No se puede decodificar el token"
+  help: "Comprueba que el valor sea un JWT con encabezado y contenido legibles."
+user-jwt-limit:
+  label: "Token demasiado grande"
+  help: "El inspector admite hasta 64 KiB de datos del token."
+user-jwt-no-expiry:
+  label: "Sin caducidad legible"
+  help: "El token carece de una fecha de caducidad legible."
+user-jwt-expired:
+  label: "Caducado"
+  help: "La fecha de caducidad indicada en el token ya pasó."
+user-jwt-expires-soon:
+  label: "Caduca pronto"
+  help: "Se acerca la fecha de caducidad indicada en el token."
+user-jwt-valid-time:
+  label: "Dentro del periodo de validez"
+  help: "La hora actual está dentro del periodo de validez indicado en el token."
+user-jwt-not-yet-valid:
+  label: "Todavía no válido"
+  help: "La hora de inicio indicada en el token aún no ha llegado."
+user-jwt-time-unreadable:
+  label: "Hora ilegible"
+  help: "No se pudo interpretar esta declaración como una marca de tiempo Unix."
+user-jwt-time-absent:
+  label: "Sin hora especificada"
+  help: "El token carece de esta declaración temporal."
+user-jwt-alg:
+  label: "Algoritmo"
+  help: "Muestra el algoritmo indicado en el encabezado del token."
+user-jwt-typ:
+  label: "Tipo de token"
+  help: "Muestra el tipo indicado en el encabezado del token."
+user-jwt-kid:
+  label: "ID de clave"
+  help: "Muestra el identificador de clave indicado en el encabezado del token."
+user-jwt-hide-payload:
+  label: "Ocultar contenido"
+  help: "Cierra las vistas de declaraciones y JSON de esta inspección."
+
+user-exec-preset:
+  label: "Preajuste"
+  help: "Elige una plantilla de proveedor o edita el comando actual manualmente."
+user-exec-preset-review:
+  label: "Revisar cambios del preajuste"
+  help: "Comprueba qué comando, argumentos y variables de entorno reemplazará el preajuste en este borrador."
+user-exec-preview:
+  label: "Vista previa enmascarada"
+  help: "Revisa el fragmento de kubeconfig con los valores secretos enmascarados."
+user-exec-mode:
+  label: "Tipo de valor"
+  help: "Elige cómo enmascarar este argumento o valor de variable en el editor."
+user-exec-mode-automatic:
+  label: "Automático"
+  help: "Usa los patrones de opciones secretas para argumentos y los de nombres para variables. Los valores de las variables se enmascaran de forma predeterminada."
+user-exec-mode-text:
+  label: "Texto"
+  help: "Usa un campo de texto normal. Para un valor protegido guardado, elige «Mostrar valor». La exportación enmascarada mantiene sus protecciones."
+user-exec-mode-secret:
+  label: "Secreto"
+  help: "Enmascara este valor en el editor, la vista previa y la exportación enmascarada."
+user-exec-rebind:
+  label: "Revisar tipos de valor"
+  help: "La lista se cargó desde el disco o cambió fuera del editor. Sus valores siguen enmascarados hasta que revises los tipos de las filas."
+user-exec-env-pattern-problem:
+  label: "Patrones de nombres de variables no válidos"
+  help: "Revisa secrets.env_patterns en el archivo de configuración. Automático enmascara todos los valores de variables hasta que se corrija la lista."
+user-exec-keep-protected:
+  label: "Mantén protegido este valor"
+  help: "Antes de aplicar, marca la fila como Secreto o reemplaza o elimina el valor anterior."
+user-list-add-arg:
+  label: "Añadir argumento"
+  help: "Añade un argumento literal al final de la lista."
+user-list-add-env:
+  label: "Añadir variable"
+  help: "Añade un nombre y un valor al entorno del complemento."
+user-list-add-provider:
+  label: "Añadir ajuste"
+  help: "Añade una clave y un valor de configuración para el proveedor heredado."
+user-list-add-group:
+  label: "Añadir grupo"
+  help: "Añade un grupo para la identidad suplantada."
+user-list-add-extra:
+  label: "Añadir atributo"
+  help: "Añade un atributo adicional para la identidad suplantada."
+user-list-add-value:
+  label: "Añadir valor"
+  help: "Añade un valor al final de este atributo."
+user-list-remove-row:
+  label: "Quitar fila"
+  help: "Quita esta fila del borrador. Aplicar acepta el cambio."
+user-list-move-up:
+  label: "Subir"
+  help: "Mueve esta fila una posición hacia arriba."
+user-list-move-down:
+  label: "Bajar"
+  help: "Mueve esta fila una posición hacia abajo."
+user-exec-preset-install:
+  label: "Documentación del complemento"
+  help: "Sigue estas instrucciones del proveedor para configurar el complemento de credenciales por separado."
+
+exec-preset-aws-eks:
+  label: "AWS EKS"
+  help: "Prepara el comando de AWS CLI para un clúster regional de EKS identificado por su nombre."
+exec-preset-gke:
+  label: "GKE"
+  help: "Usa el complemento de credenciales de GKE con la configuración actual de gcloud."
+exec-preset-azure-kubelogin:
+  label: "Azure kubelogin"
+  help: "Prepara el comando de credenciales de Azure Public Cloud con código de dispositivo."
+exec-preset-oidc-login:
+  label: "Inicio de sesión OIDC"
+  help: "Prepara el comando de credenciales kubectl oidc-login para un proveedor de OpenID Connect."
+exec-preset-teleport:
+  label: "Teleport"
+  help: "Prepara el comando de credenciales tsh para un clúster de Kubernetes registrado en Teleport."
+exec-preset-digital-ocean:
+  label: "DigitalOcean"
+  help: "Prepara el comando de credenciales doctl para un clúster de DigitalOcean Kubernetes."
+exec-preset-deckhouse:
+  label: "Deckhouse"
+  help: "Prepara la configuración exec de OIDC para la opción Kubelogin del generador de kubeconfig de Deckhouse."
+exec-preset-custom:
+  label: "Personalizado"
+  help: "Conserva la configuración exec actual y edítala manualmente."
+exec-param-eks-cluster-name:
+  label: "Nombre del clúster EKS"
+  help: "Introduce el nombre del clúster EKS en la región seleccionada."
+exec-param-aws-region:
+  label: "Región de AWS"
+  help: "Introduce la región de AWS del clúster, por ejemplo eu-west-1."
+exec-param-aws-profile:
+  label: "Perfil de AWS"
+  help: "Elige un perfil de AWS CLI para este comando si lo necesitas."
+exec-param-aws-role-arn:
+  label: "ARN del rol de AWS"
+  help: "Introduce, si hace falta, el ARN del rol de IAM para autenticación."
+exec-param-azure-server-id:
+  label: "ID de la aplicación de servidor"
+  help: "Introduce el ID de la aplicación de Microsoft Entra que identifica la audiencia del servidor."
+exec-param-azure-client-id:
+  label: "ID de la aplicación cliente"
+  help: "Introduce el ID de la aplicación de Microsoft Entra que solicita el token."
+exec-param-azure-tenant-id:
+  label: "ID de inquilino"
+  help: "Introduce el ID del inquilino de Microsoft Entra que usa el clúster."
+exec-param-oidc-issuer:
+  label: "Emisor OIDC"
+  help: "Introduce la URL HTTPS del emisor sin consulta ni fragmento."
+exec-param-oidc-client-id:
+  label: "ID de cliente OIDC"
+  help: "Introduce el identificador de cliente registrado con el emisor."
+exec-param-oidc-client-secret:
+  label: "Secreto de cliente OIDC"
+  help: "Introduce el secreto del cliente registrado cuando lo requiera el preajuste."
+exec-param-oidc-ca-data:
+  label: "Datos de CA para OIDC"
+  help: "Opcionalmente, pega el conjunto de certificados de CA del emisor en PEM codificado en base64."
+exec-param-teleport-kube-cluster:
+  label: "Nombre del clúster de Kubernetes"
+  help: "Introduce el nombre del clúster de Kubernetes registrado en Teleport."
+exec-param-teleport-cluster:
+  label: "Nombre del clúster de Teleport"
+  help: "Introduce el nombre del clúster de Teleport que da acceso al clúster de Kubernetes."
+exec-param-teleport-proxy:
+  label: "Proxy de Teleport"
+  help: "Si hace falta, introduce el host y el puerto del proxy, por ejemplo teleport.example.invalid:443."
+exec-param-digital-ocean-cluster-id:
+  label: "ID del clúster de DigitalOcean"
+  help: "Introduce el UUID del clúster de DigitalOcean Kubernetes."
+exec-param-digital-ocean-context:
+  label: "Contexto de autenticación de doctl"
+  help: "Si hace falta, elige un contexto de autenticación de doctl existente."
+user-provider-key:
+  label: "Nombre del ajuste"
+  help: "Indica una clave de configuración única para este proveedor."
+user-provider-value:
+  label: "Valor del ajuste"
+  help: "Conserva o sustituye el valor oculto de este ajuste del proveedor."
+user-extra-key:
+  label: "Nombre del atributo"
+  help: "Indica una clave única para el atributo adicional del usuario suplantado."
+user-extra-value:
+  label: "Valor del atributo"
+  help: "Indica un valor de este atributo. Cada fila es una cadena independiente."
+user-cert-inspect:
+  label: "Examinar certificado y clave"
+  help: "Examina sin conexión los datos incrustados ya aplicados. El editor no abre los archivos referenciados ni comprueba los cambios pendientes."
+
+context-add:
+  label: "Añadir contexto"
+  help: "Crea un contexto en el documento seleccionado."
+context-edit:
+  label: "Editar contexto"
+  help: "Edita este contexto en un borrador. Aplica todos los cambios juntos."
+context-select:
+  label: "Selecciona un contexto"
+  help: "Elige un contexto para ver su servidor, usuario y espacio de nombres."
+context-loading:
+  label: "Cargando contexto…"
+  help: "Espera a que se cargue el contexto seleccionado."
+context-failed:
+  label: "No se pudo completar la acción del contexto"
+  help: "Comprueba el documento y el contexto seleccionados antes de volver a intentarlo."
+context-current:
+  label: "Actual"
+  help: "Este es el contexto actual del documento seleccionado."
+context-set-current:
+  label: "Establecer como actual"
+  help: "Usa este contexto como el actual en el documento seleccionado. Guarda el archivo por separado para escribir el cambio en disco."
+context-shared:
+  label: "Edición e historial compartidos"
+  help: "Aplicar cambios, establecer el contexto actual, deshacer y rehacer afectan a todos. Al deshacer puedes revertir el último cambio de otra persona."
+context-namespace-unset:
+  label: "Sin definir"
+  help: "Deja este campo vacío para omitir el espacio de nombres. Los clientes de Kubernetes usarán el espacio de nombres predeterminado."
+context-terminal-help:
+  label: "Controles de contexto"
+  help: "Elige un contexto para abrir sus campos. Mueve el foco por el borrador para editar, aplicar o cancelar."
+linker-link:
+  label: "Vincular"
+  help: "Abre un borrador para el servidor y el usuario seleccionados."
+linker-new-link:
+  label: "Nuevo vínculo"
+  help: "Crea un contexto que vincule este servidor y este usuario."
+linker-auto-name:
+  label: "Sugerir nombre"
+  help: "Sugiere un nombre de contexto libre a partir del usuario seleccionado."
+linker-select-pair:
+  label: "Selecciona un servidor y un usuario"
+  help: "En el documento seleccionado, el nombre del servidor debe ser único entre los servidores y el del usuario entre los usuarios. Un servidor y un usuario pueden tener el mismo nombre."
+linker-loading:
+  label: "Cargando vínculos…"
+  help: "Espera a que se carguen los vínculos del documento seleccionado."
+linker-failed:
+  label: "No se pudieron cargar los vínculos"
+  help: "Comprueba el documento seleccionado antes de volver a intentarlo."
+linker-empty:
+  label: "No hay vínculos de contexto"
+  help: "Usa un servidor y un usuario de este documento para crear un contexto."
+linker-unavailable:
+  label: "Vínculos no disponibles"
+  help: "Los datos disponibles del documento seleccionado no permiten leer los vínculos."
+linker-reference-missing:
+  label: "Referencia sin destino"
+  help: "El campo de referencia de este contexto no está presente, está vacío o indica un nombre que no aparece en la lista correspondiente del documento seleccionado."
+linker-reference-ambiguous:
+  label: "Referencia ambigua"
+  help: "Hay más de una entrada con este nombre en el documento seleccionado."
+linker-terminal-help:
+  label: "Controles de vínculos"
+  help: "Muévete por los servidores, los contextos y los usuarios. Abre un contexto para editarlo o selecciona un servidor y un usuario para crearlo."
+
+settings-title:
+  label: "Configuración"
+  help: "Editar la configuración compartida de la aplicación."
+settings-edit:
+  label: "Editar"
+  help: "Editar la configuración seleccionada."
+settings-section-general:
+  label: "General"
+  help: "Elegir idioma y apariencia."
+settings-section-sources:
+  label: "Fuentes"
+  help: "Elegir archivos y carpetas para descubrir."
+settings-section-files:
+  label: "Archivos"
+  help: "Configurar búsqueda, copias y reglas de escritura."
+settings-section-secrets:
+  label: "Secretos"
+  help: "Configurar el ocultado automático de argumentos exec y nombres de entorno."
+settings-language:
+  label: "Idioma"
+  help: "Idioma de la aplicación."
+settings-theme:
+  label: "Tema"
+  help: "Tema de color de la aplicación."
+settings-source-files:
+  label: "Archivos fuente"
+  help: "Archivos abiertos durante el descubrimiento local."
+settings-source-folders:
+  label: "Carpetas fuente"
+  help: "Carpetas exploradas durante el descubrimiento local."
+settings-recent-sources:
+  label: "Fuentes recientes"
+  help: "Fuentes seleccionadas anteriormente para acceso rápido."
+settings-max-depth:
+  label: "Profundidad de búsqueda"
+  help: "Profundidad máxima de carpetas durante el descubrimiento."
+settings-ignore:
+  label: "Patrones ignorados"
+  help: "Patrones glob omitidos durante el descubrimiento."
+settings-backup-patterns:
+  label: "Patrones de copias"
+  help: "Patrones glob que identifican archivos de copia."
+settings-backup-before-write:
+  label: "Copia antes de la primera escritura"
+  help: "Crear una copia antes de escribir un archivo por primera vez."
+settings-read-only:
+  label: "Solo lectura"
+  help: "Impedir la escritura de archivos kubeconfig."
+settings-secret-arg-patterns:
+  label: "Patrones de argumentos secretos"
+  help: "Nombres de argumentos ocultos por la protección automática de exec."
+settings-secret-env-patterns:
+  label: "Patrones de entorno secreto"
+  help: "Nombres de entorno ocultos por la protección automática de exec."
+settings-origin:
+  label: "Origen"
+  help: "Capa que proporciona el valor efectivo."
+settings-theme-mode-system:
+  label: "Sistema"
+  help: "Usar el modo de apariencia del sistema."
+settings-theme-mode-light:
+  label: "Claro"
+  help: "Usar el modo de apariencia claro."
+settings-theme-mode-dark:
+  label: "Oscuro"
+  help: "Usar el modo de apariencia oscuro."
+settings-tui-scheme-source-terminal:
+  label: "Terminal"
+  help: "Leer los colores del terminal."
+settings-tui-scheme-source-builtin:
+  label: "Integrado"
+  help: "Usar el esquema de terminal integrado."
+settings-tui-scheme-source-app:
+  label: "Aplicación"
+  help: "Usar el esquema de color de la aplicación."
+settings-tui-color-depth-auto:
+  label: "Automático"
+  help: "Detectar la profundidad de color del terminal."
+settings-tui-color-depth-truecolor:
+  label: "Truecolor"
+  help: "Usar salida truecolor en el terminal."
+settings-tui-color-depth-256:
+  label: "256 colores"
+  help: "Usar la paleta de 256 colores del terminal."
+settings-tui-color-depth-16:
+  label: "16 colores"
+  help: "Usar la paleta de 16 colores del terminal."
+settings-origin-built-in:
+  label: "integrado"
+  help: "Valor proporcionado por los valores integrados."
+settings-origin-user-file:
+  label: "archivo de usuario"
+  help: "Valor proporcionado por el archivo de configuración del usuario."
+settings-origin-system-file:
+  label: "archivo del sistema"
+  help: "Valor proporcionado por un archivo de configuración del sistema."
+settings-origin-override:
+  label: "sobrescritura"
+  help: "Valor proporcionado por una sobrescritura del comando o entorno."
+settings-override:
+  label: "Sobrescritura activa"
+  help: "Este valor lo proporciona el comando o entorno actual y no se guarda."
+settings-apply:
+  label: "Aplicar"
+  help: "Validar y guardar el borrador de configuración."
+settings-cancel:
+  label: "Cancelar"
+  help: "Descartar todos los cambios de configuración sin guardar."
+settings-preview:
+  label: "Vista previa"
+  help: "Mostrar el texto exacto que Aplicar escribiría."
+settings-reload:
+  label: "Recargar"
+  help: "Recargar el archivo y conservar los cambios compatibles del borrador."
+settings-revert:
+  label: "Revertir"
+  help: "Volver al valor guardado de esta configuración."
+settings-conflict:
+  label: "La configuración cambió en el disco"
+  help: "Recarga el archivo antes de aplicar este borrador."
+settings-invalid:
+  label: "Configuración no válida"
+  help: "Corrige el valor señalado antes de aplicar."
+settings-pending:
+  label: "Guardando configuración…"
+  help: "Espera a que el propietario termine esta acción."
+settings-section-appearance:
+  label: "Apariencia"
+  help: "Elige los esquemas de color de la aplicación y del terminal."
+settings-section-fonts:
+  label: "Fuentes"
+  help: "Elige las fuentes de la aplicación de escritorio."
+settings-section-terminal-ui:
+  label: "Interfaz de terminal"
+  help: "Elige el origen y la profundidad de color del terminal."
+settings-dark-scheme:
+  label: "Esquema de color oscuro"
+  help: "Esquema usado en el modo oscuro de la aplicación."
+settings-light-scheme:
+  label: "Esquema de color claro"
+  help: "Esquema usado en el modo claro de la aplicación."
+settings-tui-scheme-source:
+  label: "Origen de colores del terminal"
+  help: "Usa el tema del terminal mediante consultas escape o un esquema integrado."
+settings-tui-scheme:
+  label: "Esquema del terminal"
+  help: "Esquema integrado cuando no se usa el tema del terminal."
+settings-tui-color-depth:
+  label: "Profundidad de color del terminal"
+  help: "Profundidad de color de la TUI. Auto detecta truecolor."
+theme-scheme-kubesmith-dark:
+  label: "kubesmith Dark"
+  help: "Esquema oscuro predeterminado de Kubesmith."
+theme-scheme-kubesmith-light:
+  label: "kubesmith Light"
+  help: "Esquema claro predeterminado de Kubesmith."
+theme-scheme-dark:
+  label: "Classic Dark"
+  help: "Esquema oscuro de Termix Classic Themes."
+theme-scheme-catppuccin:
+  label: "Catppuccin"
+  help: "Esquema oscuro de Termix Classic Themes."
+theme-scheme-dracula:
+  label: "Dracula"
+  help: "Esquema oscuro de Termix Classic Themes."
+theme-scheme-gruvbox:
+  label: "Gruvbox"
+  help: "Esquema oscuro de Termix Classic Themes."
+theme-scheme-nord:
+  label: "Nord"
+  help: "Esquema oscuro de Termix Classic Themes."
+theme-scheme-one-dark:
+  label: "One Dark"
+  help: "Esquema oscuro de Termix Classic Themes."
+theme-scheme-solarized:
+  label: "Solarized"
+  help: "Esquema oscuro de Termix Classic Themes."
+theme-scheme-tokyo-night:
+  label: "Tokyo Night"
+  help: "Esquema oscuro de Termix Classic Themes."
+theme-scheme-colorblind-dark:
+  label: "Colorblind Dark"
+  help: "Esquema oscuro con colores aptos para daltonismo."
+theme-scheme-high-contrast-dark:
+  label: "High Contrast Dark"
+  help: "Esquema oscuro de alto contraste."
+theme-scheme-light:
+  label: "Classic Light"
+  help: "Esquema claro de Termix Classic Themes."
+theme-scheme-colorblind-light:
+  label: "Colorblind Light"
+  help: "Esquema claro con colores aptos para daltonismo."
+theme-scheme-high-contrast-light:
+  label: "High Contrast Light"
+  help: "Esquema claro de alto contraste."
+
+browser-vault-title:
+  label: 'Almacenamiento del navegador'
+  help: 'Mantén documentos y ajustes cifrados en este navegador.'
+browser-vault-passphrase:
+  label: 'Contraseña del almacén'
+  help: 'La contraseña permanece en memoria y nunca se guarda.'
+browser-vault-persist:
+  label: 'Guardar localmente'
+  help: 'Cifra el documento y los ajustes actuales en IndexedDB.'
+browser-vault-unlock:
+  label: 'Desbloquear'
+  help: 'Desbloquea el almacén cifrado con su contraseña.'
+browser-vault-lock:
+  label: 'Bloquear'
+  help: 'Borra la clave de descifrado activa y el texto en memoria.'
+browser-vault-delete:
+  label: 'Eliminar datos locales'
+  help: 'Elimina los registros cifrados del navegador tras confirmar.'
+browser-vault-import:
+  label: 'Importar ajustes'
+  help: 'Carga ajustes YAML o TOML validados sin bytes de kubeconfig.'
+browser-vault-export:
+  label: 'Exportar ajustes'
+  help: 'Descarga ajustes YAML o TOML validados sin bytes de kubeconfig.'
+browser-vault-persisted:
+  label: 'Guardado localmente'
+  help: 'El almacén cifrado del navegador se actualizó.'
+browser-vault-unlocked:
+  label: 'Desbloqueado'
+  help: 'El almacén cifrado está disponible en esta página.'
+browser-vault-locked:
+  label: 'Bloqueado'
+  help: 'Se borraron los registros en claro y la clave de descifrado.'
+browser-vault-deleted:
+  label: 'Eliminado'
+  help: 'Se eliminaron los registros cifrados del navegador.'
+browser-vault-unavailable:
+  label: 'Almacenamiento no disponible'
+  help: 'Continúa en memoria. El navegador no ofrece IndexedDB o Web Crypto.'
+browser-vault-quota:
+  label: 'Cuota agotada'
+  help: 'El estado activo no cambió. Exporta el contenido o elimina datos locales antiguos.'
+browser-font:
+  label: 'Fuente del navegador'
+  help: 'Elige la familia y el tamaño para este editor del navegador.'
+browser-font-family:
+  label: 'Familia de fuente'
+  help: 'Usa un nombre de familia CSS local.'
+browser-font-size:
+  label: 'Tamaño de fuente'
+  help: 'Usa un tamaño entre 8 y 40 píxeles.'
+browser-offline:
+  label: 'Editor sin conexión'
+  help: 'Después de cargar, el editor mantiene documentos y ajustes en el navegador.'

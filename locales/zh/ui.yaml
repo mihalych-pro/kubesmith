@@ -1,0 +1,1540 @@
+tab-servers:
+  label: "服务器"
+  help: "查看并编辑所选文档中的服务器。"
+tab-users:
+  label: "用户"
+  help: "查看所选文件中的用户名称。"
+tab-contexts:
+  label: "上下文"
+  help: "查看并编辑所选文档中的上下文。"
+tab-linker:
+  label: "关联"
+  help: "查看所选文档中服务器、上下文和用户之间的关联。"
+tab-yaml:
+  label: "YAML"
+  help: "此视图无法查看所选文件的原始 YAML。"
+tab-problems:
+  label: "问题"
+  help: "无法查看问题详情。此视图可显示已知错误和警告的数量。"
+files:
+  label: "文件"
+  help: "选择要查看的文件。"
+file-name:
+  label: "文件名"
+  help: "文件在工作区中的名称。"
+entry-name:
+  label: "名称"
+  help: "条目在所选文件中的名称。"
+file-origin:
+  label: "来源"
+  help: "文件的来源。"
+file-path:
+  label: "文件路径"
+  help: "文件的完整路径（如果可用）。"
+file-search:
+  label: "搜索文件"
+  help: "按名称或显示的路径筛选文件。"
+file-search-empty:
+  label: "没有匹配的文件"
+  help: "更改搜索条件以查看其他文件。"
+file-selection-hidden:
+  label: "所选文件已隐藏"
+  help: "所选文件在列表中隐藏时仍保持打开。"
+file-selection-empty:
+  label: "未选择文件"
+  help: "选择文件以查看其中的条目。"
+group-memory:
+  label: "会话文件"
+  help: "在此会话中创建并保存在内存中的文件。"
+group-disk:
+  label: "磁盘文件"
+  help: "来源位于磁盘上的文件。"
+group-backups:
+  label: "备份：{count}"
+  help: "显示或隐藏备份文件。"
+origin-disk:
+  label: "磁盘"
+  help: "文档来源位于磁盘上。"
+origin-file:
+  label: "文件"
+  help: "来源是作为单个文件添加的。"
+origin-folder:
+  label: "文件夹"
+  help: "来源是在已添加的文件夹中找到的。"
+origin-kubeconfig-env:
+  label: "KUBECONFIG"
+  help: "来源列在 KUBECONFIG 环境变量中。"
+origin-default-file:
+  label: "默认文件"
+  help: "来源是主目录中的默认 kubeconfig。"
+origin-default-folder:
+  label: "默认文件夹"
+  help: "来源是在默认 kubeconfig 文件夹中找到的。"
+origin-uploaded:
+  label: "已上传"
+  help: "该文件位于共享工作区。"
+origin-pasted:
+  label: "已粘贴"
+  help: "文件是从粘贴的文本创建的。"
+origin-new:
+  label: "新建"
+  help: "文件是在此会话中创建的。"
+count-servers:
+  label: "服务器：{count}"
+  help: "服务器列表中的条目数。"
+count-users:
+  label: "用户：{count}"
+  help: "用户列表中的条目数。"
+count-contexts:
+  label: "上下文：{count}"
+  help: "上下文列表中的条目数。"
+count-files:
+  label: "文件：{count}"
+  help: "文件行数，包括备份和未加载文档的来源。"
+count-open-documents:
+  label: "打开的文档：{count}"
+  help: "工作区中打开的文档数量。"
+count-changed-files:
+  label: "已修改的文件：{count}"
+  help: "有未保存更改的文档数量。"
+count-errors:
+  label: "错误：{count}"
+  help: "已知验证错误的数量。"
+count-warnings:
+  label: "警告：{count}"
+  help: "已知验证警告的数量。"
+count-pending-sources:
+  label: "待加载来源：{count}"
+  help: "等待加载的来源数量。"
+count-unavailable-sources:
+  label: "不可用来源：{count}"
+  help: "当前不可用或包含不受支持内容的来源数量。先前加载的数据可能仍可使用。"
+count-unavailable-documents:
+  label: "不可用文档：{count}"
+  help: "至少有一个集合不可用或当前上下文值不可用的文档数量。其他部分可能仍可查看。"
+current-context:
+  label: "当前上下文：{name}"
+  help: "所选文件中的当前上下文名称。"
+current-context-unset:
+  label: "未设置当前上下文"
+  help: "此文件未指定当前上下文。"
+current-context-unavailable:
+  label: "当前上下文不可用"
+  help: "无法从可用数据中读取当前上下文。"
+entry-name-missing:
+  label: "未命名条目"
+  help: "此条目没有名称。"
+entry-name-invalid:
+  label: "名称无效"
+  help: "此条目的名称必须是文本。"
+entry-invalid:
+  label: "条目无效"
+  help: "此条目的结构不符合预期。"
+entries-empty:
+  label: "没有条目"
+  help: "所选列表不包含任何条目。"
+entries-unavailable:
+  label: "条目不可用"
+  help: "现有数据无法用于显示所选列表。"
+unavailable:
+  label: "不可用"
+  help: "此项没有可用值。"
+document-dirty:
+  label: "未保存的更改"
+  help: "已加载的文档有未保存的更改。"
+validation-clear:
+  label: "没有已知问题"
+  help: "验证未发现此文档有错误或警告。"
+validation-errors:
+  label: "验证错误"
+  help: "验证发现此文档有错误。"
+validation-warnings:
+  label: "验证警告"
+  help: "验证报告了此文档的警告。"
+validation-unavailable:
+  label: "验证结果不可用"
+  help: "可用数据中没有验证结果。"
+workspace-empty:
+  label: "工作区没有文件"
+  help: "没有可浏览的文件。"
+workspace-read-failed:
+  label: "无法读取工作区"
+  help: "工作区的当前视图不可用。"
+workspace-stale:
+  label: "工作区数据已过时"
+  help: "更新失败，当前仍显示上次可用的视图。"
+startup-initializing:
+  label: "正在初始化工作区"
+  help: "正在准备此工作区的文件来源。"
+startup-loading:
+  label: "正在加载工作区"
+  help: "工作区正在加载文件来源。"
+startup-ready:
+  label: "工作区已就绪"
+  help: "工作区已完成启动。"
+startup-incomplete:
+  label: "启动未完成"
+  help: "部分启动任务尚未完成。已加载的文件仍可使用。"
+work-cancelled:
+  label: "已取消"
+  help: "任务在完成前已取消。"
+work-stopped:
+  label: "已停止"
+  help: "工作区已停止处理此任务。"
+startup-preparation-failed:
+  label: "来源准备失败"
+  help: "工作区无法准备其文件来源。"
+startup-identity-limit:
+  label: "已达到工作区上限"
+  help: "工作区无法再为来源或文档分配标识。"
+monitor-reconciling:
+  label: "正在检查磁盘文件"
+  help: "工作区仍在将磁盘文件与加载的状态进行核对。"
+monitor-ready:
+  label: "文件监控已启用"
+  help: "工作区正在监控磁盘文件的更改。"
+monitor-off:
+  label: "文件监控已关闭"
+  help: "工作区未监控磁盘文件的更改。"
+monitor-degraded:
+  label: "文件监控受限"
+  help: "工作区无法完整监控磁盘文件。已加载的数据仍可使用。"
+monitor-watch-failed:
+  label: "文件监控失败"
+  help: "工作区无法启动或维持文件监控。"
+monitor-watch-limit:
+  label: "已达到文件监控上限"
+  help: "系统无法再分配文件监控资源。"
+monitor-verification-failed:
+  label: "文件核对失败"
+  help: "工作区无法核对一个或多个文件。"
+monitor-disconnected:
+  label: "文件监控已断开"
+  help: "工作区不再接收文件监控更新。"
+progress-attempted:
+  label: "加载尝试：{count}"
+  help: "工作区报告的来源加载尝试次数。"
+progress-remaining:
+  label: "剩余加载：{count}"
+  help: "仍待加载的来源数量（如果已知）。"
+load-pending:
+  label: "待加载"
+  help: "来源正在等待加载。"
+load-loaded:
+  label: "已加载"
+  help: "工作区已加载该文档。"
+load-unavailable:
+  label: "文件不可用"
+  help: "此来源没有可浏览的已加载文档。"
+load-closed:
+  label: "文档已关闭"
+  help: "关联的文档已关闭。"
+file-empty:
+  label: "空文件"
+  help: "文件不包含配置数据。"
+file-not-kubeconfig:
+  label: "不是 kubeconfig"
+  help: "文件不符合预期的 kubeconfig 结构。"
+file-invalid-yaml:
+  label: "YAML 无效"
+  help: "无法将文件解析为 YAML 文档。"
+file-unreadable:
+  label: "文件无法读取"
+  help: "工作区无法读取此来源文件。"
+external-unverified:
+  label: "尚未检查磁盘状态"
+  help: "尚未核对磁盘上的当前内容。"
+external-unchanged:
+  label: "磁盘文件未更改"
+  help: "上次检查发现文件内容符合预期。"
+external-changed:
+  label: "磁盘文件已更改"
+  help: "文件在工作区外发生了更改。当前仍显示已加载的内容。"
+external-missing:
+  label: "磁盘文件缺失"
+  help: "磁盘上找不到该文件。当前仍显示已加载的内容。"
+external-unknown:
+  label: "磁盘状态未知：{reason}"
+  help: "工作区无法核对磁盘文件。当前仍显示已加载的内容。"
+reason-permission-denied:
+  label: "访问被拒绝"
+  help: "工作区没有读取文件的权限。"
+reason-too-large:
+  label: "文件过大"
+  help: "文件超过支持的大小上限。"
+reason-not-found:
+  label: "找不到文件"
+  help: "无法找到指定的文件。"
+reason-directory:
+  label: "路径指向文件夹"
+  help: "此路径指向一个文件夹。"
+reason-not-file:
+  label: "不是普通文件"
+  help: "此路径未指向普通文件。"
+reason-not-utf8:
+  label: "UTF-8 无效"
+  help: "文件不包含有效的 UTF-8 文本。"
+reason-io:
+  label: "读取错误"
+  help: "系统错误导致无法读取文件。"
+reason-wrong-collection-type:
+  label: "列表格式无效"
+  help: "此列表的配置值类型不正确。"
+placeholder-linker:
+  label: "关联不可用"
+  help: "此视图无法查看服务器、用户和上下文之间的关联。"
+placeholder-yaml:
+  label: "YAML 视图不可用"
+  help: "此视图无法查看所选文件的原始 YAML。"
+placeholder-problems:
+  label: "问题详情不可用"
+  help: "此视图可显示已知错误和警告的数量。"
+placeholder-entry-details:
+  label: "条目详情不可用"
+  help: "此视图显示条目名称及名称状态。"
+action-add:
+  label: "添加"
+  help: "显示向工作区添加 kubeconfig 的操作。"
+action-open-file:
+  label: "打开文件"
+  help: "此视图无法打开文件。"
+action-open-folder:
+  label: "打开文件夹"
+  help: "此视图无法打开文件夹。"
+action-paste-yaml:
+  label: "粘贴 YAML"
+  help: "此视图无法粘贴 YAML。"
+action-new-kubeconfig:
+  label: "新建 kubeconfig"
+  help: "此视图无法创建 kubeconfig。"
+action-save:
+  label: "保存"
+  help: "此视图无法保存文件。"
+action-settings:
+  label: "设置"
+  help: "此视图无法使用设置。"
+action-retry:
+  label: "重试"
+  help: "再次请求工作区的当前视图。"
+action-close:
+  label: "关闭"
+  help: "关闭此弹层并返回上一个控件。"
+action-focus-file-search:
+  label: "转到文件搜索"
+  help: "将焦点移到文件搜索框。"
+command-palette:
+  label: "命令面板"
+  help: "查找工作区命令或切换到其他标签页。"
+command-search:
+  label: "搜索命令"
+  help: "按名称筛选命令。"
+command-search-empty:
+  label: "没有匹配的命令"
+  help: "更改搜索条件以查看其他命令。"
+workspace-tabs:
+  label: "工作区标签页"
+  help: "在所选文件的名称列表和只读视图之间切换。"
+workspace-status:
+  label: "工作区状态"
+  help: "显示工作区的启动进度和汇总数量。"
+file-action-menu:
+  label: "文件操作"
+  help: "为工作区或所选文件选择操作。"
+file-action-open-file:
+  label: "打开文件"
+  help: "添加前检查一个或多个本地文件。"
+file-action-open-folder:
+  label: "打开文件夹"
+  help: "按当前搜索设置扫描文件夹，仅用于本次会话。"
+file-action-paste-yaml:
+  label: "粘贴 YAML"
+  help: "在隐藏内容的输入框中粘贴 kubeconfig，在内存中打开。"
+file-action-new-kubeconfig:
+  label: "新建 kubeconfig"
+  help: "在内存中创建空配置。"
+file-action-close:
+  label: "关闭文件"
+  help: "关闭文档，保留磁盘上的文件。"
+file-action-reopen:
+  label: "重新打开"
+  help: "再次打开前检查当前磁盘版本。"
+file-action-save:
+  label: "保存"
+  help: "保存到当前工作路径，或为内存中的文件选择保存位置。"
+file-action-save-as:
+  label: "另存为…"
+  help: "将文档保存到新路径，以后保存时使用新路径。"
+file-action-export:
+  label: "导出脱敏副本"
+  help: "生成独立副本，隐藏已识别的敏感信息。共享前请检查是否还有其他敏感数据。"
+file-action-reload:
+  label: "重新加载"
+  help: "从磁盘重新读取当前工作文件。这会清空撤销历史记录。"
+file-action-compare:
+  label: "比较"
+  help: "将目标文件与打开的文档进行比较，不写入磁盘。"
+file-action-replace:
+  label: "替换文件"
+  help: "用当前文档覆盖已检查的文件。"
+file-action-recreate:
+  label: "重新创建文件"
+  help: "将当前文档写入已检查且文件缺失的路径。"
+file-action-cancel:
+  label: "取消"
+  help: "关闭此提示，不确认操作。"
+file-action-discard:
+  label: "放弃"
+  help: "执行此操作时放弃未保存的内容。"
+file-action-discard-exit:
+  label: "放弃并退出"
+  help: "退出且不保存列出的文档。"
+file-action-continue:
+  label: "继续"
+  help: "确认选择并继续。"
+file-action-add-path:
+  label: "添加路径"
+  help: "单独输入另一个文件路径。"
+file-action-remove-path:
+  label: "移除路径"
+  help: "从所选列表中移除此项，保留文件。"
+file-action-preview:
+  label: "检查文件"
+  help: "在选择保存位置之前检查所选文件。"
+file-action-browse:
+  label: "选择文件夹"
+  help: "为副本选择已有的文件夹。"
+file-action-open:
+  label: "打开"
+  help: "按所选存储方式打开已检查的文件。"
+file-action-copy:
+  label: "保存并打开副本"
+  help: "创建并打开副本，原文件保持不变。"
+file-action-create:
+  label: "创建"
+  help: "在内存中打开新文档。"
+file-review-title:
+  label: "添加 {name}"
+  help: "检查文件并选择保存位置。"
+file-review-batch:
+  label: "添加文件"
+  help: "同一存储方式将应用于所有选定文件。"
+file-review-drop:
+  label: "已拖入窗口"
+  help: "添加前检查拖入窗口的文件。"
+file-review-valid:
+  label: "有效的 kubeconfig"
+  help: "配置通过了验证，未发现错误。"
+file-review-yaml:
+  label: "kubeconfig 的 YAML 内容"
+  help: "请在此粘贴完整的 YAML 文档。内容将保持隐藏。"
+file-review-bytes:
+  label: "输入字节数：{count}"
+  help: "隐藏输入内容的 UTF-8 字节数。"
+file-review-folder:
+  label: "文件夹路径"
+  help: "输入要搜索 kubeconfig 文件的文件夹路径。"
+file-review-syntax:
+  label: "第 {line} 行，第 {column} 列"
+  help: "解析时在此处发现 YAML 错误。"
+file-review-document:
+  label: "打开的文档"
+  help: "工作区中的当前版本。"
+file-review-disk:
+  label: "磁盘上的文件"
+  help: "比较时在目标位置读取的版本。"
+file-review-equal:
+  label: "版本相同"
+  help: "比较时未发现差异。"
+file-review-different:
+  label: "版本不同"
+  help: "内容或解析后的目标路径不同。"
+file-review-missing:
+  label: "目标文件缺失"
+  help: "比较时未在目标位置找到文件。"
+file-storage-question:
+  label: "kubesmith 应将文件保存在哪里？"
+  help: "选择如何打开已检查的文件。"
+file-storage-original:
+  label: "编辑原文件"
+  help: "允许写入时，更改将保存到原路径。"
+file-storage-memory:
+  label: "保留在内存中"
+  help: "本次会话使用独立副本。要保存到磁盘，请选择“另存为…”。"
+file-storage-copy:
+  label: "将副本保存到文件夹"
+  help: "立即写入新文件并从该位置打开。原文件保持不变。"
+file-storage-folder:
+  label: "目标文件夹"
+  help: "为新文件选择已有的文件夹。"
+file-storage-name:
+  label: "文件名"
+  help: "请输入不含路径分隔符的文件名。"
+file-storage-destination:
+  label: "目标位置"
+  help: "写入前请检查完整路径。"
+file-storage-collision:
+  label: "名称已被占用"
+  help: "为避免替换其他文件，已建议使用新名称。"
+file-storage-permissions:
+  label: "新文件的权限为 0600"
+  help: "在 Unix 下，此权限仅允许所有者读写新文件。"
+file-storage-read-only:
+  label: "只读模式"
+  help: "本次会话无法将 kubeconfig 文件写入磁盘。"
+file-storage-sensitive:
+  label: "文件可能包含敏感信息"
+  help: "请像保护密码一样保护此文件。"
+file-confirm-validation:
+  label: "存在验证错误，是否继续？"
+  help: "写入前请检查错误数。配置可能无法正常工作。"
+file-confirm-replace:
+  label: "替换磁盘上的文件？"
+  help: "将用当前文档替换已检查的版本。"
+file-confirm-recreate:
+  label: "重新创建缺失的文件？"
+  help: "将把当前文档写入缺失文件的路径。"
+file-confirm-reload:
+  label: "放弃更改并重新加载？"
+  help: "重新加载将丢弃未保存的更改并清空撤销历史记录。"
+file-confirm-close:
+  label: "关闭且不保存？"
+  help: "未保存的更改和仅保存在内存中的副本将丢失。"
+file-confirm-exit:
+  label: "退出且不保存？"
+  help: "请检查所有未保存的文档，包括仅保存在内存中的文档。"
+file-confirm-count:
+  label: "未保存的文档数：{count}"
+  help: "已更改或尚未指定保存位置的文档分别只计一次。"
+file-result-pending:
+  label: "正在处理…"
+  help: "请等待当前操作完成后再开始下一项操作。"
+file-result-folder:
+  label: "已为本次会话添加文件夹"
+  help: "可在工作区状态中查看扫描进度。"
+file-result-opened:
+  label: "已打开"
+  help: "可在工作区中查看此文档。"
+file-result-saved:
+  label: "已保存"
+  help: "文档现在使用已保存文件的路径。"
+file-result-exported:
+  label: "已导出脱敏副本"
+  help: "工作路径和保存状态保持不变。"
+file-result-reloaded:
+  label: "已重新加载"
+  help: "文档现在显示从磁盘读取的版本。"
+file-result-closed:
+  label: "已关闭"
+  help: "文档已关闭，文件未删除。"
+file-result-batch:
+  label: "各文件的处理结果"
+  help: "重试前请检查每个文件的处理结果。"
+file-error-busy:
+  label: "另一项操作正在进行"
+  help: "请等待当前操作完成。"
+file-error-stale:
+  label: "请重新检查"
+  help: "文档或所选内容已更改。请检查当前状态后重试。"
+file-error-invalid-input:
+  label: "文件请求无效"
+  help: "请检查所选内容和文件详细信息后重试。"
+file-error-batch-limit:
+  label: "所选文件过多或过大"
+  help: "每次最多选择 32 个文件，总大小不超过 32 MiB。"
+file-error-name:
+  label: "文件名无效"
+  help: "请输入不含路径分隔符的名称。不能使用“.”或“..”。"
+file-error-folder:
+  label: "文件夹不可用"
+  help: "请选择能够访问的已有文件夹。"
+file-error-occupied:
+  label: "目标文件已存在"
+  help: "请选择其他文件名或文件夹。"
+file-error-in-use:
+  label: "文件已打开"
+  help: "另一份文档正在使用此目标。"
+file-error-changed:
+  label: "文件或目标已更改"
+  help: "请检查最新版本和路径后再继续。"
+file-error-locked:
+  label: "文件已锁定"
+  help: "请等待其他写入操作完成后再重试。"
+file-error-backup:
+  label: "备份失败"
+  help: "文件未被替换。请检查文件夹权限和可用空间。"
+file-error-write:
+  label: "无法写入文件"
+  help: "请检查目标位置、权限和可用空间。"
+file-error-redaction:
+  label: "无法安全地隐藏敏感信息"
+  help: "未导出副本。请检查文件和敏感信息匹配模式。"
+file-error-action:
+  label: "文件操作失败"
+  help: "请检查工作区和文件的当前状态后重试。"
+web-shared:
+  label: "共享工作区"
+  help: "任何能访问此服务器的人都可以查看上传的文件列表、下载含有机密信息的文件和移除文件。"
+web-open:
+  label: "打开文件"
+  help: "从此计算机上传"
+web-drop:
+  label: "也可将文件拖放到窗口中的任意位置"
+  help: "上传前请检查所选文件。"
+web-upload-title:
+  label: "上传到共享工作区？"
+  help: "关闭标签页后，文件仍会保留在服务器内存中，直到有人将其移除或服务器停止运行。"
+web-upload:
+  label: "上传"
+  help: "与所有能够访问此服务器的人共享这些文件。"
+web-remove:
+  label: "从共享工作区移除"
+  help: "检查要为所有人移除的文件。"
+web-remove-title:
+  label: "为所有人移除 {name}？"
+  help: "所有人都将无法再访问该上传文件。磁盘上的原件和之前下载的副本不受影响。"
+web-remove-confirm:
+  label: "为所有人移除"
+  help: "从服务器内存中移除此文件，所有用户均受影响。"
+web-download:
+  label: "下载"
+  help: "选择文件名，并决定是否移除机密信息。"
+web-download-title:
+  label: "下载 {name}"
+  help: "下载由浏览器处理。所有人仍可访问共享原件。"
+web-filename:
+  label: "文件名"
+  help: "为下载的副本指定名称。"
+web-format:
+  label: "YAML"
+  help: "下载的文件采用 kubeconfig YAML 格式。"
+web-mask:
+  label: "移除机密信息（用于共享）"
+  help: "仅在此下载副本中遮盖已识别的机密信息。共享前请检查是否还有其他敏感数据。"
+web-plaintext:
+  label: "文件可能包含明文机密信息。请像保护密码一样保护它。"
+  help: "遮盖机密信息不会限制对共享原件的访问。"
+web-validation:
+  label: "验证"
+  help: "这些统计数据针对上传的文件。服务器会单独检查下载的副本。"
+web-confirm-errors:
+  label: "仍要下载（错误数：{count}）"
+  help: "该副本存在验证错误，可能无法正常使用。"
+web-invalid-yaml:
+  label: "无法下载"
+  help: "文件存在 YAML 语法错误。请移除并上传修正后的文件。"
+web-uncertain:
+  label: "结果未知"
+  help: "重试前请检查更新后的列表。"
+web-catalog:
+  label: "服务器文件"
+  help: "浏览与所有客户端共享的服务器文件夹。"
+web-refresh:
+  label: "刷新服务器文件"
+  help: "重新扫描共享文件夹，不打开文件。"
+web-server-open:
+  label: "从服务器打开"
+  help: "选择要在工作区共享的文件或备份。"
+web-server-open-title:
+  label: "为所有人打开此文件？"
+  help: "将在内存中打开共享副本。原文件保留在服务器上。"
+web-server-access:
+  label: "共享服务器文件夹"
+  help: "所有用户都能查看上传列表、打开服务器文件和备份、下载含敏感信息的文件，并为所有人移除上传的文件。"
+web-server-write:
+  label: "共享写入权限"
+  help: "任何人都能将任意上传的文件（包括仅存于内存的文件）保存到磁盘，并确认替换。"
+web-server-save:
+  label: "保存到服务器…"
+  help: "选择用于永久保存副本的服务器文件夹。"
+web-server-save-title:
+  label: "保存到服务器"
+  help: "从工作区移除文件或停止服务器后，未脱敏的副本仍会保留在磁盘上。"
+web-memory:
+  label: "保留在内存中"
+  help: "暂不写入磁盘。稍后可保存共享副本。"
+web-upload-save:
+  label: "上传并保存"
+  help: "共享文件并在服务器上保存未脱敏的副本。"
+web-remove-saved:
+  label: "保留服务器文件"
+  help: "仅关闭共享文档。仍可访问服务器文件和备份。"
+web-confirm-save-errors:
+  label: "仍然保存（错误数：{count}）"
+  help: "接受此副本的验证错误。配置可能无法正常工作。"
+web-suggestion:
+  label: "使用 {name}"
+  help: "重新检查建议的名称并保存，不替换已有文件。"
+web-replace:
+  label: "备份并替换"
+  help: "先备份已检查的版本，再用共享副本替换它。"
+web-saved:
+  label: "已保存到 {folder} · {name}"
+  help: "此位置位于服务器上。"
+web-storage-failed:
+  label: "已上传但未保存"
+  help: "再次尝试保存前，请检查共享文档。"
+web-catalog-failed:
+  label: "服务器文件不可用"
+  help: "刷新列表以检查文件夹访问权限和保存位置。"
+web-server-empty:
+  label: "服务器上没有文件"
+  help: "将 kubeconfig 添加到服务器文件夹后，请刷新列表。"
+cluster-add:
+  label: "添加服务器"
+  help: "在所选文档中创建服务器。"
+cluster-edit:
+  label: "编辑服务器"
+  help: "查看连接设置并在私人草稿中编辑。"
+cluster-select:
+  label: "选择服务器"
+  help: "选择服务器以查看其设置和引用它的上下文。"
+cluster-apply:
+  label: "应用"
+  help: "一次性在内存中应用所有草稿更改。若要写入磁盘，请另行保存文档。"
+cluster-cancel:
+  label: "取消"
+  help: "放弃草稿中的更改，返回当前设置。"
+cluster-undo:
+  label: "撤销"
+  help: "撤销对此文档的最近一次更改。"
+cluster-redo:
+  label: "重做"
+  help: "恢复此文档中上次撤销的更改。"
+cluster-back:
+  label: "返回"
+  help: "返回服务器列表。"
+cluster-loading:
+  label: "正在加载服务器…"
+  help: "请等待当前连接设置加载完成。"
+cluster-unavailable:
+  label: "服务器编辑器不可用"
+  help: "请检查所选条目和文档，然后重试。"
+cluster-failed:
+  label: "服务器操作失败"
+  help: "请检查当前文档，然后重试。"
+cluster-uncertain:
+  label: "操作结果未知"
+  help: "未收到回复。请先检查刷新后的文档，再进行其他更改。"
+cluster-draft:
+  label: "尚未应用的更改"
+  help: "应用前，只有你能看到这些更改。"
+cluster-leave:
+  label: "放弃此草稿？"
+  help: "离开后将丢失尚未应用的更改。"
+cluster-stay:
+  label: "留在此处"
+  help: "继续编辑此草稿。"
+cluster-discard:
+  label: "放弃草稿"
+  help: "仅放弃尚未应用的更改并继续。"
+cluster-stale:
+  label: "草稿已过时"
+  help: "文档已更改。请重新加载当前设置或放弃此草稿。"
+cluster-reload:
+  label: "重新加载设置"
+  help: "放弃草稿并显示最近应用的设置。"
+cluster-invalidated:
+  label: "草稿已清除"
+  help: "此文档在当前工作区中已不可用。"
+cluster-shared:
+  label: "共享编辑和历史记录"
+  help: "应用、撤销和重做会影响所有人。撤销的可能是其他人的最近一次更改。"
+cluster-memory:
+  label: "内存中的更改"
+  help: "下载的是最近应用的版本。下载不会更改服务器上的文件，也不会将更改标记为已保存。"
+cluster-keep:
+  label: "保留"
+  help: "保留字段的原始值。"
+cluster-replace:
+  label: "替换"
+  help: "输入新值以替换原来的值。"
+cluster-clear:
+  label: "清除"
+  help: "应用时从文档中移除此字段。"
+cluster-protected:
+  label: "值已隐藏"
+  help: "可以保留或替换该值，也可以清除此字段。"
+cluster-url-warning:
+  label: "脱敏导出仍可能保留 URL 查询或片段"
+  help: "脱敏会移除已识别的用户信息。分享前请检查 URL 的查询参数和片段。"
+cluster-unset:
+  label: "未设置"
+  help: "文档中没有此字段。"
+cluster-on:
+  label: "开启"
+  help: "将此选项设为 true。"
+cluster-off:
+  label: "关闭"
+  help: "将此选项设为 false。"
+cluster-invalid:
+  label: "值无效"
+  help: "请替换该值，若为可选字段，也可以清除。"
+cluster-tls-conflict:
+  label: "跳过 TLS 校验与 CA 冲突"
+  help: "请启用证书校验或移除 CA 以解决冲突。"
+cluster-insecure:
+  label: "已跳过 TLS 校验"
+  help: "客户端无法验证服务器的身份。"
+cluster-disable-skip:
+  label: "启用 TLS 校验"
+  help: "关闭跳过 TLS 校验选项，让客户端验证服务器证书。"
+cluster-remove-ca:
+  label: "移除 CA"
+  help: "清除 CA 路径和内嵌证书。TLS 校验将保持关闭。"
+cluster-ca-conflict:
+  label: "存在两个 CA 来源"
+  help: "请仅保留 CA 文件路径或内嵌的 CA 数据。"
+cluster-ca-source:
+  label: "证书颁发机构"
+  help: "指定文件路径或嵌入证书。编辑器不会打开配置的路径。"
+cluster-ca-none:
+  label: "不使用自定义 CA"
+  help: "移除 CA 路径和内嵌数据。"
+cluster-ca-import:
+  label: "导入 PEM"
+  help: "选择要嵌入的本地 PEM 文件。文件只能包含证书，且大小不能超过 3 MiB。"
+cluster-ca-import-path:
+  label: "要导入的 PEM 文件"
+  help: "按原样输入本地路径。只会嵌入证书。"
+cluster-ca-paste:
+  label: "粘贴 base64"
+  help: "粘贴经过 base64 编码的 PEM 证书包，不要包含私钥。"
+cluster-ca-send:
+  label: "应用时会将证书发送到服务器"
+  help: "所有能访问共享文档的人都可以下载这些证书。"
+cluster-ca-pending:
+  label: "新 CA 尚未应用"
+  help: "应用更改后即可查看新证书的信息。"
+cluster-ca-error:
+  label: "无法导入证书"
+  help: "请确认文件可读，且只包含有效的 PEM 证书。"
+cluster-ca-limit:
+  label: "CA 证书包过大"
+  help: "解码后的 PEM 证书包不能超过 3 MiB。"
+cluster-cert-count:
+  label: "证书数 · {count}"
+  help: "内嵌的 CA 证书包中包含的证书数量。"
+cluster-cert-name:
+  label: "通用名称"
+  help: "第一个证书的通用名称。"
+cluster-cert-from:
+  label: "生效时间"
+  help: "第一个证书的有效期开始时间。"
+cluster-cert-until:
+  label: "到期时间"
+  help: "第一个证书的有效期结束时间。"
+cluster-cert-expired:
+  label: "存在过期证书"
+  help: "证书包中至少有一个证书已过期。"
+cluster-cert-invalid:
+  label: "无法查看 CA 数据"
+  help: "请检查或替换内嵌的证书包。"
+cluster-usage:
+  label: "引用此服务器的上下文"
+  help: "这些上下文通过名称引用此服务器。"
+cluster-unused:
+  label: "无上下文引用"
+  help: "此文档中没有上下文引用此服务器。"
+cluster-ambiguous:
+  label: "引用不明确"
+  help: "多台服务器使用此名称。重命名后这些引用将保持不变。"
+cluster-extra:
+  label: "额外字段"
+  help: "编辑器会保留这些未知字段并隐藏其值。"
+cluster-review:
+  label: "检查更改"
+  help: "继续前请确认哪些设置将发生变化。"
+cluster-confirm:
+  label: "确认"
+  help: "接受列出的草稿更改。"
+cluster-clear-path:
+  label: "移除 CA 路径"
+  help: "清除对文件的引用。文件会保留在磁盘上。"
+cluster-clear-data:
+  label: "移除内嵌的 CA"
+  help: "清除文档中存储的证书数据。"
+cluster-replace-protected:
+  label: "替换“{field}”中的隐藏值"
+  help: "应用时新值将替换原来的值。"
+cluster-clear-protected:
+  label: "清除“{field}”中的隐藏值"
+  help: "应用时将移除原来的值。"
+cluster-terminal-help:
+  label: "服务器操作"
+  help: "按 Enter 打开详情，按 Tab 或 Shift+Tab 移动焦点，按空格键切换开关，按 Esc 返回。"
+cluster-terminal-input:
+  label: "文本输入"
+  help: "q 和 ? 作为文本输入。内容会粘贴到当前输入框。按 F1 打开帮助。"
+
+user-add:
+  label: "添加用户"
+  help: "在选定的文档中创建用户。"
+user-edit:
+  label: "编辑用户"
+  help: "查看此用户的配置并编辑私人草稿。"
+user-select:
+  label: "选择用户"
+  help: "选择用户以查看其配置和引用它的上下文。"
+user-back:
+  label: "返回"
+  help: "返回用户列表。"
+user-loading:
+  label: "正在加载用户…"
+  help: "等待加载当前用户的配置。"
+user-unavailable:
+  label: "用户编辑器不可用"
+  help: "重试前请检查所选用户和文档。"
+user-failed:
+  label: "用户操作失败"
+  help: "重试前请检查当前文档。"
+user-auth-method:
+  label: "身份验证方式"
+  help: "选择一个分区以查看对应字段。切换分区会保留草稿中的值。"
+user-auth-none:
+  label: "无凭据"
+  help: "此用户尚未设置身份验证字段。"
+user-auth-multiple:
+  label: "多种方式"
+  help: "检查已保存值的身份验证分区。"
+user-auth-token:
+  label: "令牌"
+  help: "设置持有者令牌、令牌文件引用，或同时设置两者。"
+user-auth-certificate:
+  label: "客户端证书"
+  help: "设置客户端证书及其私钥。"
+user-auth-exec:
+  label: "Exec 插件"
+  help: "配置 Kubernetes 客户端运行的凭据命令。"
+user-auth-provider:
+  label: "身份验证提供程序"
+  help: "查看旧式提供程序的名称和配置值。"
+user-auth-basic:
+  label: "基本身份验证"
+  help: "为支持基本身份验证的服务器设置用户名和密码。"
+user-impersonation:
+  label: "模拟身份"
+  help: "设置客户端请求的身份，以及可选的组或附加属性。"
+user-usage:
+  label: "引用此用户的上下文"
+  help: "列出按名称引用此用户的上下文。"
+user-unused:
+  label: "无关联上下文"
+  help: "此文档中没有上下文引用此用户。"
+user-ambiguous:
+  label: "引用有歧义"
+  help: "多个用户共用此名称。重命名时这些引用保持原样。"
+user-terminal-help:
+  label: "用户操作"
+  help: "Enter 打开详情。Tab 和 Shift+Tab 移动焦点。空格键更改选项。Esc 返回。"
+user-credential-path:
+  label: "文件路径"
+  help: "保存文件引用。编辑器将路径作为文本保留。"
+user-credential-embedded:
+  label: "嵌入数据"
+  help: "将选定的数据保存在 kubeconfig 中。"
+user-cert-import:
+  label: "导入证书"
+  help: "选择包含客户端证书及可选中间证书的 PEM 文件。"
+user-key-import:
+  label: "导入私钥"
+  help: "选择包含客户端证书私钥的 PEM 文件。"
+user-import-path:
+  label: "要导入的文件"
+  help: "输入要导入的凭据文件的确切路径。"
+user-credential-paste-encoding:
+  label: "粘贴 base64"
+  help: "将 base64 编码的 PEM 粘贴到选定的凭据字段。"
+user-import-pending:
+  label: "导入待验证"
+  help: "应用草稿以验证数据。成功应用前，当前凭据会保留在文档中。"
+user-import-invalid:
+  label: "无法导入凭据"
+  help: "请确认文件可读并包含所选类型的 PEM 数据。"
+user-import-limit:
+  label: "导入内容过大"
+  help: "每份草稿中，解码后的证书和密钥数据合计最多可占用 3 MiB。"
+user-credential-share:
+  label: "应用后将共享这些凭据"
+  help: "任何有权访问此共享文档的人都能下载应用后的凭据。"
+user-cert-invalid:
+  label: "无法检查客户端证书"
+  help: "请检查证书数据或导入替代证书。"
+user-key-invalid:
+  label: "无法读取私钥"
+  help: "请检查选定的文件和 PEM 格式。"
+user-pair-match:
+  label: "证书与私钥匹配"
+  help: "私钥与证书包中的第一张证书匹配。"
+user-pair-mismatch:
+  label: "证书与私钥不匹配"
+  help: "请选择与证书匹配的私钥。"
+user-pair-unavailable:
+  label: "无法检查证书和私钥"
+  help: "请使用可读取且格式受支持的证书和密钥数据进行离线检查。"
+user-pair-certificate-missing:
+  label: "缺少客户端证书"
+  help: "提供客户端证书以检查证书和私钥。"
+user-pair-key-missing:
+  label: "缺少私钥"
+  help: "请提供客户端证书对应的私钥。"
+user-pair-unsupported:
+  label: "配对检查不支持此密钥"
+  help: "此密钥类型或曲线无法进行离线检查。"
+user-pair-encrypted:
+  label: "私钥已加密"
+  help: "离线检查无法读取加密私钥。"
+user-reveal:
+  label: "显示值"
+  help: "在此视图中临时显示选定的值。"
+user-hide:
+  label: "隐藏值"
+  help: "重新遮盖选定的值。"
+user-copy-failed:
+  label: "无法复制"
+  help: "请选中可见文本并手动复制。"
+user-credential-conflict:
+  label: "凭据字段冲突"
+  help: "应用前请检查应保留和清除哪些字段。"
+user-clear-conflict:
+  label: "清除“{field}”"
+  help: "应用时将从文档中移除冲突字段。"
+user-field-required:
+  label: "必填值"
+  help: "应用草稿前请填写此字段。"
+user-field-duplicate:
+  label: "值已被使用"
+  help: "请为此条目使用其他名称或键。"
+
+user-jwt-open:
+  label: "解码 JWT"
+  help: "离线检查已识别的令牌。"
+user-jwt-inspector:
+  label: "JWT 查看器"
+  help: "查看选定令牌的标头、有效期和声明。"
+user-jwt-unverified:
+  label: "签名未经验证"
+  help: "解码后的值来自令牌，其来源未经验证。"
+user-jwt-header:
+  label: "标头"
+  help: "显示可检查的解码后令牌标头字段。"
+user-jwt-claims:
+  label: "声明"
+  help: "按令牌中的顺序列出声明，并提供已知声明的说明。"
+user-jwt-json:
+  label: "载荷 JSON"
+  help: "以格式化的 JSON 显示解码后的载荷。"
+user-jwt-show-payload:
+  label: "显示载荷"
+  help: "在本次检查中显示声明和格式化的 JSON。"
+user-jwt-payload-sensitive:
+  label: "载荷可能包含隐私数据"
+  help: "分享前请检查声明内容。"
+user-jwt-copy-payload:
+  label: "复制 JSON"
+  help: "将显示的载荷复制到剪贴板。"
+user-jwt-select-file:
+  label: "选择令牌文件"
+  help: "选择用于本次检查的本地文件。编辑器将数据保留在此视图中。"
+user-jwt-invalid:
+  label: "无法解码令牌"
+  help: "请确认该值是标头和载荷均可读取的 JWT。"
+user-jwt-limit:
+  label: "令牌过大"
+  help: "查看器最多接受 64 KiB 的令牌数据。"
+user-jwt-no-expiry:
+  label: "无可读过期时间"
+  help: "令牌中没有可读取的过期时间。"
+user-jwt-expired:
+  label: "已过期"
+  help: "令牌声明的过期时间已过。"
+user-jwt-expires-soon:
+  label: "即将过期"
+  help: "令牌声明的过期时间即将到达。"
+user-jwt-valid-time:
+  label: "处于有效期内"
+  help: "当前时间处于令牌声明的有效期内。"
+user-jwt-not-yet-valid:
+  label: "尚未生效"
+  help: "令牌声明的生效时间还未到达。"
+user-jwt-time-unreadable:
+  label: "无法读取时间"
+  help: "无法将此声明解析为 Unix 时间戳。"
+user-jwt-time-absent:
+  label: "未指定时间"
+  help: "令牌中没有此时间声明。"
+user-jwt-alg:
+  label: "算法"
+  help: "显示令牌标头声明的算法。"
+user-jwt-typ:
+  label: "令牌类型"
+  help: "显示令牌标头声明的类型。"
+user-jwt-kid:
+  label: "密钥 ID"
+  help: "显示令牌标头声明的密钥标识符。"
+user-jwt-hide-payload:
+  label: "隐藏载荷"
+  help: "关闭本次检查的声明和 JSON 视图。"
+
+user-exec-preset:
+  label: "预设"
+  help: "选择提供程序模板，或手动编辑当前命令。"
+user-exec-preset-review:
+  label: "检查预设变更"
+  help: "检查预设将替换草稿中的哪些命令、参数和环境变量。"
+user-exec-preview:
+  label: "脱敏预览"
+  help: "查看已遮盖机密值的 kubeconfig 片段。"
+user-exec-mode:
+  label: "值类型"
+  help: "选择如何在编辑器中遮盖此参数或变量值。"
+user-exec-mode-automatic:
+  label: "自动"
+  help: "参数使用机密选项的模式，变量使用名称模式。默认遮盖变量值。"
+user-exec-mode-text:
+  label: "文本"
+  help: "使用普通输入框。已保存的受保护值需要先选择“显示值”。脱敏导出继续保留已有保护。"
+user-exec-mode-secret:
+  label: "机密"
+  help: "在编辑器、预览和脱敏导出中遮盖此值。"
+user-exec-rebind:
+  label: "检查值类型"
+  help: "此列表从磁盘加载或在编辑器外发生变更。检查每行类型前，列表中的值保持遮盖。"
+user-exec-env-pattern-problem:
+  label: "环境变量名称模式无效"
+  help: "请检查设置文件中的 secrets.env_patterns。修正列表之前，自动模式会遮盖所有环境变量值。"
+user-exec-keep-protected:
+  label: "保持此值受保护"
+  help: "应用前请将此行标为机密，或替换或移除旧值。"
+user-list-add-arg:
+  label: "添加参数"
+  help: "在列表末尾添加一个原样传递的参数。"
+user-list-add-env:
+  label: "添加变量"
+  help: "为插件的环境添加名称和值。"
+user-list-add-provider:
+  label: "添加设置"
+  help: "为旧式提供程序添加配置键和值。"
+user-list-add-group:
+  label: "添加组"
+  help: "为模拟身份添加一个组。"
+user-list-add-extra:
+  label: "添加属性"
+  help: "为模拟身份添加附加属性。"
+user-list-add-value:
+  label: "添加值"
+  help: "在此属性末尾添加一个值。"
+user-list-remove-row:
+  label: "移除行"
+  help: "从草稿中移除此行。应用草稿后变更才会生效。"
+user-list-move-up:
+  label: "上移"
+  help: "将此行上移一个位置。"
+user-list-move-down:
+  label: "下移"
+  help: "将此行下移一个位置。"
+user-exec-preset-install:
+  label: "插件文档"
+  help: "参照提供程序的说明单独配置凭据插件。"
+
+exec-preset-aws-eks:
+  label: "AWS EKS"
+  help: "为指定名称的区域 EKS 集群准备 AWS CLI 命令。"
+exec-preset-gke:
+  label: "GKE"
+  help: "使用 GKE 凭据插件和当前 gcloud 配置。"
+exec-preset-azure-kubelogin:
+  label: "Azure kubelogin"
+  help: "准备适用于 Azure 公有云的设备代码凭据命令。"
+exec-preset-oidc-login:
+  label: "OIDC 登录"
+  help: "为 OpenID Connect 提供程序准备 kubectl oidc-login 凭据命令。"
+exec-preset-teleport:
+  label: "Teleport"
+  help: "为已在 Teleport 注册的 Kubernetes 集群准备 tsh 凭据命令。"
+exec-preset-digital-ocean:
+  label: "DigitalOcean"
+  help: "为 DigitalOcean Kubernetes 集群准备 doctl 凭据命令。"
+exec-preset-deckhouse:
+  label: "Deckhouse"
+  help: "为 Deckhouse kubeconfig 生成器中的 Kubelogin 选项准备 OIDC exec 设置。"
+exec-preset-custom:
+  label: "自定义"
+  help: "保留当前 exec 设置并手动编辑。"
+exec-param-eks-cluster-name:
+  label: "EKS 集群名称"
+  help: "输入所选区域中的 EKS 集群名称。"
+exec-param-aws-region:
+  label: "AWS 区域"
+  help: "输入集群所在的 AWS 区域，例如 eu-west-1。"
+exec-param-aws-profile:
+  label: "AWS 配置文件"
+  help: "可为此凭据命令指定 AWS CLI 配置文件名称。"
+exec-param-aws-role-arn:
+  label: "AWS 角色 ARN"
+  help: "可输入用于身份验证的 IAM 角色 ARN。"
+exec-param-azure-server-id:
+  label: "服务器应用 ID"
+  help: "输入用作服务器受众的 Microsoft Entra 应用 ID。"
+exec-param-azure-client-id:
+  label: "客户端应用 ID"
+  help: "输入请求令牌的客户端 Microsoft Entra 应用 ID。"
+exec-param-azure-tenant-id:
+  label: "租户 ID"
+  help: "输入集群使用的 Microsoft Entra 租户 ID。"
+exec-param-oidc-issuer:
+  label: "OIDC 签发者"
+  help: "输入签发者的 HTTPS 网址，省略查询字符串和片段。"
+exec-param-oidc-client-id:
+  label: "OIDC 客户端 ID"
+  help: "输入在签发者处注册的客户端标识符。"
+exec-param-oidc-client-secret:
+  label: "OIDC 客户端机密"
+  help: "如果预设要求，请输入已注册客户端的机密。"
+exec-param-oidc-ca-data:
+  label: "OIDC CA 数据"
+  help: "可粘贴签发者的 CA 证书包，格式为 base64 编码的 PEM。"
+exec-param-teleport-kube-cluster:
+  label: "Kubernetes 集群名称"
+  help: "输入在 Teleport 中注册的 Kubernetes 集群名称。"
+exec-param-teleport-cluster:
+  label: "Teleport 集群名称"
+  help: "输入为该 Kubernetes 集群提供服务的 Teleport 集群名称。"
+exec-param-teleport-proxy:
+  label: "Teleport 代理"
+  help: "可输入代理主机和端口，例如 teleport.example.invalid:443。"
+exec-param-digital-ocean-cluster-id:
+  label: "DigitalOcean 集群 ID"
+  help: "输入 DigitalOcean Kubernetes 集群的 UUID。"
+exec-param-digital-ocean-context:
+  label: "doctl 身份验证上下文"
+  help: "可选择现有的 doctl 身份验证上下文。"
+user-provider-key:
+  label: "设置名称"
+  help: "输入此服务提供商的唯一配置键。"
+user-provider-value:
+  label: "设置值"
+  help: "保留或替换此服务提供商设置的隐藏值。"
+user-extra-key:
+  label: "属性名称"
+  help: "输入所模拟用户的附加属性的唯一键。"
+user-extra-value:
+  label: "属性值"
+  help: "输入此属性的一个值。每行都是独立的字符串。"
+user-cert-inspect:
+  label: "检查证书和密钥"
+  help: "离线检查已应用的嵌入数据。编辑器不会打开引用的文件，也不会检查尚未应用的替换项。"
+
+context-add:
+  label: "添加上下文"
+  help: "在所选文档中创建上下文。"
+context-edit:
+  label: "编辑上下文"
+  help: "在草稿中编辑此上下文，然后一次应用所有更改。"
+context-select:
+  label: "选择上下文"
+  help: "选择上下文以查看其服务器、用户和命名空间。"
+context-loading:
+  label: "正在加载上下文…"
+  help: "等待所选上下文加载完成。"
+context-failed:
+  label: "上下文操作失败"
+  help: "重试前请检查所选文档和上下文。"
+context-current:
+  label: "当前"
+  help: "这是所选文档的当前上下文。"
+context-set-current:
+  label: "设为当前上下文"
+  help: "将此上下文设为所选文档的当前上下文。另行保存文件后，更改才会写入磁盘。"
+context-shared:
+  label: "共享编辑和历史记录"
+  help: "应用更改、设置当前上下文、撤销和重做都会影响所有人。撤销可能会撤回其他人最近做出的更改。"
+context-namespace-unset:
+  label: "未设置"
+  help: "将此字段留空可省略命名空间。Kubernetes 客户端随后会使用默认命名空间。"
+context-terminal-help:
+  label: "上下文操作"
+  help: "选择上下文以打开其字段。在草稿中移动焦点可编辑字段、应用更改或取消。"
+linker-link:
+  label: "建立关联"
+  help: "为所选服务器和用户打开草稿。"
+linker-new-link:
+  label: "新建关联"
+  help: "创建一个上下文以关联此服务器和用户。"
+linker-auto-name:
+  label: "建议名称"
+  help: "根据所选用户建议一个未使用的上下文名称。"
+linker-select-pair:
+  label: "选择服务器和用户"
+  help: "在所选文档中，服务器名称必须在服务器列表中唯一，用户名称必须在用户列表中唯一。服务器和用户可以同名。"
+linker-loading:
+  label: "正在加载关联…"
+  help: "等待所选文档中的关联加载完成。"
+linker-failed:
+  label: "无法加载关联"
+  help: "重试前请检查所选文档。"
+linker-empty:
+  label: "没有上下文关联"
+  help: "使用此文档中的服务器和用户创建上下文。"
+linker-unavailable:
+  label: "关联不可用"
+  help: "无法从所选文档的可用数据中读取关联。"
+linker-reference-missing:
+  label: "引用目标缺失"
+  help: "此上下文的引用字段缺失、为空，或填入的名称在所选文档的对应列表中不存在。"
+linker-reference-ambiguous:
+  label: "引用不明确"
+  help: "所选文档中有多个同名条目。"
+linker-terminal-help:
+  label: "关联操作"
+  help: "在服务器、上下文和用户之间移动。打开上下文进行编辑，或选择服务器和用户来创建上下文。"
+
+settings-title:
+  label: "设置"
+  help: "编辑应用的共享设置。"
+settings-edit:
+  label: "编辑"
+  help: "编辑所选设置。"
+settings-section-general:
+  label: "常规"
+  help: "选择语言和外观设置。"
+settings-section-sources:
+  label: "来源"
+  help: "选择用于发现的文件和文件夹。"
+settings-section-files:
+  label: "文件"
+  help: "配置扫描、备份和写入规则。"
+settings-section-secrets:
+  label: "机密"
+  help: "配置 exec 参数和环境名称的自动遮罩。"
+settings-language:
+  label: "语言"
+  help: "应用使用的语言。"
+settings-theme:
+  label: "主题"
+  help: "应用使用的颜色主题。"
+settings-source-files:
+  label: "来源文件"
+  help: "本地发现时打开的文件。"
+settings-source-folders:
+  label: "来源文件夹"
+  help: "本地发现时扫描的文件夹。"
+settings-recent-sources:
+  label: "最近使用的来源"
+  help: "此前选择的来源，便于快速访问。"
+settings-max-depth:
+  label: "扫描深度"
+  help: "发现时使用的最大文件夹深度。"
+settings-ignore:
+  label: "忽略模式"
+  help: "发现时跳过的 glob 模式。"
+settings-backup-patterns:
+  label: "备份模式"
+  help: "用于识别备份文件的 glob 模式。"
+settings-backup-before-write:
+  label: "首次写入前备份"
+  help: "首次写入文件前创建备份。"
+settings-read-only:
+  label: "只读"
+  help: "禁止写入 kubeconfig 文件。"
+settings-secret-arg-patterns:
+  label: "机密参数模式"
+  help: "自动 exec 保护遮罩的参数名称。"
+settings-secret-env-patterns:
+  label: "机密环境模式"
+  help: "自动 exec 保护遮罩的环境名称。"
+settings-origin:
+  label: "来源层"
+  help: "提供当前有效值的层。"
+settings-theme-mode-system:
+  label: "系统"
+  help: "使用系统外观模式。"
+settings-theme-mode-light:
+  label: "浅色"
+  help: "使用浅色外观模式。"
+settings-theme-mode-dark:
+  label: "深色"
+  help: "使用深色外观模式。"
+settings-tui-scheme-source-terminal:
+  label: "终端"
+  help: "从终端读取颜色。"
+settings-tui-scheme-source-builtin:
+  label: "内置"
+  help: "使用内置终端配色方案。"
+settings-tui-scheme-source-app:
+  label: "应用"
+  help: "使用应用配色方案。"
+settings-tui-color-depth-auto:
+  label: "自动"
+  help: "检测终端颜色深度。"
+settings-tui-color-depth-truecolor:
+  label: "真彩色"
+  help: "使用终端真彩色输出。"
+settings-tui-color-depth-256:
+  label: "256 色"
+  help: "使用终端 256 色调色板。"
+settings-tui-color-depth-16:
+  label: "16 色"
+  help: "使用终端 16 色调色板。"
+settings-origin-built-in:
+  label: "内置"
+  help: "由内置默认设置提供的值。"
+settings-origin-user-file:
+  label: "用户文件"
+  help: "由用户设置文件提供的值。"
+settings-origin-system-file:
+  label: "系统文件"
+  help: "由系统设置文件提供的值。"
+settings-origin-override:
+  label: "覆盖"
+  help: "由命令或环境覆盖提供的值。"
+settings-override:
+  label: "活动覆盖"
+  help: "此值来自当前命令或环境，不会保存。"
+settings-apply:
+  label: "应用"
+  help: "验证并保存设置草稿。"
+settings-cancel:
+  label: "取消"
+  help: "放弃所有未保存的设置更改。"
+settings-preview:
+  label: "预览"
+  help: "显示应用将写入的确切设置文本。"
+settings-reload:
+  label: "重新加载"
+  help: "重新加载设置文件并保留兼容的草稿更改。"
+settings-revert:
+  label: "还原"
+  help: "将此设置还原为已保存的值。"
+settings-conflict:
+  label: "磁盘上的设置已更改"
+  help: "应用草稿前请重新加载设置文件。"
+settings-invalid:
+  label: "设置无效"
+  help: "应用前请修正突出显示的值。"
+settings-pending:
+  label: "正在保存设置…"
+  help: "请等待设置所有者完成此操作。"
+settings-section-appearance:
+  label: "外观"
+  help: "选择应用和终端的配色方案。"
+settings-section-fonts:
+  label: "字体"
+  help: "选择桌面应用使用的字体。"
+settings-section-terminal-ui:
+  label: "终端界面"
+  help: "选择终端的颜色来源和颜色深度。"
+settings-dark-scheme:
+  label: "深色配色方案"
+  help: "应用处于深色模式时使用的方案。"
+settings-light-scheme:
+  label: "浅色配色方案"
+  help: "应用处于浅色模式时使用的方案。"
+settings-tui-scheme-source:
+  label: "终端颜色来源"
+  help: "通过转义查询使用终端主题，或使用内置方案。"
+settings-tui-scheme:
+  label: "终端配色方案"
+  help: "未使用终端主题时使用的内置方案。"
+settings-tui-color-depth:
+  label: "终端颜色深度"
+  help: "TUI 使用的颜色深度。自动模式检测 truecolor 支持。"
+theme-scheme-kubesmith-dark:
+  label: "kubesmith Dark"
+  help: "Kubesmith 默认深色方案。"
+theme-scheme-kubesmith-light:
+  label: "kubesmith Light"
+  help: "Kubesmith 默认浅色方案。"
+theme-scheme-dark:
+  label: "Classic Dark"
+  help: "Termix Classic Themes 深色方案。"
+theme-scheme-catppuccin:
+  label: "Catppuccin"
+  help: "Termix Classic Themes 深色方案。"
+theme-scheme-dracula:
+  label: "Dracula"
+  help: "Termix Classic Themes 深色方案。"
+theme-scheme-gruvbox:
+  label: "Gruvbox"
+  help: "Termix Classic Themes 深色方案。"
+theme-scheme-nord:
+  label: "Nord"
+  help: "Termix Classic Themes 深色方案。"
+theme-scheme-one-dark:
+  label: "One Dark"
+  help: "Termix Classic Themes 深色方案。"
+theme-scheme-solarized:
+  label: "Solarized"
+  help: "Termix Classic Themes 深色方案。"
+theme-scheme-tokyo-night:
+  label: "Tokyo Night"
+  help: "Termix Classic Themes 深色方案。"
+theme-scheme-colorblind-dark:
+  label: "Colorblind Dark"
+  help: "适合色觉障碍用户的深色方案。"
+theme-scheme-high-contrast-dark:
+  label: "High Contrast Dark"
+  help: "高对比度深色方案。"
+theme-scheme-light:
+  label: "Classic Light"
+  help: "Termix Classic Themes 浅色方案。"
+theme-scheme-colorblind-light:
+  label: "Colorblind Light"
+  help: "适合色觉障碍用户的浅色方案。"
+theme-scheme-high-contrast-light:
+  label: "High Contrast Light"
+  help: "高对比度浅色方案。"
+
+browser-vault-title:
+  label: '浏览器存储'
+  help: '在此浏览器中加密保存选定的文档和设置。'
+browser-vault-passphrase:
+  label: '存储密码'
+  help: '密码只保留在内存中，永不保存。'
+browser-vault-persist:
+  label: '本地保存'
+  help: '在 IndexedDB 中加密当前文档和设置。'
+browser-vault-unlock:
+  label: '解锁'
+  help: '使用密码解锁加密的浏览器存储。'
+browser-vault-lock:
+  label: '锁定'
+  help: '清除活动解密密钥和内存中的明文。'
+browser-vault-delete:
+  label: '删除本地数据'
+  help: '确认后删除浏览器中的加密记录。'
+browser-vault-import:
+  label: '导入设置'
+  help: '导入经过验证的 YAML 或 TOML 设置，不包含 kubeconfig 字节。'
+browser-vault-export:
+  label: '导出设置'
+  help: '下载经过验证的 YAML 或 TOML 设置，不包含 kubeconfig 字节。'
+browser-vault-persisted:
+  label: '已本地保存'
+  help: '浏览器加密存储已更新。'
+browser-vault-unlocked:
+  label: '已解锁'
+  help: '此页面可以使用浏览器加密存储。'
+browser-vault-locked:
+  label: '已锁定'
+  help: '明文记录和解密密钥已清除。'
+browser-vault-deleted:
+  label: '已删除'
+  help: '浏览器加密记录已删除。'
+browser-vault-unavailable:
+  label: '浏览器存储不可用'
+  help: '继续使用内存。浏览器未提供 IndexedDB 或 Web Crypto。'
+browser-vault-quota:
+  label: '浏览器存储空间不足'
+  help: '当前状态未改变。请导出内容或删除旧的本地数据。'
+browser-font:
+  label: '浏览器字体'
+  help: '选择浏览器编辑器使用的字体和大小。'
+browser-font-family:
+  label: '字体系列'
+  help: '使用本地 CSS 字体系列名称。'
+browser-font-size:
+  label: '字体大小'
+  help: '使用 8 到 40 像素的大小。'
+browser-offline:
+  label: '离线编辑器'
+  help: '加载后，编辑器会在浏览器中保存文档和设置。'

@@ -1,0 +1,200 @@
+# Simplified Chinese diagnostic messages of kubesmith validation. This file is the
+# Chinese translation of locales/en/diagnostics.yaml, which is the source.
+# Each key is a diagnostic code. Each entry has one non-empty string: message.
+# {name} is a placeholder for an argument; keep the placeholders of English.
+
+type-not-string:
+  message: >
+    “{field}”的值必须是字符串：kubectl 会拒绝整个文件。
+
+type-not-bool:
+  message: >
+    “{field}”的值必须是 true 或 false：kubectl 会拒绝整个文件。
+
+type-not-mapping:
+  message: >
+    “{field}”的值必须是键值映射：kubectl 会拒绝整个文件。
+
+type-not-sequence:
+  message: >
+    “{field}”的值必须是列表：kubectl 会拒绝整个文件。
+
+document-not-mapping:
+  message: >
+    文档必须是键值映射：kubectl 会拒绝整个文件。
+
+unknown-field:
+  message: >
+    键“{field}”不属于 kubeconfig 格式：kubectl 会忽略它，并在写入文件时将其删除。
+
+kind-unsupported:
+  message: >
+    不支持 kind“{value}”：kubectl 只加载 kind 为 Config 的文件。
+
+api-version-unsupported:
+  message: >
+    不支持 apiVersion“{value}”：kubectl 只加载 apiVersion 为 v1 的文件。
+
+config-empty:
+  message: >
+    配置为空：其中没有集群、用户或上下文。
+
+preferences-deprecated:
+  message: >
+    preferences 部分自 Kubernetes 1.34 起已弃用：没有任何 Kubernetes 组件使用它。
+
+duplicate-name:
+  message: >
+    名称“{name}”在此列表中出现了多次：kubectl 会拒绝整个文件。
+
+current-context-not-found:
+  message: >
+    当前上下文“{context}”不存在：kubectl 无法使用它。
+
+context-name-empty:
+  message: >
+    该上下文没有名称：kubectl 无法选择它。
+
+context-user-missing:
+  message: >
+    上下文“{context}”未指定用户：kubectl 无法使用此上下文。
+
+context-user-not-found:
+  message: >
+    上下文“{context}”引用的用户“{user}”不存在：kubectl 无法使用此上下文。
+
+context-cluster-missing:
+  message: >
+    上下文“{context}”未指定集群：kubectl 不知道此上下文应使用哪个服务器。
+
+context-cluster-not-found:
+  message: >
+    上下文“{context}”引用的集群“{cluster}”不存在：kubectl 不知道此上下文应使用哪个服务器。
+
+context-namespace-invalid:
+  message: >
+    上下文“{context}”的命名空间“{namespace}”不是有效的 DNS 标签：最多使用 63 个小写字母、数字和连字符，并以字母或数字开头和结尾。
+
+cluster-server-missing:
+  message: >
+    集群“{cluster}”没有服务器地址：kubectl 不知道要连接到哪里。
+
+cluster-server-invalid:
+  message: >
+    集群“{cluster}”的服务器地址不是有效的 URL 或 host:port 对：kubectl 拒绝连接。
+
+cluster-server-scheme-unsupported:
+  message: >
+    集群“{cluster}”的服务器地址使用了协议“{scheme}”：kubectl 只通过 https 或 http 连接。
+
+cluster-proxy-url-invalid:
+  message: >
+    集群“{cluster}”的代理 URL 无效：kubectl 只接受 http、https 或 socks5 URL。
+
+cluster-ca-file-and-data:
+  message: >
+    集群“{cluster}”同时设置了 certificate-authority 和 certificate-authority-data：kubectl 只使用数据。请只保留其中一个。
+
+tls-insecure-with-ca:
+  message: >
+    跳过 TLS 验证不能与证书颁发机构同时使用：kubectl 会拒绝集群“{cluster}”。
+
+tls-insecure:
+  message: >
+    集群“{cluster}”跳过了 TLS 验证：kubectl 不检查服务器证书，因此连接不安全。
+
+user-cert-file-and-data:
+  message: >
+    用户“{user}”同时设置了 client-certificate 和 client-certificate-data：kubectl 只使用数据。请只保留其中一个。
+
+user-key-file-and-data:
+  message: >
+    用户“{user}”同时设置了 client-key 和 client-key-data：kubectl 只使用数据。请只保留其中一个。
+
+user-key-missing:
+  message: >
+    用户“{user}”有客户端证书，但没有客户端密钥：kubectl 无法使用证书认证。
+
+user-auth-methods-conflict:
+  message: >
+    用户“{user}”同时设置了令牌和用户名或密码：kubectl 只允许一种认证方式。
+
+user-impersonation-without-user:
+  message: >
+    用户“{user}”请求伪装 UID、组或额外字段，但没有指定要伪装的用户（as）：kubectl 会拒绝此用户。
+
+exec-with-auth-provider:
+  message: >
+    用户“{user}”同时设置了 exec 和 auth-provider：kubectl 只允许其中之一。
+
+exec-command-missing:
+  message: >
+    用户“{user}”的 exec 插件没有命令：kubectl 无法运行它。
+
+exec-api-version-missing:
+  message: >
+    用户“{user}”的 exec 插件没有 apiVersion：kubectl 无法运行它。
+
+exec-api-version-unsupported:
+  message: >
+    用户“{user}”的 exec 插件使用 apiVersion“{value}”：kubectl 只支持 client.authentication.k8s.io/v1 和 client.authentication.k8s.io/v1beta1。
+
+exec-env-name-missing:
+  message: >
+    用户“{user}”的 exec 插件中有一个环境变量没有名称：kubectl 会拒绝此用户。
+
+exec-interactive-mode-missing:
+  message: >
+    用户“{user}”的 exec 插件没有 interactiveMode：对于此 apiVersion，kubectl 要求必须设置。请使用 Never、IfAvailable 或 Always。
+
+exec-interactive-mode-invalid:
+  message: >
+    用户“{user}”的 exec 插件的 interactiveMode 为“{value}”：kubectl 只接受 Never、IfAvailable 或 Always。
+
+auth-provider-removed:
+  message: >
+    用户“{user}”的认证提供方“{provider}”已从 kubectl 中移除：请改用相应的 exec 凭据插件。
+
+auth-provider-unknown:
+  message: >
+    用户“{user}”的认证提供方“{provider}”未知：kubectl 只支持 oidc。
+
+auth-provider-config-missing:
+  message: >
+    用户“{user}”的 oidc 认证提供方配置中缺少“{key}”：kubectl 会拒绝此用户。
+
+base64-invalid:
+  message: >
+    “{field}”的值不是有效的 base64：kubectl 会拒绝整个文件。
+
+certificate-unreadable:
+  message: >
+    “{field}”的值中没有可读取的 PEM 证书：kubectl 无法用它建立连接。
+
+user-key-unreadable:
+  message: >
+    用户“{user}”的客户端密钥数据中没有可读取且未加密的私钥：kubectl 无法用它建立连接。
+
+user-cert-key-mismatch:
+  message: >
+    用户“{user}”的客户端密钥与其客户端证书不匹配：kubectl 无法用这对证书和密钥建立连接。
+
+certificate-expired:
+  message: >
+    “{field}”中的一个证书已过期：在证书续期之前，连接会失败。
+
+certificate-not-yet-valid:
+  message: >
+    “{field}”中的一个证书尚未生效：在其生效日期之前，连接会失败。
+
+certificate-expires-soon:
+  message: >
+    “{field}”中的一个证书即将过期（剩余天数：{days}）。
+
+token-expired:
+  message: >
+    用户“{user}”的令牌已过期：服务器会拒绝它。
+
+file-unreadable:
+  message: >
+    无法在此计算机上打开“{field}”中指定的文件。

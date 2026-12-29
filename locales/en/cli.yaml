@@ -1,0 +1,57 @@
+about-kubesmith:
+  message: "Edit kubeconfig files in the terminal, or serve web and MCP interfaces."
+about-gui:
+  message: "Edit kubeconfig files in the kubesmith desktop application."
+heading-web:
+  message: "Web mode"
+heading-mcp:
+  message: "MCP"
+usage-heading:
+  message: "Usage:"
+options-heading:
+  message: "Options:"
+help:
+  message: "Print help information"
+version:
+  message: "Print version information"
+files:
+  message: "Open this kubeconfig file. Repeat the flag for more files"
+dirs:
+  message: "Scan this folder for kubeconfig files. Repeat the flag for more folders"
+paths:
+  message: "Open these paths. A folder is scanned like --dir, any other path is opened like --file"
+recursive:
+  message: "Scan folders with no depth limit. --max-depth sets a limit"
+max-depth:
+  message: "Scan folders down to depth N. Depth 1 is the files in the folder"
+ignore:
+  message: "Skip files and folders whose name matches GLOB. Repeat the flag to add patterns to files.ignore"
+read-only:
+  message: "Do not write kubeconfig files in this run"
+lang:
+  message: "The language of the interface for this run"
+theme:
+  message: "The color mode of the interface for this run"
+config:
+  message: "Use this settings file. KUBESMITH_CONFIG names a file too; the flag wins"
+web:
+  message: "Serve the interface to a browser. Share kubeconfigs from ~/.kube, sources.folders, --dir and positional folders with all clients. Ignore positional files and KUBECONFIG. Conflicts with --file"
+listen:
+  message: "Listen on this IP address and port, for example 0.0.0.0:8820"
+web-password:
+  message: "Protect web and network MCP listeners with this password. KUBESMITH_WEB_PASSWORD and web.password settings provide fallbacks"
+mcp:
+  message: "Run the MCP server over standard input and standard output"
+mcp-listen:
+  message: "Run the MCP server over Streamable HTTP. With no value, use the default address"
+allowed-host:
+  message: "Also accept requests for this host name. Repeat the flag for more names"
+
+web-password-requires:
+  message: "--web-password requires --web or --mcp-listen"
+
+ignore-invalid:
+  message: "'{value}' is not a valid glob"
+
+max-depth-invalid:
+  message: "'{value}' is not a whole number of 1 or more"

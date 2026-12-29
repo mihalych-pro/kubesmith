@@ -1,0 +1,60 @@
+session-failed:
+  message: Сбой сеанса терминала.
+shortcut-help:
+  message: Справка
+shortcut-quit:
+  message: Выход
+shortcut-retry:
+  message: Повторить
+shortcut-focus:
+  message: Фокус
+shortcut-list:
+  message: Список
+shortcut-tabs:
+  message: Вкладки
+entry-details-unavailable:
+  message: Сведения о записи недоступны
+help-title:
+  message: "Справка терминала"
+help-focus:
+  message: "Tab / Shift+Tab · Перенести фокус между файлами, вкладками и записями."
+help-lists:
+  message: "↑/↓, Home/End, PageUp/PageDown · Перемещаться по списку в фокусе."
+help-tabs:
+  message: "←/→ · Переключать вкладки, когда они в фокусе."
+help-backups:
+  message: "Enter или пробел · Развернуть или свернуть резервные копии в фокусе."
+help-mouse:
+  message: "Щелчок · Выбрать видимый элемент. Колесо · Прокрутить список под указателем."
+help-close:
+  message: "Esc, F1 или ? · Закрыть справку. Стрелки или PageUp/PageDown прокручивают текст."
+help-quit:
+  message: "q или Ctrl+C · Запросить выход. Ctrl+C работает и в справке."
+help-retry:
+  message: "r · Повторить чтение, если данные рабочей области устарели."
+compact:
+  message: "Для просмотра файлов нужно не менее 80 столбцов и 16 строк."
+exit-question:
+  message: "Отбросить несохранённые изменения?"
+exit-cancel:
+  message: "Отмена"
+exit-discard:
+  message: "Отбросить"
+shortcut-files:
+  message: "Файлы"
+shortcut-save:
+  message: "Сохранить"
+shortcut-cancel:
+  message: "Отмена"
+shortcut-confirm:
+  message: "Подтвердить"
+help-file-actions:
+  message: "Меню файлов позволяет добавить, сохранить, экспортировать или закрыть документ."
+help-file-paths:
+  message: "Укажите каждый путь отдельно. Пробелы, q и ? входят в путь."
+help-file-paste:
+  message: "Вставляйте YAML только в скрытое поле. Подтвердите ввод, чтобы открыть документ в памяти."
+help-file-save:
+  message: "«Сохранить» записывает файл по рабочему пути. «Сохранить как…» меняет рабочий путь."
+help-file-prompts:
+  message: "Во время ввода F1 открывает справку. Esc закрывает справку или отменяет текущий запрос."

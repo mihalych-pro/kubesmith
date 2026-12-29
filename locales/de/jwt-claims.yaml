@@ -1,0 +1,150 @@
+# German texts of the JWT claims that kubesmith knows. This file is the German
+# translation of locales/en/jwt-claims.yaml, which is the source.
+# Each key is a claim name. Each entry has two non-empty strings: title and
+# description. kubesmith shows them when it decodes a token.
+
+iss:
+  title: Aussteller
+  description: >
+    Wer das Token ausgestellt hat. Ein gebundenes Service-Account-Token nennt
+    den Aussteller des API-Servers (die Option `--service-account-issuer`).
+    Ein altes Service-Account-Token hat den Aussteller
+    `kubernetes/serviceaccount`. Ein OpenID-Connect-Token nennt die URL des
+    Identitätsanbieters.
+
+sub:
+  title: Subjekt
+  description: >
+    Der Benutzer oder Dienst, um den es im Token geht. Ein
+    Service-Account-Token hat die Form
+    `system:serviceaccount:<namespace>:<name>`. Ein OpenID-Connect-Token
+    enthält eine ID des Benutzers, die beim Aussteller eindeutig ist.
+    Standardmäßig verwendet der API-Server diesen Claim als Benutzernamen
+    eines OpenID-Connect-Tokens.
+
+aud:
+  title: Zielgruppe
+  description: >
+    Die Empfänger, für die das Token bestimmt ist: eine Zeichenkette oder
+    eine Liste. Der API-Server akzeptiert das Token nur, wenn einer dieser
+    Werte eine Zielgruppe ist, die er erwartet. Bei einem
+    OpenID-Connect-Token ist das meist die Client-ID.
+
+exp:
+  title: Ablaufzeit
+  description: >
+    Der Zeitpunkt, nach dem das Token nicht mehr akzeptiert wird, in Sekunden
+    seit der Unix-Epoche. Ein gebundenes Service-Account-Token hat ihn immer.
+    Ein altes Service-Account-Token hat keinen. Es bleibt gültig, solange
+    sein Secret und sein Service-Account existieren und das Secret nicht mit
+    dem Label `kubernetes.io/legacy-token-invalid-since` als ungültig
+    markiert ist. Kubernetes setzt dieses Label an automatisch erzeugte
+    Tokens, die nicht verwendet werden.
+
+nbf:
+  title: Nicht vor
+  description: >
+    Der Zeitpunkt, vor dem das Token nicht akzeptiert wird, in Sekunden seit
+    der Unix-Epoche.
+
+iat:
+  title: Ausgestellt am
+  description: >
+    Der Zeitpunkt, zu dem der Aussteller das Token erstellt hat, in Sekunden
+    seit der Unix-Epoche.
+
+jti:
+  title: Token-ID
+  description: >
+    Eine eindeutige ID des Tokens. Ein Aussteller kann sie verwenden, um
+    einen Replay-Angriff mit dem Token zu verhindern. Kubernetes schreibt die
+    ID eines gebundenen Service-Account-Tokens in das Audit-Log, sodass Sie
+    die Anfragen finden, die dieses Token verwendet haben.
+
+azp:
+  title: Autorisierte Partei
+  description: >
+    Die OAuth-2.0-Client-ID der Partei, die das Token vom
+    OpenID-Connect-Anbieter erhalten hat. Sie ist meist gleich der
+    Zielgruppe.
+
+auth_time:
+  title: Anmeldezeit
+  description: >
+    Der Zeitpunkt, zu dem sich der Benutzer beim Identitätsanbieter
+    angemeldet hat, in Sekunden seit der Unix-Epoche. Das Token kann neuer
+    sein als die Anmeldung.
+
+nonce:
+  title: Nonce
+  description: >
+    Ein Zufallswert, den der Client in seiner Anmeldeanfrage gesendet hat.
+    Der Client vergleicht ihn mit seiner Anfrage, um einen Replay-Angriff zu
+    verhindern. Der API-Server verwendet ihn nicht.
+
+name:
+  title: Vollständiger Name
+  description: >
+    Der vollständige Name des Benutzers in gut lesbarer Form, wie ihn der
+    Identitätsanbieter speichert.
+
+preferred_username:
+  title: Bevorzugter Benutzername
+  description: >
+    Der kurze Name, den der Benutzer verwenden möchte, zum Beispiel `jane`.
+    Er ist nicht immer eindeutig und kann sich ändern. Manche Cluster
+    verwenden ihn als Benutzernamen.
+
+email:
+  title: E-Mail-Adresse
+  description: >
+    Die E-Mail-Adresse des Benutzers. Ein Cluster kann sie als Benutzernamen
+    verwenden (`--oidc-username-claim=email`). Dann lehnt der API-Server das
+    Token ab, wenn `email_verified` vorhanden und nicht true ist.
+
+email_verified:
+  title: E-Mail bestätigt
+  description: >
+    `true`, wenn der Identitätsanbieter geprüft hat, dass die E-Mail-Adresse
+    dem Benutzer gehört, sonst `false`.
+
+groups:
+  title: Gruppen
+  description: >
+    Die Gruppen des Benutzers als Liste von Zeichenketten. Der API-Server
+    liest sie, wenn der Cluster diesen Claim als Gruppen-Claim festlegt
+    (`--oidc-groups-claim`). RBAC-Regeln können diesen Gruppen Rechte geben.
+
+kubernetes.io:
+  title: Kubernetes-Daten
+  description: >
+    Die Daten eines gebundenen Service-Account-Tokens: der `namespace`, der
+    `serviceaccount` (Name und UID) und das Objekt, an das das Token gebunden
+    ist (`pod`, `secret` oder `node`, mit Name und UID). Das Token ist nur
+    gültig, solange dieses Objekt existiert. Ein an einen Pod gebundenes
+    Token kann auch den Knoten des Pods nennen. Nach dem Zeitpunkt in
+    `warnafter` markiert der API-Server jede Verwendung des Tokens im
+    Audit-Log als veraltet.
+
+kubernetes.io/serviceaccount/namespace:
+  title: Namespace des Service-Accounts
+  description: >
+    Der Namespace des Service-Accounts eines alten Tokens.
+
+kubernetes.io/serviceaccount/service-account.name:
+  title: Name des Service-Accounts
+  description: >
+    Der Name des Service-Accounts eines alten Tokens.
+
+kubernetes.io/serviceaccount/service-account.uid:
+  title: UID des Service-Accounts
+  description: >
+    Die UID des Service-Accounts eines alten Tokens. Das Token ist nur für
+    den Service-Account mit dieser UID gültig, daher akzeptiert ein neuer
+    Service-Account mit demselben Namen es nicht.
+
+kubernetes.io/serviceaccount/secret.name:
+  title: Name des Secrets
+  description: >
+    Der Name des Secrets, das dieses alte Token enthält. Wenn Sie das Secret
+    löschen, wird das Token ungültig.

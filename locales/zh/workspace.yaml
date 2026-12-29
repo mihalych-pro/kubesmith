@@ -1,0 +1,253 @@
+# Workspace actions and safe errors. English is the source language.
+
+apply:
+  message: >-
+    应用更改
+
+undo:
+  message: >-
+    撤销
+
+redo:
+  message: >-
+    重做
+
+unknown-source:
+  message: >-
+    此来源已不可用。
+
+unknown-document:
+  message: >-
+    此文档已不在当前工作区中打开。
+
+stale-revision:
+  message: >-
+    文档已更改。请刷新后重试。
+
+discard-required:
+  message: >-
+    请确认可以丢弃当前文档修订版本中未保存的更改。
+
+unavailable-content:
+  message: >-
+    无法将此来源作为可编辑的 kubeconfig 打开。
+
+closed:
+  message: >-
+    此来源已关闭。请明确打开它以继续编辑。
+
+local-files-unavailable:
+  message: >-
+    此工作区不支持本地文件操作。
+
+identity-limit:
+  message: >-
+    工作区无法分配新的标识或修订版本。
+
+invalid-syntax:
+  message: >-
+    此文档包含无效的 YAML，无法执行模型操作。
+
+operation-refused:
+  message: >-
+    模型拒绝了此操作。文档未更改。
+
+new-errors:
+  message: >-
+    此更改引入了新的验证错误。请在同一操作组中修复这些错误。
+
+history-failed:
+  message: >-
+    无法恢复此历史步骤。文档未更改。
+needs-destination:
+  message: >-
+    保存此文档前请选择目标位置。
+
+read-only:
+  message: >-
+    只读模式不允许写入 kubeconfig 文件。
+
+validation-required:
+  message: >-
+    请确认保存当前文档修订版本中的验证错误。
+
+target-in-use:
+  message: >-
+    另一个已打开的文档已使用此目标。
+
+comparison-required:
+  message: >-
+    请检查现有目标并明确批准替换。
+
+invalid-comparison:
+  message: >-
+    此比较已失效。请重新检查目标。
+
+read-failed:
+  message: >-
+    无法读取文件。编辑器内容未更改。
+
+write-failed:
+  message: >-
+    无法保存文件。编辑器内容未更改。
+
+backup-failed:
+  message: >-
+    备份失败。文件未被替换。
+
+disk-conflict:
+  message: >-
+    检查后磁盘目标或内容已更改。请重新比较。
+
+file-locked:
+  message: >-
+    文件已锁定。编辑器内容未更改。
+
+invalid-secret-location:
+  message: >-
+    此秘密位置不属于当前文档修订版本或未被识别。
+
+unavailable-secret-location:
+  message: >-
+    此已识别的秘密没有可显示的标量值。
+
+secret-patterns-invalid:
+  message: >-
+    无法使用当前生效的秘密参数模式。
+
+redaction-refused:
+  message: >-
+    无法删除所有已识别的秘密。未返回任何文本。
+
+workspace-read-failed:
+  message: >-
+    无法读取工作区。
+
+invalid-workspace-changes:
+  message: >-
+    工作区 ID 或更改游标无效。
+
+desktop-start-failed:
+  message: >-
+    无法启动 Kubesmith 桌面应用。
+
+desktop-stop-failed:
+  message: >-
+    无法完成 Kubesmith 工作区的关闭。
+
+invalid-browser-transfer:
+  message: >-
+    共享文件传输请求无效或尚未确认。
+
+browser-transfer-failed:
+  message: >-
+    无法完成文件传输。请刷新工作区查看结果。
+
+browser-upload-limit:
+  message: >-
+    最多可上传 32 个文件，每个文件不超过 5 MiB，总大小不超过 32 MiB。
+
+browser-storage-warning:
+  message: >-
+    警告！任何有访问权限的人都可以打开服务器文件、下载包含机密信息的配置并移除共享的上传文件。即使在只读模式下，内存中的更改、撤销和重做也会影响所有人。如果允许写入，任何人都可以保存任意上传文件并确认替换已有文件。请使用专用文件夹，并仅允许受信任的客户端访问。
+
+browser-invalid-name:
+  message: >-
+    请使用有效的文件名，不要包含路径或使用已排除的名称。
+
+browser-storage-unavailable:
+  message: >-
+    服务器文件夹或文件不可用。请刷新服务器文件列表。
+
+browser-storage-failed:
+  message: >-
+    服务器文件操作失败。请刷新服务器文件列表。
+
+browser-not-config:
+  message: >-
+    只能在服务器上保存可识别的 kubeconfig 文件。
+
+cluster-invalid-input:
+  message: >-
+    服务器请求或确认无效。请检查当前字段。
+
+cluster-busy:
+  message: >-
+    另一项操作正在进行。请等待操作完成。
+
+cluster-failed:
+  message: >-
+    服务器编辑器未收到结果。请刷新工作区并检查文档。
+
+cluster-unavailable:
+  message: >-
+    无法安全地编辑此服务器条目。
+
+cluster-name-required:
+  message: >-
+    请输入服务器名称。
+
+cluster-name-duplicate:
+  message: >-
+    此文档中已有同名服务器。
+
+cluster-ca-limit:
+  message: >-
+    解码后的证书包不得超过 3 MiB。
+
+cluster-conflict:
+  message: >-
+    请选择一个 CA 来源，或移除 CA 并跳过 TLS 验证。
+
+cluster-server:
+  message: >-
+    请输入以 http:// 或 https:// 开头的有效服务器地址。
+
+cluster-proxy:
+  message: >-
+    请输入有效的 HTTP、HTTPS 或 SOCKS5 代理地址。
+
+cluster-ca:
+  message: >-
+    请使用仅包含证书的 PEM 包，或粘贴该包的 Base64 编码。
+
+cluster-required:
+  message: >-
+    请输入值或移除此字段。
+
+cluster-invalid:
+  message: >-
+    请输入此字段的有效值。
+
+context-invalid-input:
+  message: 上下文请求无效。
+
+context-busy:
+  message: 工作区正忙，请稍后重试。
+
+context-failed:
+  message: 上下文请求失败。
+
+context-unavailable:
+  message: 此上下文或字段不可用。
+
+context-field-required:
+  message: 此字段为必填项。
+
+context-field-duplicate:
+  message: 请选择唯一的名称。
+
+context-field-invalid:
+  message: 此字段的值无效。
+
+yaml-invalid-input:
+  message: >-
+    YAML 命令输入无效。
+
+yaml-busy:
+  message: >-
+    另一项 YAML 操作正在进行，请等待完成。
+
+yaml-failed:
+  message: >-
+    YAML 操作失败，请刷新选中的文档。

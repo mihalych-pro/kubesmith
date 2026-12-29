@@ -1,0 +1,253 @@
+# Workspace actions and safe errors. English is the source language.
+
+apply:
+  message: >-
+    Aplicar cambios
+
+undo:
+  message: >-
+    Deshacer
+
+redo:
+  message: >-
+    Rehacer
+
+unknown-source:
+  message: >-
+    La fuente ya no está disponible.
+
+unknown-document:
+  message: >-
+    El documento ya no está abierto en este espacio de trabajo.
+
+stale-revision:
+  message: >-
+    El documento ha cambiado. Actualícelo antes de volver a intentarlo.
+
+discard-required:
+  message: >-
+    Confirme que se pueden descartar los cambios sin guardar de la revisión actual del documento.
+
+unavailable-content:
+  message: >-
+    Esta fuente no se puede abrir como un kubeconfig editable.
+
+closed:
+  message: >-
+    Esta fuente se cerró. Ábrala explícitamente para volver a editarla.
+
+local-files-unavailable:
+  message: >-
+    Las operaciones con archivos locales no están disponibles en este espacio de trabajo.
+
+identity-limit:
+  message: >-
+    El espacio de trabajo no puede asignar otra identidad o revisión.
+
+invalid-syntax:
+  message: >-
+    Las operaciones del modelo no están disponibles porque el documento contiene YAML no válido.
+
+operation-refused:
+  message: >-
+    El modelo rechazó esta operación. El documento no ha cambiado.
+
+new-errors:
+  message: >-
+    El cambio introduce nuevos errores de validación. Resuélvalos en el mismo grupo de operaciones.
+
+history-failed:
+  message: >-
+    No se pudo restaurar el paso del historial. El documento no ha cambiado.
+needs-destination:
+  message: >-
+    Elija un destino antes de guardar este documento.
+
+read-only:
+  message: >-
+    El modo de solo lectura no permite escribir archivos kubeconfig.
+
+validation-required:
+  message: >-
+    Confirme el guardado con errores de validación para esta revisión del documento.
+
+target-in-use:
+  message: >-
+    Otro documento abierto ya utiliza este destino.
+
+comparison-required:
+  message: >-
+    Inspeccione este destino existente y apruebe explícitamente su sustitución.
+
+invalid-comparison:
+  message: >-
+    Esta comparación ya no es válida. Inspeccione el destino de nuevo.
+
+read-failed:
+  message: >-
+    No se pudo leer el archivo. El editor no ha cambiado.
+
+write-failed:
+  message: >-
+    No se pudo guardar el archivo. El editor no ha cambiado.
+
+backup-failed:
+  message: >-
+    La copia de seguridad falló. El archivo no se sustituyó.
+
+disk-conflict:
+  message: >-
+    El destino o el contenido cambió después de la inspección. Compárelo de nuevo.
+
+file-locked:
+  message: >-
+    El archivo está bloqueado. El editor no ha cambiado.
+
+invalid-secret-location:
+  message: >-
+    Esta ubicación secreta no pertenece a la revisión actual del documento o no se reconoce.
+
+unavailable-secret-location:
+  message: >-
+    Este secreto reconocido no tiene un valor escalar que se pueda revelar.
+
+secret-patterns-invalid:
+  message: >-
+    No se pueden usar los patrones efectivos de argumentos secretos.
+
+redaction-refused:
+  message: >-
+    La redacción no pudo eliminar todos los secretos reconocidos. No se devolvió texto.
+
+workspace-read-failed:
+  message: >-
+    No se pudo leer el espacio de trabajo.
+
+invalid-workspace-changes:
+  message: >-
+    El identificador del espacio de trabajo o el cursor de cambios no es válido.
+
+desktop-start-failed:
+  message: >-
+    No se pudo iniciar la aplicación de escritorio de Kubesmith.
+
+desktop-stop-failed:
+  message: >-
+    No se pudo completar el cierre del espacio de trabajo de Kubesmith.
+
+invalid-browser-transfer:
+  message: >-
+    La solicitud de transferencia del archivo compartido no es válida o falta la confirmación.
+
+browser-transfer-failed:
+  message: >-
+    No se pudo completar la transferencia del archivo. Actualiza el espacio de trabajo para comprobar el resultado.
+
+browser-upload-limit:
+  message: >-
+    Se pueden subir hasta 32 archivos de 5 MiB como máximo cada uno y 32 MiB en total.
+
+browser-storage-warning:
+  message: >-
+    ¡Atención! Cualquier persona con acceso puede abrir archivos del servidor, descargar configuraciones con secretos y eliminar cargas compartidas. Incluso en modo de solo lectura, los cambios en memoria y las acciones Deshacer y Rehacer afectan a todos. Si se permite la escritura, cualquiera puede guardar cualquier carga y confirmar el reemplazo de archivos existentes. Use carpetas exclusivas y permita solo clientes de confianza.
+
+browser-invalid-name:
+  message: >-
+    Elija un nombre de archivo válido sin ruta. Evite nombres excluidos.
+
+browser-storage-unavailable:
+  message: >-
+    La carpeta o el archivo del servidor no está disponible. Actualice la lista de archivos del servidor.
+
+browser-storage-failed:
+  message: >-
+    No se pudo completar la operación de archivo en el servidor. Actualice la lista de archivos del servidor.
+
+browser-not-config:
+  message: >-
+    Solo se puede guardar en el servidor un kubeconfig reconocido.
+
+cluster-invalid-input:
+  message: >-
+    La solicitud del servidor o su confirmación no son válidas. Revise los campos actuales.
+
+cluster-busy:
+  message: >-
+    Hay otra acción en curso. Espere a que termine.
+
+cluster-failed:
+  message: >-
+    El editor del servidor no recibió ningún resultado. Actualice el espacio de trabajo y compruebe el documento.
+
+cluster-unavailable:
+  message: >-
+    Esta entrada de servidor no se puede editar de forma segura.
+
+cluster-name-required:
+  message: >-
+    Escriba un nombre de servidor.
+
+cluster-name-duplicate:
+  message: >-
+    Este documento ya contiene un servidor con ese nombre.
+
+cluster-ca-limit:
+  message: >-
+    El paquete de certificados decodificado no debe superar los 3 MiB.
+
+cluster-conflict:
+  message: >-
+    Elija un solo origen de CA u omita la verificación TLS sin una CA.
+
+cluster-server:
+  message: >-
+    Escriba una URL de servidor válida que empiece por http:// o https://.
+
+cluster-proxy:
+  message: >-
+    Escriba una URL de proxy HTTP, HTTPS o SOCKS5 válida.
+
+cluster-ca:
+  message: >-
+    Use un paquete PEM que solo contenga certificados o pegue su contenido en base64.
+
+cluster-required:
+  message: >-
+    Escriba un valor o elimine el campo.
+
+cluster-invalid:
+  message: >-
+    Escriba un valor válido para este campo.
+
+context-invalid-input:
+  message: La solicitud del contexto no es válida.
+
+context-busy:
+  message: El espacio de trabajo está ocupado. Espera antes de volver a intentarlo.
+
+context-failed:
+  message: La solicitud del contexto ha fallado.
+
+context-unavailable:
+  message: Este contexto o campo no está disponible.
+
+context-field-required:
+  message: Este campo es obligatorio.
+
+context-field-duplicate:
+  message: Elige un nombre único.
+
+context-field-invalid:
+  message: Este campo tiene un valor no válido.
+
+yaml-invalid-input:
+  message: >-
+    Los datos de la orden YAML no son válidos.
+
+yaml-busy:
+  message: >-
+    Hay otra operación YAML en curso. Espere a que termine.
+
+yaml-failed:
+  message: >-
+    La operación YAML ha fallado. Actualice el documento seleccionado.

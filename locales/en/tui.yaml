@@ -1,0 +1,60 @@
+session-failed:
+  message: The terminal session failed.
+shortcut-help:
+  message: Help
+shortcut-quit:
+  message: Quit
+shortcut-retry:
+  message: Retry
+shortcut-focus:
+  message: Focus
+shortcut-list:
+  message: List
+shortcut-tabs:
+  message: Tabs
+entry-details-unavailable:
+  message: Entry details unavailable
+help-title:
+  message: "Terminal help"
+help-focus:
+  message: "Tab / Shift+Tab · Move focus between files, tabs and entries."
+help-lists:
+  message: "↑/↓, Home/End, PageUp/PageDown · Navigate the focused list."
+help-tabs:
+  message: "←/→ · Switch tabs when the tabs have focus."
+help-backups:
+  message: "Enter or Space · Open or close Backups when it has focus."
+help-mouse:
+  message: "Click · Select a visible item. Wheel · Scroll the list under the pointer."
+help-close:
+  message: "Esc, F1 or ? · Close help. Use arrows or PageUp/PageDown to scroll."
+help-quit:
+  message: "q or Ctrl+C · Request exit. Ctrl+C also works in help."
+help-retry:
+  message: "r · Retry when the workspace view is out of date."
+compact:
+  message: "Use at least 80 columns and 16 rows to browse files."
+exit-question:
+  message: "Discard unsaved changes?"
+exit-cancel:
+  message: "Cancel"
+exit-discard:
+  message: "Discard"
+shortcut-files:
+  message: "Files"
+shortcut-save:
+  message: "Save"
+shortcut-cancel:
+  message: "Cancel"
+shortcut-confirm:
+  message: "Confirm"
+help-file-actions:
+  message: "Use the file menu to add, save, export or close a document."
+help-file-paths:
+  message: "Enter one path per item. Spaces, q and ? are part of the path."
+help-file-paste:
+  message: "Paste YAML only in the private input. Confirm to open it in memory."
+help-file-save:
+  message: "Save writes to the working path. Save as switches to the new path."
+help-file-prompts:
+  message: "F1 opens help during input. Esc closes help or cancels the current prompt."

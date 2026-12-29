@@ -1,0 +1,241 @@
+# English diagnostic messages of kubesmith validation. This file is the source;
+# the other languages translate it.
+# Each key is a diagnostic code. Each entry has one non-empty string: message.
+# A message says what kubectl does with the problem. {name} is a placeholder
+# for an argument of the diagnostic; a translation uses the same placeholders.
+
+type-not-string:
+  message: >
+    The value of "{field}" must be a string: kubectl rejects the whole file.
+
+type-not-bool:
+  message: >
+    The value of "{field}" must be true or false: kubectl rejects the whole
+    file.
+
+type-not-mapping:
+  message: >
+    The value of "{field}" must be a mapping of keys and values: kubectl rejects
+    the whole file.
+
+type-not-sequence:
+  message: >
+    The value of "{field}" must be a list: kubectl rejects the whole file.
+
+document-not-mapping:
+  message: >
+    The document must be a mapping of keys and values: kubectl rejects the whole
+    file.
+
+unknown-field:
+  message: >
+    The key "{field}" is not part of the kubeconfig format: kubectl ignores it
+    and drops it when it writes the file.
+
+kind-unsupported:
+  message: >
+    The kind "{value}" is not supported: kubectl loads only files with the kind
+    Config.
+
+api-version-unsupported:
+  message: >
+    The apiVersion "{value}" is not supported: kubectl loads only files with the
+    apiVersion v1.
+
+config-empty:
+  message: >
+    The configuration is empty: it has no clusters, users or contexts.
+
+preferences-deprecated:
+  message: >
+    The preferences section is deprecated since Kubernetes 1.34: no Kubernetes
+    component uses it.
+
+duplicate-name:
+  message: >
+    The name "{name}" occurs more than once in this list: kubectl rejects the
+    whole file.
+
+current-context-not-found:
+  message: >
+    The current context "{context}" does not exist: kubectl cannot use it.
+
+context-name-empty:
+  message: >
+    The context has no name: kubectl cannot select it.
+
+context-user-missing:
+  message: >
+    The context "{context}" names no user: kubectl cannot use this context.
+
+context-user-not-found:
+  message: >
+    The context "{context}" refers to the user "{user}", which does not exist:
+    kubectl cannot use this context.
+
+context-cluster-missing:
+  message: >
+    The context "{context}" names no cluster: kubectl does not know which server
+    to use for this context.
+
+context-cluster-not-found:
+  message: >
+    The context "{context}" refers to the cluster "{cluster}", which does not
+    exist: kubectl does not know which server to use for this context.
+
+context-namespace-invalid:
+  message: >
+    The namespace "{namespace}" of the context "{context}" is not a valid DNS
+    label: use at most 63 lowercase letters, digits and hyphens, with a letter
+    or digit at the start and at the end.
+
+cluster-server-missing:
+  message: >
+    The cluster "{cluster}" has no server address: kubectl does not know where
+    to connect.
+
+cluster-server-invalid:
+  message: >
+    The server address of the cluster "{cluster}" is not a valid URL or
+    host:port pair: kubectl refuses to connect.
+
+cluster-server-scheme-unsupported:
+  message: >
+    The server address of the cluster "{cluster}" uses the scheme "{scheme}":
+    kubectl connects only over https or http.
+
+cluster-proxy-url-invalid:
+  message: >
+    The proxy URL of the cluster "{cluster}" is not valid: kubectl accepts only
+    http, https or socks5 URLs.
+
+cluster-ca-file-and-data:
+  message: >
+    The cluster "{cluster}" sets both certificate-authority and
+    certificate-authority-data: kubectl uses only the data. Keep one of them.
+
+tls-insecure-with-ca:
+  message: >
+    Skip TLS verification cannot be combined with a certificate authority:
+    kubectl rejects the cluster "{cluster}".
+
+tls-insecure:
+  message: >
+    The cluster "{cluster}" skips TLS verification: kubectl does not check the
+    server certificate, so the connection is not safe.
+
+user-cert-file-and-data:
+  message: >
+    The user "{user}" sets both client-certificate and client-certificate-data:
+    kubectl uses only the data. Keep one of them.
+
+user-key-file-and-data:
+  message: >
+    The user "{user}" sets both client-key and client-key-data: kubectl uses
+    only the data. Keep one of them.
+
+user-key-missing:
+  message: >
+    The user "{user}" has a client certificate but no client key: kubectl cannot
+    use certificate authentication.
+
+user-auth-methods-conflict:
+  message: >
+    The user "{user}" sets a token together with a username or password: kubectl
+    allows only one authentication method.
+
+user-impersonation-without-user:
+  message: >
+    The user "{user}" requests impersonation of a UID, groups or extra fields
+    without a user to impersonate (as): kubectl rejects this user.
+
+exec-with-auth-provider:
+  message: >
+    The user "{user}" sets both exec and auth-provider: kubectl allows only one
+    of them.
+
+exec-command-missing:
+  message: >
+    The exec plugin of the user "{user}" has no command: kubectl cannot run it.
+
+exec-api-version-missing:
+  message: >
+    The exec plugin of the user "{user}" has no apiVersion: kubectl cannot run
+    it.
+
+exec-api-version-unsupported:
+  message: >
+    The exec plugin of the user "{user}" uses the apiVersion "{value}": kubectl
+    supports only client.authentication.k8s.io/v1 and
+    client.authentication.k8s.io/v1beta1.
+
+exec-env-name-missing:
+  message: >
+    An environment variable of the exec plugin of the user "{user}" has no name:
+    kubectl rejects this user.
+
+exec-interactive-mode-missing:
+  message: >
+    The exec plugin of the user "{user}" has no interactiveMode: kubectl
+    requires it for this apiVersion. Use Never, IfAvailable or Always.
+
+exec-interactive-mode-invalid:
+  message: >
+    The exec plugin of the user "{user}" has the interactiveMode "{value}":
+    kubectl accepts only Never, IfAvailable or Always.
+
+auth-provider-removed:
+  message: >
+    The auth provider "{provider}" of the user "{user}" has been removed from
+    kubectl: use its exec credential plugin instead.
+
+auth-provider-unknown:
+  message: >
+    The auth provider "{provider}" of the user "{user}" is unknown: kubectl
+    supports only oidc.
+
+auth-provider-config-missing:
+  message: >
+    The oidc auth provider of the user "{user}" has no "{key}" in its config:
+    kubectl rejects this user.
+
+base64-invalid:
+  message: >
+    The value of "{field}" is not valid base64: kubectl rejects the whole file.
+
+certificate-unreadable:
+  message: >
+    The value of "{field}" holds no readable PEM certificate: kubectl cannot
+    connect with it.
+
+user-key-unreadable:
+  message: >
+    The client key data of the user "{user}" holds no readable, unencrypted
+    private key: kubectl cannot connect with it.
+
+user-cert-key-mismatch:
+  message: >
+    The client key of the user "{user}" does not belong to its client
+    certificate: kubectl cannot connect with this pair.
+
+certificate-expired:
+  message: >
+    A certificate in "{field}" has expired: the connection fails until the
+    certificate is renewed.
+
+certificate-not-yet-valid:
+  message: >
+    A certificate in "{field}" is not valid yet: the connection fails until its
+    start date.
+
+certificate-expires-soon:
+  message: >
+    A certificate in "{field}" expires soon (days left: {days}).
+
+token-expired:
+  message: >
+    The token of the user "{user}" has expired: the server rejects it.
+
+file-unreadable:
+  message: >
+    The file named in "{field}" cannot be opened on this computer.

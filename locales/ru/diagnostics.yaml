@@ -1,0 +1,247 @@
+# Russian diagnostic messages of kubesmith validation. This file is the Russian
+# translation of locales/en/diagnostics.yaml, which is the source.
+# Each key is a diagnostic code. Each entry has one non-empty string: message.
+# {name} is a placeholder for an argument; keep the placeholders of English.
+
+type-not-string:
+  message: >
+    Значение «{field}» должно быть строкой: kubectl отклоняет весь файл.
+
+type-not-bool:
+  message: >
+    Значение «{field}» должно быть true или false: kubectl отклоняет весь файл.
+
+type-not-mapping:
+  message: >
+    Значение «{field}» должно быть словарём из ключей и значений: kubectl
+    отклоняет весь файл.
+
+type-not-sequence:
+  message: >
+    Значение «{field}» должно быть списком: kubectl отклоняет весь файл.
+
+document-not-mapping:
+  message: >
+    Документ должен быть словарём из ключей и значений: kubectl отклоняет весь
+    файл.
+
+unknown-field:
+  message: >
+    Ключ «{field}» не входит в формат kubeconfig: kubectl игнорирует его и
+    удаляет при записи файла.
+
+kind-unsupported:
+  message: >
+    Значение kind «{value}» не поддерживается: kubectl загружает только файлы с
+    kind Config.
+
+api-version-unsupported:
+  message: >
+    Значение apiVersion «{value}» не поддерживается: kubectl загружает только
+    файлы с apiVersion v1.
+
+config-empty:
+  message: >
+    Конфигурация пуста: в ней нет кластеров, пользователей и контекстов.
+
+preferences-deprecated:
+  message: >
+    Раздел preferences устарел начиная с Kubernetes 1.34: ни один компонент
+    Kubernetes его не использует.
+
+duplicate-name:
+  message: >
+    Имя «{name}» встречается в этом списке несколько раз: kubectl отклоняет весь
+    файл.
+
+current-context-not-found:
+  message: >
+    Текущий контекст «{context}» не существует: kubectl не может его
+    использовать.
+
+context-name-empty:
+  message: >
+    У контекста нет имени: kubectl не может его выбрать.
+
+context-user-missing:
+  message: >
+    В контексте «{context}» не указан пользователь: kubectl не может
+    использовать этот контекст.
+
+context-user-not-found:
+  message: >
+    Контекст «{context}» ссылается на пользователя «{user}», которого нет:
+    kubectl не может использовать этот контекст.
+
+context-cluster-missing:
+  message: >
+    В контексте «{context}» не указан кластер: kubectl не знает, к какому
+    серверу подключаться с этим контекстом.
+
+context-cluster-not-found:
+  message: >
+    Контекст «{context}» ссылается на кластер «{cluster}», которого нет: kubectl
+    не знает, к какому серверу подключаться с этим контекстом.
+
+context-namespace-invalid:
+  message: >
+    Пространство имён «{namespace}» контекста «{context}» не является допустимой
+    меткой DNS: используйте не более 63 строчных латинских букв, цифр и дефисов,
+    причём первым и последним символом должна быть буква или цифра.
+
+cluster-server-missing:
+  message: >
+    У кластера «{cluster}» не указан адрес сервера: kubectl не знает, куда
+    подключаться.
+
+cluster-server-invalid:
+  message: >
+    Адрес сервера кластера «{cluster}» не является допустимым URL или парой
+    host:port: kubectl отказывается подключаться.
+
+cluster-server-scheme-unsupported:
+  message: >
+    Адрес сервера кластера «{cluster}» использует схему «{scheme}»: kubectl
+    подключается только по https или http.
+
+cluster-proxy-url-invalid:
+  message: >
+    URL прокси кластера «{cluster}» недопустим: kubectl принимает только URL со
+    схемой http, https или socks5.
+
+cluster-ca-file-and-data:
+  message: >
+    В кластере «{cluster}» заданы и certificate-authority, и
+    certificate-authority-data: kubectl использует только данные. Оставьте одно
+    из полей.
+
+tls-insecure-with-ca:
+  message: >
+    Отключение проверки TLS нельзя сочетать с центром сертификации: kubectl
+    отклоняет кластер «{cluster}».
+
+tls-insecure:
+  message: >
+    В кластере «{cluster}» отключена проверка TLS: kubectl не проверяет
+    сертификат сервера, поэтому соединение небезопасно.
+
+user-cert-file-and-data:
+  message: >
+    У пользователя «{user}» заданы и client-certificate, и
+    client-certificate-data: kubectl использует только данные. Оставьте одно из
+    полей.
+
+user-key-file-and-data:
+  message: >
+    У пользователя «{user}» заданы и client-key, и client-key-data: kubectl
+    использует только данные. Оставьте одно из полей.
+
+user-key-missing:
+  message: >
+    У пользователя «{user}» есть клиентский сертификат, но нет клиентского
+    ключа: kubectl не может использовать аутентификацию по сертификату.
+
+user-auth-methods-conflict:
+  message: >
+    У пользователя «{user}» токен задан вместе с именем пользователя или
+    паролем: kubectl допускает только один способ аутентификации.
+
+user-impersonation-without-user:
+  message: >
+    Пользователь «{user}» запрашивает имперсонацию UID, групп или дополнительных
+    полей, но не указывает пользователя для имперсонации (as): kubectl отклоняет
+    этого пользователя.
+
+exec-with-auth-provider:
+  message: >
+    У пользователя «{user}» заданы и exec, и auth-provider: kubectl допускает
+    только что-то одно.
+
+exec-command-missing:
+  message: >
+    В exec-плагине пользователя «{user}» не указана команда: kubectl не может
+    его запустить.
+
+exec-api-version-missing:
+  message: >
+    В exec-плагине пользователя «{user}» не указан apiVersion: kubectl не может
+    его запустить.
+
+exec-api-version-unsupported:
+  message: >
+    Exec-плагин пользователя «{user}» использует apiVersion «{value}»: kubectl
+    поддерживает только client.authentication.k8s.io/v1 и
+    client.authentication.k8s.io/v1beta1.
+
+exec-env-name-missing:
+  message: >
+    У переменной окружения exec-плагина пользователя «{user}» нет имени: kubectl
+    отклоняет этого пользователя.
+
+exec-interactive-mode-missing:
+  message: >
+    В exec-плагине пользователя «{user}» не указан interactiveMode: для этого
+    apiVersion kubectl требует его. Используйте Never, IfAvailable или Always.
+
+exec-interactive-mode-invalid:
+  message: >
+    В exec-плагине пользователя «{user}» указан interactiveMode «{value}»:
+    kubectl принимает только Never, IfAvailable или Always.
+
+auth-provider-removed:
+  message: >
+    Провайдер аутентификации «{provider}» пользователя «{user}» удалён из
+    kubectl: используйте вместо него exec-плагин учётных данных.
+
+auth-provider-unknown:
+  message: >
+    Провайдер аутентификации «{provider}» пользователя «{user}» неизвестен:
+    kubectl поддерживает только oidc.
+
+auth-provider-config-missing:
+  message: >
+    В настройках провайдера oidc пользователя «{user}» нет «{key}»: kubectl
+    отклоняет этого пользователя.
+
+base64-invalid:
+  message: >
+    Значение «{field}» не является корректным base64: kubectl отклоняет весь
+    файл.
+
+certificate-unreadable:
+  message: >
+    В значении «{field}» нет читаемого сертификата PEM: kubectl не может
+    подключиться с ним.
+
+user-key-unreadable:
+  message: >
+    В данных клиентского ключа пользователя «{user}» нет читаемого
+    незашифрованного закрытого ключа: kubectl не может подключиться с ними.
+
+user-cert-key-mismatch:
+  message: >
+    Клиентский ключ пользователя «{user}» не подходит к его клиентскому
+    сертификату: kubectl не может подключиться с этой парой.
+
+certificate-expired:
+  message: >
+    Срок действия сертификата в «{field}» истёк: подключение не будет работать,
+    пока сертификат не обновят.
+
+certificate-not-yet-valid:
+  message: >
+    Сертификат в «{field}» ещё не действует: подключение не будет работать до
+    даты начала его действия.
+
+certificate-expires-soon:
+  message: >
+    Срок действия сертификата в «{field}» скоро истекает (осталось дней:
+    {days}).
+
+token-expired:
+  message: >
+    Срок действия токена пользователя «{user}» истёк: сервер его отклоняет.
+
+file-unreadable:
+  message: >
+    Файл, указанный в «{field}», не удаётся открыть на этом компьютере.

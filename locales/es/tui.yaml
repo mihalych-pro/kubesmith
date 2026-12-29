@@ -1,0 +1,60 @@
+session-failed:
+  message: La sesión de terminal ha fallado.
+shortcut-help:
+  message: Ayuda
+shortcut-quit:
+  message: Salir
+shortcut-retry:
+  message: Reintentar
+shortcut-focus:
+  message: Foco
+shortcut-list:
+  message: Lista
+shortcut-tabs:
+  message: Pestañas
+entry-details-unavailable:
+  message: Detalles de la entrada no disponibles
+help-title:
+  message: "Ayuda del terminal"
+help-focus:
+  message: "Tab / Shift+Tab · Mueve el foco entre archivos, pestañas y entradas."
+help-lists:
+  message: "↑/↓, Home/End, PageUp/PageDown · Recorre la lista con el foco."
+help-tabs:
+  message: "←/→ · Cambia de pestaña cuando las pestañas tienen el foco."
+help-backups:
+  message: "Enter o espacio · Expande o contrae las copias de seguridad cuando tienen el foco."
+help-mouse:
+  message: "Clic · Selecciona un elemento visible. Rueda · Desplaza la lista bajo el puntero."
+help-close:
+  message: "Esc, F1 o ? · Cierra la ayuda. Usa las flechas o PageUp/PageDown para desplazarte."
+help-quit:
+  message: "q o Ctrl+C · Solicita salir. Ctrl+C también funciona en la ayuda."
+help-retry:
+  message: "r · Reintenta la lectura si la vista del espacio de trabajo está desactualizada."
+compact:
+  message: "Usa al menos 80 columnas y 16 filas para consultar los archivos."
+exit-question:
+  message: "¿Descartar los cambios sin guardar?"
+exit-cancel:
+  message: "Cancelar"
+exit-discard:
+  message: "Descartar"
+shortcut-files:
+  message: "Archivos"
+shortcut-save:
+  message: "Guardar"
+shortcut-cancel:
+  message: "Cancelar"
+shortcut-confirm:
+  message: "Confirmar"
+help-file-actions:
+  message: "Usa el menú de archivos para añadir, guardar, exportar o cerrar un documento."
+help-file-paths:
+  message: "Introduce una ruta por elemento. Los espacios, q y ? forman parte de la ruta."
+help-file-paste:
+  message: "Pega el YAML solo en el campo privado. Confirma para abrirlo en memoria."
+help-file-save:
+  message: "«Guardar» escribe en la ruta de trabajo. «Guardar como…» cambia a la ruta nueva."
+help-file-prompts:
+  message: "F1 abre la ayuda mientras escribes. Esc cierra la ayuda o cancela el aviso actual."

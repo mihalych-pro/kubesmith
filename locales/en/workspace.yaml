@@ -1,0 +1,253 @@
+# Workspace actions and safe errors. English is the source language.
+
+apply:
+  message: >-
+    Apply changes
+
+undo:
+  message: >-
+    Undo
+
+redo:
+  message: >-
+    Redo
+
+unknown-source:
+  message: >-
+    The source is no longer available.
+
+unknown-document:
+  message: >-
+    The document is no longer open in this workspace.
+
+stale-revision:
+  message: >-
+    The document has changed. Refresh it before trying again.
+
+discard-required:
+  message: >-
+    Confirm that unsaved work can be discarded for the current document revision.
+
+unavailable-content:
+  message: >-
+    This source cannot be opened as an editable kubeconfig.
+
+closed:
+  message: >-
+    This source was closed. Open it explicitly to edit it again.
+
+local-files-unavailable:
+  message: >-
+    Local file operations are unavailable in this workspace.
+
+identity-limit:
+  message: >-
+    The workspace cannot allocate another identity or revision.
+
+invalid-syntax:
+  message: >-
+    Model operations are unavailable because this document has invalid YAML.
+
+operation-refused:
+  message: >-
+    The model refused this operation. The document is unchanged.
+
+new-errors:
+  message: >-
+    The change introduces new validation errors. Resolve them in the same operation group.
+
+history-failed:
+  message: >-
+    The history step could not be restored. The document is unchanged.
+needs-destination:
+  message: >-
+    Choose a destination before saving this document.
+
+read-only:
+  message: >-
+    Read-only mode does not permit writing kubeconfig files.
+
+validation-required:
+  message: >-
+    Confirm saving the validation errors for this document revision.
+
+target-in-use:
+  message: >-
+    Another open document already owns this target.
+
+comparison-required:
+  message: >-
+    Inspect this existing destination and explicitly approve its replacement.
+
+invalid-comparison:
+  message: >-
+    This comparison is no longer valid. Inspect the destination again.
+
+read-failed:
+  message: >-
+    The file could not be read. The editor is unchanged.
+
+write-failed:
+  message: >-
+    The file could not be saved. The editor is unchanged.
+
+backup-failed:
+  message: >-
+    The backup failed. The file was not replaced.
+
+disk-conflict:
+  message: >-
+    The disk target or content changed after inspection. Compare it again.
+
+file-locked:
+  message: >-
+    The file is locked. The editor is unchanged.
+
+invalid-secret-location:
+  message: >-
+    This secret location does not belong to the current document revision or is not recognized.
+
+unavailable-secret-location:
+  message: >-
+    This recognized secret has no scalar value that can be revealed.
+
+secret-patterns-invalid:
+  message: >-
+    The effective secret argument patterns cannot be used.
+
+redaction-refused:
+  message: >-
+    Redaction could not remove every recognized secret. No text was returned.
+
+workspace-read-failed:
+  message: >-
+    The workspace could not be read.
+
+invalid-workspace-changes:
+  message: >-
+    The workspace ID or changes cursor is invalid.
+
+desktop-start-failed:
+  message: >-
+    Kubesmith could not start the desktop application.
+
+desktop-stop-failed:
+  message: >-
+    Kubesmith could not finish stopping the workspace.
+
+invalid-browser-transfer:
+  message: >-
+    The shared file transfer request is invalid or lacks confirmation.
+
+browser-transfer-failed:
+  message: >-
+    The file transfer could not be completed. Refresh the workspace to check its status.
+
+browser-upload-limit:
+  message: >-
+    Uploads are limited to 5 MiB per file, 32 files and 32 MiB in total.
+
+browser-storage-warning:
+  message: >-
+    Warning! Anyone with access can open server files, download configurations with secrets and remove shared uploads. Even in read-only mode, in-memory edits, Undo and Redo affect everyone. When writing is enabled, anyone can save any upload and confirm replacement of existing files. Use dedicated folders and allow only trusted clients.
+
+browser-invalid-name:
+  message: >-
+    Choose a valid filename without a path. Avoid excluded names.
+
+browser-storage-unavailable:
+  message: >-
+    The server folder or file is unavailable. Refresh the server list.
+
+browser-storage-failed:
+  message: >-
+    The server file operation failed. Refresh the server list.
+
+browser-not-config:
+  message: >-
+    Only a recognized kubeconfig can be saved on the server.
+
+cluster-invalid-input:
+  message: >-
+    The server request or its confirmation is invalid. Review the current fields.
+
+cluster-busy:
+  message: >-
+    Another action is in progress. Wait for it to finish.
+
+cluster-failed:
+  message: >-
+    The server editor did not receive a result. Refresh the workspace and check the document.
+
+cluster-unavailable:
+  message: >-
+    This server entry cannot be edited safely.
+
+cluster-name-required:
+  message: >-
+    Enter a server name.
+
+cluster-name-duplicate:
+  message: >-
+    This document already has a server with that name.
+
+cluster-ca-limit:
+  message: >-
+    The decoded certificate bundle must not exceed 3 MiB.
+
+cluster-conflict:
+  message: >-
+    Choose one CA source or skip TLS verification without a CA.
+
+cluster-server:
+  message: >-
+    Enter a valid server URL starting with http:// or https://.
+
+cluster-proxy:
+  message: >-
+    Enter a valid HTTP, HTTPS or SOCKS5 proxy URL.
+
+cluster-ca:
+  message: >-
+    Use a PEM bundle that contains only certificates, or paste its base64 encoding.
+
+cluster-required:
+  message: >-
+    Enter a value or remove the field.
+
+cluster-invalid:
+  message: >-
+    Enter a valid value for this field.
+
+context-invalid-input:
+  message: The context request is invalid.
+
+context-busy:
+  message: The workspace is busy. Wait before trying again.
+
+context-failed:
+  message: The context request failed.
+
+context-unavailable:
+  message: This context or field is unavailable.
+
+context-field-required:
+  message: This field is required.
+
+context-field-duplicate:
+  message: Choose a unique name.
+
+context-field-invalid:
+  message: This field has an invalid value.
+
+yaml-invalid-input:
+  message: >-
+    The YAML command input is invalid.
+
+yaml-busy:
+  message: >-
+    Another YAML operation is in progress. Wait for it to finish.
+
+yaml-failed:
+  message: >-
+    The YAML operation failed. Refresh the selected document.

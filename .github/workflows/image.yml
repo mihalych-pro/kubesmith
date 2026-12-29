@@ -21,12 +21,12 @@ env:
 
 jobs:
   stage:
-    name: Stage the untagged OCI index
+    name: Publish and verify the version OCI image
     if: github.repository == 'mihalych-pro/kubesmith' && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      packages: write # Upload manifests and their index by digest.
+      packages: write # Publish the named version image tag.
     outputs:
       digest: ${{ steps.index.outputs.digest }}
     steps:
@@ -66,7 +66,8 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ env.KUBESMITH_VERSION }}
           metadata-file: metadata.json
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,push=true,oci-mediatypes=true
+          tags: ${{ env.IMAGE }}:${{ env.KUBESMITH_VERSION }}
+          push: true
       - name: Check both platform manifests
         id: index
         run: |
@@ -74,7 +75,7 @@ jobs:
           docker buildx imagetools inspect --raw "$IMAGE@$DIGEST" > index.json
           jq --exit-status '.mediaType == "application/vnd.oci.image.index.v1+json" and ([.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"])' index.json
           printf 'digest=%s\n' "$DIGEST" >> "$GITHUB_OUTPUT"
-          printf 'Staged %s@%s\n' "$IMAGE" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Published %s:%s and verified digest %s\n' "$IMAGE" "$KUBESMITH_VERSION" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
 
   smoke:
     name: Check image (${{ matrix.architecture }})
@@ -89,7 +90,7 @@ jobs:
             architecture: arm64
     runs-on: ${{ matrix.os }}
     permissions:
-      packages: read # Pull the exact staged index.
+      packages: read # Pull the exact named version image.
     env:
       DIGEST: ${{ needs.stage.outputs.digest }}
       PLATFORM: linux/${{ matrix.architecture }}

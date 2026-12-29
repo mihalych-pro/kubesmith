@@ -68,7 +68,7 @@ browser-only-image:
     - wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
     - pnpm --dir gui run build:browser-only
     - docker buildx create --name "kubesmith-browser-only-$CI_JOB_ID" --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
-    - docker buildx build --builder "kubesmith-browser-only-$CI_JOB_ID" --platform linux/amd64,linux/arm64 --file Dockerfile.browser-only --provenance=false --sbom=false --label org.opencontainers.image.source="$CI_PROJECT_URL" --label org.opencontainers.image.revision="$CI_COMMIT_SHA" --label org.opencontainers.image.version="$KUBESMITH_VERSION" --metadata-file browser-only-metadata.json --output "type=image,name=$CI_REGISTRY_IMAGE,push-by-digest=true,push=true,oci-mediatypes=true" .
+    - docker buildx build --builder "kubesmith-browser-only-$CI_JOB_ID" --platform linux/amd64,linux/arm64 --file Dockerfile.browser-only --provenance=false --sbom=false --label org.opencontainers.image.source="$CI_PROJECT_URL" --label org.opencontainers.image.revision="$CI_COMMIT_SHA" --label org.opencontainers.image.version="$KUBESMITH_VERSION" --metadata-file browser-only-metadata.json --tag "$CI_REGISTRY_IMAGE:browser-only-$KUBESMITH_VERSION" --push .
     - BROWSER_ONLY_DIGEST=$(jq --exit-status --raw-output '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' browser-only-metadata.json)
     - docker buildx imagetools inspect --raw "$CI_REGISTRY_IMAGE@$BROWSER_ONLY_DIGEST" > browser-only-index.json
     - jq --exit-status '.mediaType == "application/vnd.oci.image.index.v1+json" and ([.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"])' browser-only-index.json

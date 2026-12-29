@@ -42,7 +42,7 @@ jobs:
     permissions:
       actions: read # Download release binaries.
       contents: read
-      packages: write # Stage the index by digest in GHCR.
+      packages: write # Publish the named server image version tag in GHCR.
     uses: ./.github/workflows/image.yml
     with:
       version: ${{ needs.version.outputs.version }}
@@ -90,7 +90,7 @@ jobs:
     permissions:
       actions: write # Upload the signed inventory artifact.
       contents: read
-      packages: write # Attach signatures to the staged digests.
+      packages: write # Attach signatures to the named image and its digests.
       id-token: write # Obtain the signing identity for this tag.
     env:
       VERSION: ${{ needs.version.outputs.version }}
@@ -195,7 +195,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      packages: write # Advance latest by digest.
+      packages: write # Advance the named latest tag.
     env:
       VERSION: ${{ needs.version.outputs.version }}
       INDEX: ${{ needs.image.outputs.digest }}

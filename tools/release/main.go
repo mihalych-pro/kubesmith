@@ -102,7 +102,7 @@ func run() error {
 	provider := flag.String("provider", "", "github or gitlab")
 	flag.StringVar(&r.version, "version", "", "release version without v")
 	flag.StringVar(&r.revision, "revision", "", "source commit")
-	flag.StringVar(&r.digest, "digest", "", "staged index digest")
+	flag.StringVar(&r.digest, "digest", "", "verified OCI index digest")
 	dist := flag.String("dist", "dist", "matrix output root")
 	files := flag.String("files", "signed", "flat signed release directory")
 	image := flag.String("image", "", "OCI image repository override")
@@ -159,7 +159,7 @@ func run() error {
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Fprintln(os.Stderr, "Release incomplete. Preserve staged digests and signed artifacts for retry.", err)
+		fmt.Fprintln(os.Stderr, "Release incomplete. Preserve the verified image digest and signed artifacts for retry.", err)
 		os.Exit(1)
 	}
 }

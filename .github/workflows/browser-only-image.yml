@@ -120,16 +120,16 @@ jobs:
       - name: Sign and verify the index and both platform manifests
         env:
           IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
-        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- image-sign
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- --workflow-file browser-only-image.yml image-sign
       - name: Publish the verified version tag
         env:
           IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
-        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- image-publish
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- --workflow-file browser-only-image.yml image-publish
       - name: Publish the stable latest tag without rollback
         if: inputs.prerelease == false
         env:
           IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
-        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- image-promote
+        run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- --workflow-file browser-only-image.yml image-promote
       - name: Remove the BuildKit builder
         if: always()
         run: docker buildx rm kubesmith-browser-only

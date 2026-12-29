@@ -347,6 +347,25 @@ func TestAdmission(t *testing.T) {
 		t.Fatal("accepted unconfigured signer")
 	}
 }
+
+func TestGitHubWorkflowIdentity(t *testing.T) {
+	r := sample("1.0.0", "1")
+	t.Setenv("GITHUB_REPOSITORY", githubProject)
+	t.Setenv("GITHUB_REF", "refs/tags/"+r.tag())
+	t.Setenv("GITHUB_SHA", r.revision)
+	t.Setenv("GITHUB_REF_PROTECTED", "true")
+
+	s, err := configure("github", r, "", "browser-only-", "browser-only-image.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "https://github.com/" + githubProject + "/.github/workflows/browser-only-image.yml@refs/tags/" + r.tag()
+	identity := s.identity(r)
+	if len(identity) < 2 || identity[1] != want {
+		t.Fatalf("workflow identity = %v, want %s", identity, want)
+	}
+}
+
 func TestIncompletePromotion(t *testing.T) {
 	for _, gl := range []bool{false, true} {
 		r := sample("2.0.0", "2")

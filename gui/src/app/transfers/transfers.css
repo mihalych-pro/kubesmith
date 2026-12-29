@@ -1,0 +1,312 @@
+.workspace-add-menu[data-uploads] {
+  inline-size: min(320px, 100vw - 16px);
+  padding: 6px;
+}
+.workspace-add-menu[data-uploads] .workspace-add-item {
+  min-block-size: 52px;
+  gap: 12px;
+}
+.workspace-add-item kbd {
+  margin-inline-start: auto;
+  color: var(--shell-muted);
+  border-color: var(--shell-line);
+}
+.web-drop, .web-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  padding: 10px 16px;
+}
+.web-drop {
+  margin: 6px -6px -3px;
+  border-block-start: 1px solid var(--shell-line);
+  color: var(--shell-muted);
+}
+.web-banner {
+  flex: none;
+  max-block-size: 25vh;
+  overflow: auto;
+  border-block-end: 1px solid var(--shell-selected-line);
+  color: var(--shell-text);
+  background: var(--shell-selected);
+  font-size: 12.5px;
+}
+.web-banner svg, .web-badge {
+  color: var(--shell-accent);
+}
+.workspace-file[data-uploaded] .workspace-file-summary {
+  display: flex;
+  align-items: center;
+  gap: 4px 7px;
+  flex-wrap: wrap;
+}
+.web-badge {
+  background: var(--shell-selected);
+  border-color: var(--shell-selected-line);
+}
+.workspace-file[data-uploaded] .workspace-file-counts {
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+.workspace-action[data-action="web-download"]:not([aria-disabled="true"]) {
+  background: var(--shell-accent);
+  color: var(--primary-foreground);
+  border-color: transparent;
+}
+.workspace-action[data-action="web-download"]:focus-visible,
+.web-dialog .file-button[data-variant=default]:focus-visible {
+  outline-color: var(--primary-foreground);
+  outline-offset: -4px;
+}
+.workspace-action[data-action="web-download"]:hover:not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--shell-accent) 90%, var(--foreground));
+}
+.web-dialog.file-dialog {
+  inline-size: min(620px, 100vw - 24px);
+}
+.web-dialog .file-dialog-body > * {
+  flex: none;
+}
+.web-dialog .file-footer > span {
+  flex: 1 1 170px;
+}
+.web-dialog .file-footer {
+  max-block-size: 36vh;
+  overflow: auto;
+}
+.web-filename {
+  display: block;
+  position: relative;
+  margin-block-start: 8px;
+}
+.web-dialog .web-filename input {
+  min-block-size: 36px;
+  padding-inline-end: 58px;
+  font-size: 13px;
+}
+.web-filename > span {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--shell-muted);
+  font-size: 12px;
+}
+.web-validation {
+  border: 1px solid var(--shell-line);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 12.5px;
+}
+.web-validation > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+}
+.web-validation strong {
+  background: var(--shell-surface);
+  font-weight: 600;
+}
+.web-validation p {
+  border-block-start: 1px solid var(--shell-line);
+  color: var(--shell-text);
+}
+.web-validation span + span {
+  margin-inline-start: 12px;
+}
+.web-warning,
+.web-dialog .web-errors {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+.web-warning {
+  background: var(--shell-attention-bg);
+  border: 1px solid var(--shell-attention);
+  color: var(--shell-attention);
+}
+.web-dialog .web-errors {
+  background: var(--shell-danger-bg);
+  border: 1px solid var(--shell-danger);
+  color: var(--shell-danger);
+}
+.web-mask {
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+}
+.web-mask small {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 12px;
+  color: var(--shell-muted);
+}
+.web-mask button {
+  flex: none;
+  margin-block-start: 2px;
+  block-size: 16px;
+  inline-size: 16px;
+  border: 1px solid var(--shell-muted);
+  border-radius: 4px;
+  line-height: 1;
+}
+.web-mask button[data-state=checked] {
+  background: var(--shell-accent);
+  color: var(--primary-foreground);
+}
+@media (min-width: 700px) {
+  .file-tools [data-action="web-download"] > span {
+    display: inline;
+  }
+}
+@media (max-width: 1120px) {
+  .workspace-shell[data-shared] .workspace-tabs button {
+    gap: 4px;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .workspace-shell[data-shared] .workspace-tabs button:not([aria-selected=true]) > .workspace-icon {
+    display: none;
+  }
+  .file-tools [data-action^="web-"] {
+    padding-inline: 7px;
+  }
+}
+.web-dialog[data-transfer="download"] {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.web-dialog[data-transfer="download"] .file-dialog-body {
+  padding-block-end: 14px;
+}
+.web-dialog > .web-warning {
+  margin: 0 24px 20px;
+}
+.web-dialog .file-footer > span:empty {
+  display: none;
+}
+@media (max-width: 1280px) {
+  .workspace-shell[data-shared] .workspace-tabs {
+    gap: 1px;
+    padding-inline: 8px;
+  }
+  .workspace-shell[data-shared] .workspace-tabs button {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+}
+@media (max-width: 760px) {
+  .web-banner {
+    align-items: start;
+  }
+  .workspace-shell[data-shared] .workspace-product {
+    flex-wrap: wrap;
+  }
+  .workspace-shell[data-shared] .workspace-version {
+    margin-inline-start: 0;
+  }
+  .workspace-shell[data-shared] .workspace-sidebar-actions {
+    padding: 8px;
+    gap: 5px;
+  }
+  .workspace-shell[data-shared] .workspace-add .workspace-action {
+    gap: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: 4px;
+  }
+  .workspace-shell[data-shared] .workspace-action-chevron {
+    display: none;
+  }
+}
+@media (max-width: 550px), (max-height: 600px) {
+  .web-dialog .file-header {
+    max-block-size: 30vh;
+    padding: 12px 12px 10px;
+    gap: 8px;
+  }
+  .web-dialog .file-dialog-body {
+    padding-inline: 12px;
+    gap: 10px;
+  }
+  .web-dialog > .web-warning {
+    margin: 0 12px 8px;
+    padding: 7px 10px;
+  }
+  .web-dialog .file-footer {
+    padding: 8px 12px;
+  }
+  .web-dialog .file-footer > span {
+    flex-basis: 100%;
+  }
+}
+@media (max-height: 400px) {
+  .web-dialog.file-dialog {
+    display: block;
+    overflow: auto;
+  }
+}
+.web-catalog {
+  margin-block-start: 10px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--shell-line);
+  color: var(--shell-muted);
+}
+.web-catalog header,
+.web-catalog h4 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.web-catalog header {
+  justify-content: space-between;
+}
+.web-catalog h4,
+.web-catalog p {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.web-catalog h4 {
+  margin-block-start: 4px;
+  font-weight: 600;
+}
+.web-catalog bdi, .web-location, .workspace-shell[data-shared] .file-notice p {
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+.web-catalog .workspace-backups {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.web-dialog select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 32px;
+  padding-inline: 8px;
+  font: 12px/1.5 ui-monospace, monospace;
+  color: var(--shell-text);
+  background: var(--shell-surface);
+  border: 1px solid var(--shell-line);
+  border-radius: 7px;
+}
+.web-dialog .file-destinations select {
+  align-self: start;
+}
+.web-dialog[data-transfer="save"] .file-destinations {
+  margin-inline: 0;
+}
+.web-dialog .file-button {
+  max-inline-size: 100%;
+}
+.web-dialog .file-choice {
+  scroll-margin-block-end: 14px;
+}
+.web-dialog .file-copy-name input {
+  cursor: text;
+}

@@ -1,0 +1,264 @@
+.cluster-form.user-form[data-method=exec] {
+  max-inline-size: none;
+}
+
+.user-form :is(.cluster-field, .user-line, .user-stack, .user-row-fields, .user-list, .user-value) {
+  min-inline-size: 0;
+}
+
+.user-line,
+.user-segments,
+.user-order,
+.user-row-fields,
+.user-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-line,
+.user-segments,
+.user-row-fields {
+  flex-wrap: wrap;
+}
+
+.user-value {
+  flex: 1 1 144px;
+  position: relative;
+}
+
+.user-form .user-value input.user-masked {
+  color: transparent;
+  caret-color: transparent;
+  transition: none;
+}
+
+.user-masked + span {
+  position: absolute;
+  inset-inline: 10px 42px;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 13px ui-monospace, monospace;
+  color: var(--shell-text);
+}
+
+.user-form .user-value .file-button {
+  position: absolute;
+  inset-inline-end: 4px;
+  border-color: transparent;
+  background: var(--shell-surface);
+  color: var(--shell-muted);
+  padding: 4px;
+}
+
+.user-form .user-value input:has(~ button) {
+  padding-inline-end: 36px;
+}
+
+.user-auth-method {
+  container: user-auth-method / inline-size;
+}
+
+.user-auth-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: var(--shell-line);
+}
+
+.user-form .user-auth-buttons .file-button {
+  min-inline-size: 0;
+  min-block-size: 32px;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  hyphens: auto;
+  transition-property: background-color, color;
+}
+
+.user-form .user-auth-buttons .file-button:focus-visible {
+  outline: 2px solid var(--shell-accent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.user-form .user-auth-buttons .file-button[aria-pressed=true] {
+  background: var(--shell-selected);
+  color: var(--shell-accent);
+}
+
+@container user-auth-method (min-width: 24rem) {
+  .user-auth-buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container user-auth-method (min-width: 40rem) {
+  .user-auth-buttons {
+    align-self: flex-start;
+    grid-template-columns: repeat(6, minmax(0, auto));
+  }
+}
+
+.user-segments {
+  align-self: flex-start;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--shell-layer);
+  border: 1px solid var(--shell-line);
+  padding: 3px;
+}
+
+.user-form .user-segments .file-button {
+  background: transparent;
+  color: var(--shell-muted);
+  border-radius: 5px;
+  border-color: transparent;
+  padding-inline: 9px;
+}
+
+.user-form .user-segments .file-button:is(:hover, [aria-pressed=true]) {
+  color: var(--shell-ink);
+  background: var(--background);
+  border-color: var(--shell-line);
+  box-shadow: 0 1px 3px rgb(9 9 11 / 10%);
+}
+
+.user-disclosures {
+  border: 1px solid var(--shell-line);
+  border-radius: 10px;
+}
+
+.user-disclosures > div + div {
+  border-block-start: 1px solid var(--shell-line);
+}
+
+.user-disclosures [data-slot=collapsible-trigger],
+.user-disclosures [data-slot=collapsible] > button {
+  justify-content: flex-start;
+  inline-size: 100%;
+  min-block-size: 44px;
+  color: var(--shell-text);
+  font-size: 13px;
+}
+
+.user-disclosures button[data-state=open] > svg {
+  transform: rotate(90deg);
+}
+
+.user-disclosures [data-slot=collapsible-content]:not([hidden]) {
+  padding: 12px;
+}
+
+.user-stack:not([hidden]),
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.user-list {
+  gap: 6px;
+}
+
+.user-exec,
+.user-columns {
+  display: grid;
+  gap: 18px;
+}
+
+.user-row {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-row small {
+  text-align: end;
+}
+
+.user-order {
+  gap: 1px;
+}
+
+.user-form .user-order .file-button {
+  min-inline-size: 24px;
+  padding-inline: 4px;
+  color: var(--shell-muted);
+  border-color: transparent;
+}
+
+.user-row-fields .user-segments .file-button {
+  font-size: 11px;
+  min-block-size: 26px;
+  padding: 2px 6px;
+}
+
+.user-row-fields > .user-list {
+  flex-basis: 100%;
+}
+
+.user-form .user-menu-trigger {
+  min-block-size: 36px;
+  justify-content: space-between;
+  background: var(--shell-surface);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.workspace-overlay.user-menu {
+  inline-size: min(var(--radix-dropdown-menu-trigger-width), 95vw);
+  min-inline-size: min(230px, 95vw);
+  padding: 4px;
+  background: var(--background);
+  border-color: var(--shell-line);
+  color: var(--shell-text);
+  animation: none;
+}
+
+.user-menu [role=menuitem] {
+  justify-content: space-between;
+  font-size: 13px;
+  min-block-size: 32px;
+}
+
+.user-menu [role=menuitem]:focus,
+.user-menu [role=menuitem]:has(svg) {
+  background: var(--shell-selected);
+  color: var(--shell-accent);
+}
+
+.user-preview {
+  background: var(--shell-surface);
+  border: 1px solid var(--shell-line);
+  color: var(--shell-text);
+  border-radius: 8px;
+  max-block-size: 260px;
+  padding: 12px;
+  white-space: pre-wrap;
+  font: 12px/1.6 ui-monospace, monospace;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+@media (min-width: 1240px) {
+  .user-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+}
+
+@media (min-width: 1640px) {
+  .user-exec {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+}

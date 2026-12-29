@@ -1,0 +1,189 @@
+.workspace-dialog-scrim.jwt-scrim {
+  background: rgb(9 9 11 / 18%);
+  animation: none;
+}
+
+.workspace-overlay.file-dialog.jwt-inspector {
+  inset: 0 0 0 auto;
+  translate: none;
+  inline-size: min(420px, 100vw);
+  max-block-size: none;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  border: 0;
+  border-inline-start: 1px solid var(--shell-line);
+  border-radius: 0;
+  background: var(--shell-layer);
+  box-shadow: -24px 0 48px -16px rgb(9 9 11 / 26%);
+}
+
+.jwt-inspector header,
+.jwt-inspector .jwt-signature,
+.jwt-inspector .jwt-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.jwt-inspector header {
+  min-block-size: 56px;
+  padding-inline: 20px 12px;
+  border-block-end: 1px solid var(--shell-line);
+}
+
+.jwt-inspector header > svg,
+.jwt-inspector dt {
+  color: var(--shell-accent);
+}
+
+.jwt-inspector h2 {
+  flex: 1;
+  font-size: 15px;
+}
+
+.jwt-inspector button {
+  color: var(--shell-text);
+  border-color: var(--shell-line);
+  background: transparent;
+  cursor: pointer;
+}
+
+.jwt-inspector button:hover {
+  background: var(--shell-layer);
+}
+
+.jwt-inspector .jwt-signature,
+.jwt-inspector .jwt-status {
+  border-radius: 8px;
+  border: 1px solid var(--shell-attention);
+  background: var(--shell-attention-bg);
+  color: var(--shell-attention);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.jwt-inspector .jwt-signature {
+  margin: 20px 20px 0;
+  padding: 10px 12px;
+}
+
+.jwt-body {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.jwt-inspector .jwt-status {
+  justify-self: start;
+  gap: 4px;
+  border-radius: 5px;
+  padding: 2px 9px;
+  font-size: 12px;
+}
+
+.jwt-inspector [data-status=valid] {
+  border-color: var(--shell-success);
+  background: color-mix(in srgb, var(--shell-success) 10%, var(--background));
+  color: color-mix(in srgb, var(--shell-success) 70%, var(--foreground));
+}
+
+.jwt-inspector [data-status=expired],
+.jwt-inspector [role=alert] {
+  border-color: var(--shell-danger);
+  background: var(--shell-danger-bg);
+  color: var(--shell-danger);
+}
+
+.jwt-inspector h3 {
+  margin-block-end: 8px;
+  color: var(--shell-muted);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.jwt-inspector dl,
+.jwt-inspector pre {
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  font: 12px/1.5 "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+
+.jwt-inspector pre {
+  padding: 12px;
+  white-space: pre-wrap;
+  user-select: text;
+  unicode-bidi: plaintext;
+}
+
+.jwt-inspector dl > div {
+  display: grid;
+  grid-template-columns: minmax(44px, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-block-size: 36px;
+  padding: 6px 12px;
+}
+
+.jwt-inspector dt {
+  max-inline-size: 108px;
+}
+
+.jwt-inspector dl > div + div {
+  border-block-start: 1px solid var(--shell-line);
+}
+
+.jwt-inspector dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.jwt-inspector dd svg {
+  color: var(--shell-muted);
+}
+
+.jwt-actions,
+.jwt-inspector footer {
+  display: grid;
+  gap: 8px;
+}
+
+.jwt-actions {
+  grid-template-columns: 1fr 1fr;
+}
+
+.jwt-inspector footer {
+  max-block-size: 38dvh;
+  overflow: auto;
+  padding: 16px 20px;
+  border-block-start: 1px solid var(--shell-line);
+  color: var(--shell-muted);
+  font-size: 12px;
+}
+
+.jwt-inspector .file-button {
+  min-block-size: 32px;
+  block-size: auto;
+  padding: 6px;
+  font-size: 13px;
+  white-space: normal;
+}
+
+@media (max-height: 800px) {
+  .jwt-body {
+    gap: 14px;
+    padding-block: 12px;
+  }
+
+  .jwt-inspector footer {
+    padding-block: 12px;
+  }
+}

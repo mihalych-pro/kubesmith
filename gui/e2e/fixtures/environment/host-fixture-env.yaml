@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Config
+clusters:
+  - name: host-fixture-env
+    cluster:
+      server: https://host-fixture-env.invalid
+users:
+  - name: host-fixture-env
+    user: {}
+contexts:
+  - name: host-fixture-env
+    context:
+      cluster: host-fixture-env
+      user: host-fixture-env
+current-context: host-fixture-env

@@ -1,0 +1,13 @@
+[general]
+language = "en"
+
+[appearance]
+mode = "dark"
+
+[files]
+read_only = true
+backup_before_first_write = false
+
+[sources]
+files = ["~/.kube/../.kube/config", "~/configured/host-fixture-settings.yaml"]
+folders = ["~/configured/scan"]

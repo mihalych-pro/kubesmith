@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Config
+clusters:
+  - name: host-fixture-settings-scan
+    cluster:
+      server: https://host-fixture-settings-scan.invalid
+users:
+  - name: host-fixture-settings-scan
+    user: {}
+contexts:
+  - name: host-fixture-settings-scan
+    context:
+      cluster: host-fixture-settings-scan
+      user: host-fixture-settings-scan
+current-context: host-fixture-settings-scan

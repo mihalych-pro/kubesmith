@@ -1,0 +1,17 @@
+# fictional browser fixture
+apiVersion: v1
+kind: Config
+clusters:
+- name: west
+  cluster:
+    server: https://fictional.example.invalid
+users:
+- name: dev-sa
+  user:
+    token: fictional-transfer-value
+contexts:
+- name: west
+  context:
+    cluster: west
+    user: dev-sa
+current-context: west

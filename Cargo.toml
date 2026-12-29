@@ -1,0 +1,113 @@
+[workspace]
+members = ["crates/*"]
+exclude = ["spikes", "gui"]
+# Resolver 3 is the default for edition 2024. A virtual workspace has no edition, so the value is explicit.
+resolver = "3"
+
+[workspace.package]
+# The version of a build comes from `KUBESMITH_VERSION`. This field stays `0.0.0`.
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/mihalych-pro/kubesmith"
+publish = false
+
+[workspace.dependencies]
+kubesmith-core = { path = "crates/kubesmith-core" }
+kubesmith-app = { path = "crates/kubesmith-app" }
+kubesmith-web = { path = "crates/kubesmith-web" }
+
+# Terminal UI dependencies. Use the same Crossterm version for input and rendering.
+crossterm = "=0.29.0"
+rmcp = { version = "=3.17.1", default-features = false, features = ["server", "macros", "transport-io", "transport-streamable-http-server"] }
+libc = "0.2.192"
+rustix = { version = "=1.1.7", default-features = false, features = ["std", "event"] }
+ratatui = { version = "=0.30.2", default-features = false, features = ["crossterm_0_29"] }
+
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+serde = { version = "1.0.230", features = ["derive"] }
+# RUSTSEC-2026-0649 and RUSTSEC-2026-0650 are fixed in 1.0.157.
+serde_json = "1.0.157"
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "net", "rt", "signal", "time"] }
+tokio-util = "0.7.20"
+# Exact pin: the repository moved off GitHub, so each update needs a review.
+# The feature `mime-guess` stores the MIME type of each file. The feature `compression` adds C code and stays off.
+rust-embed = { version = "=8.14.0", default-features = false, features = ["mime-guess"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+# The feature `csrf` gives `CsrfLayer`, the cross-origin check of the web server. It enables no optional dependency.
+tower-http = { version = "0.7.1", default-features = false, features = ["csrf"] }
+# Exact pin: major versions change the generated TypeScript often.
+ts-rs = "=12.0.1"
+# The default feature `binary` adds `base64` for `!!binary` values. A kubeconfig has none.
+yaml-edit = { version = "0.3.6", default-features = false }
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+# The core reads the embedded schema, the field help and kubeconfig text with it. The feature
+# `deserialize` reads YAML.
+# The default features `serialize` and `comments` stay off, because the core only reads these files.
+serde-saphyr = { version = "3.2.0", default-features = false, features = ["deserialize"] }
+wasm-bindgen = "0.2.131"
+# Keep server operations relative to open directories. Refuse links on every open.
+cap-std = "=4.0.3"
+cap-fs-ext = "=4.0.3"
+windows-sys = { version = "=0.61.2", features = ["Win32_Storage_FileSystem"] }
+# `NamedTempFile` gives the temporary file of an atomic write.
+tempfile = "3.27.0"
+# Use the host UTC offset for local backup names on the workspace worker.
+time = { version = "=0.3.55", default-features = false, features = ["local-offset"] }
+# Reserve canonically equivalent macOS filenames before creating a copy.
+unicode-normalization = { version = "=0.1.26", default-features = false }
+# The build script of kubesmith-core checks `KUBESMITH_VERSION` with it.
+semver = "1.0.28"
+# The 2.x line, not 3.0.0: `notify` uses walkdir 2.x, so the tree keeps one copy.
+walkdir = "2.5.1"
+# The command line of both applications. The default features `color` (colored help, 10 more crates)
+# and `wrap_help` (`terminal_size`) stay off.
+clap = { version = "4.6.10", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions", "derive"] }
+# Dev-dependencies of kubesmith-core: the examples that write the shell completions and the man pages.
+clap_complete = "4.6.12"
+clap_mangen = "0.3.4"
+# The default feature `log` is not used.
+globset = { version = "0.4.22", default-features = false }
+# The settings file reads and edits TOML with it. The default features `parse` and `display` read
+# and print a document. The feature `serde` stays off, because the core walks the document itself.
+toml_edit = "0.25.22"
+# The feature `macos_fsevent` (the default) gives the FSEvents watcher on macOS. Linux uses inotify.
+notify = { version = "9.0.1", default-features = false, features = ["macos_fsevent"] }
+# The certificate and key inspectors use the RustCrypto crates below, because one ASN.1 stack (`der`) reads
+# certificates and keys. Each crate is pure Rust.
+# The default features `pem` and `std` stay off: the inspector reads PEM blocks itself.
+x509-cert = { version = "0.3.2", default-features = false }
+# The feature `alloc` gives the owned `Any` of algorithm parameters. The feature `oid` decodes
+# `ObjectIdentifier` values.
+der = { version = "0.8.3", default-features = false, features = ["alloc", "oid"] }
+# The feature `db` gives the named OIDs of RFC 4519, RFC 5280, RFC 5912 and RFC 8410.
+const-oid = { version = "0.10.3", default-features = false, features = ["db"] }
+# No feature: the pair check reads RSA keys as borrowed DER.
+pkcs1 = { version = "0.8.0", default-features = false }
+# No feature: the pair check reads keys as borrowed DER. The feature `encryption` stays off, because
+# encrypted keys are not read.
+pkcs8 = { version = "0.11.0", default-features = false }
+# The feature `der` reads SEC1 EC keys. The default feature `point` is not used.
+sec1 = { version = "0.8.1", default-features = false, features = ["der"] }
+# The features `arithmetic` and `alloc` derive the public point of a key. The default features add ECDSA,
+# PEM and `getrandom`, which the inspector does not use.
+p256 = { version = "0.14.0", default-features = false, features = ["arithmetic", "alloc"] }
+p384 = { version = "0.14.0", default-features = false, features = ["arithmetic", "alloc"] }
+# No feature: `KeyPair::from_seed` derives the Ed25519 public key. The default features add `getrandom`.
+ed25519-compact = { version = "2.8.0", default-features = false }
+# The feature `alloc` decodes into a `Vec`. The default feature `simd-unsafe` adds unsafe code and stays off.
+base64 = { version = "0.23.1", default-features = false, features = ["alloc"] }
+# The feature `alloc` wipes `Vec` buffers that hold key bytes.
+zeroize = { version = "1.9.2", default-features = false, features = ["alloc"] }
+# No feature: the inspector computes one SHA-256 digest over bytes.
+sha2 = { version = "0.11.3", default-features = false }
+
+# Lints of all member crates. Each crate inherits them with `[lints] workspace = true`.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+trim-paths = "object"
+strip = true
+lto = true
+codegen-units = 1

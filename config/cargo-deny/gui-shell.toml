@@ -1,0 +1,31 @@
+# Ban list for the GUI shell gui/src-tauri: Tauri plugins and HTTP clients that open URLs,
+# run other programs or make network requests. The product makes no outgoing network calls.
+
+# Desktop targets only. tauri pulls reqwest only for iOS and Android
+# (`cfg(any(target_os = "android", all(target_vendor = "apple", not(target_os = "macos"))))`).
+[graph]
+all-features = true
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-apple-darwin",
+  "aarch64-apple-darwin",
+  "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
+]
+
+[bans]
+multiple-versions = "allow"
+deny = [
+  { crate = "tauri-plugin-opener" },
+  { crate = "tauri-plugin-http" },
+  { crate = "tauri-plugin-shell" },
+  { crate = "tauri-plugin-websocket" },
+  { crate = "tauri-plugin-upload" },
+  { crate = "tauri-plugin-updater" },
+  { crate = "reqwest" },
+  { crate = "ureq" },
+  { crate = "isahc" },
+  { crate = "curl" },
+  { crate = "minreq" },
+]

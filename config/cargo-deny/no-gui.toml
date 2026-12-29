@@ -1,0 +1,49 @@
+# Ban list for kubesmith-tui: GUI toolkit, GTK, WebKit and Tauri crates.
+
+[graph]
+all-features = false
+
+[bans]
+multiple-versions = "allow"
+deny = [
+  { crate = "tauri" },
+  { crate = "tauri-utils" },
+  { crate = "tauri-runtime" },
+  { crate = "tauri-build" },
+  { crate = "wry" },
+  { crate = "tao" },
+  { crate = "muda" },
+  { crate = "tray-icon" },
+  { crate = "gtk" },
+  { crate = "gtk-sys" },
+  { crate = "gdk" },
+  { crate = "gdk-sys" },
+  { crate = "gdk-pixbuf" },
+  { crate = "glib" },
+  { crate = "glib-sys" },
+  { crate = "gio" },
+  { crate = "gio-sys" },
+  { crate = "gobject-sys" },
+  { crate = "cairo-rs" },
+  { crate = "cairo-sys-rs" },
+  { crate = "pango" },
+  { crate = "pango-sys" },
+  { crate = "atk" },
+  { crate = "atk-sys" },
+  { crate = "webkit2gtk" },
+  { crate = "webkit2gtk-sys" },
+  { crate = "javascriptcore-rs" },
+  { crate = "javascriptcore-rs-sys" },
+  { crate = "soup3" },
+  { crate = "soup3-sys" },
+  { crate = "libappindicator" },
+  { crate = "libappindicator-sys" },
+  { crate = "gtk4" },
+  { crate = "winit" },
+  { crate = "egui" },
+  { crate = "eframe" },
+  { crate = "slint" },
+  { crate = "iced" },
+  { crate = "fltk" },
+  { crate = "ksni" },
+]

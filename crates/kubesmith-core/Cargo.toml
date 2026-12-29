@@ -1,0 +1,54 @@
+[package]
+name = "kubesmith-core"
+description = "kubesmith core crate: version line, lossless YAML documents, the kubeconfig schema and the kubeconfig model."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde-saphyr.workspace = true
+tempfile.workspace = true
+cap-std.workspace = true
+cap-fs-ext.workspace = true
+globset.workspace = true
+notify.workspace = true
+toml_edit.workspace = true
+walkdir.workspace = true
+yaml-edit.workspace = true
+base64.workspace = true
+const-oid.workspace = true
+der.workspace = true
+ed25519-compact.workspace = true
+p256.workspace = true
+p384.workspace = true
+pkcs1.workspace = true
+pkcs8.workspace = true
+sec1.workspace = true
+sha2.workspace = true
+x509-cert.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+unicode-normalization.workspace = true
+
+[build-dependencies]
+semver.workspace = true
+
+[dev-dependencies]
+# The examples `completions` and `man-pages` use them. The applications do not link them.
+clap_complete.workspace = true
+clap_mangen.workspace = true
+proptest.workspace = true
+# The unit tests of `version_check` need it, because `build.rs` shares that file.
+semver.workspace = true
+
+[lints]
+workspace = true

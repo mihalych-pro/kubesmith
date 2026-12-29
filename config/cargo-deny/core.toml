@@ -1,0 +1,49 @@
+# Ban list for kubesmith-core: UI, GUI, HTTP, async runtime and webview crates.
+
+[graph]
+all-features = true
+
+[bans]
+multiple-versions = "allow"
+deny = [
+  { crate = "ratatui" },
+  { crate = "crossterm" },
+  { crate = "tauri" },
+  { crate = "wry" },
+  { crate = "tao" },
+  { crate = "axum" },
+  { crate = "hyper" },
+  { crate = "hyper-util" },
+  { crate = "http" },
+  { crate = "tokio" },
+  { crate = "tower" },
+  { crate = "tower-http" },
+  # `notify` uses `mio` only to wait on the inotify and kqueue descriptors in its own thread. No async runtime comes with it.
+  { crate = "mio", wrappers = ["notify"], reason = "async IO belongs to the transports" },
+  { crate = "async-std" },
+  { crate = "smol" },
+  { crate = "reqwest" },
+  { crate = "ureq" },
+  { crate = "actix-web" },
+  { crate = "warp" },
+  { crate = "rocket" },
+  { crate = "tiny_http" },
+  { crate = "minreq" },
+  { crate = "curl" },
+  { crate = "isahc" },
+  { crate = "async-io" },
+  { crate = "termion" },
+  { crate = "cursive" },
+  { crate = "winit" },
+  { crate = "egui" },
+  { crate = "eframe" },
+  { crate = "slint" },
+  { crate = "iced" },
+  { crate = "fltk" },
+  { crate = "gtk" },
+  { crate = "gtk4" },
+  { crate = "glib" },
+  { crate = "gio" },
+  { crate = "webkit2gtk" },
+  { crate = "soup3" },
+]

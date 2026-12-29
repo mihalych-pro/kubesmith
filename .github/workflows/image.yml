@@ -12,6 +12,7 @@ on:
         value: ${{ jobs.stage.outputs.digest }}
 
 permissions:
+  actions: read
   contents: read
 
 env:

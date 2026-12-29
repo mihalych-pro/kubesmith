@@ -8,7 +8,7 @@ release-frontend:
     - echo "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c  /tmp/node.tar.gz" | sha256sum --check --strict
     - tar --extract --gzip --file /tmp/node.tar.gz --directory /usr/local --strip-components=1
     - curl --disable --fail --silent --show-error --location --output /tmp/pnpm.tar.gz https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
-    - echo "c093d49eb8dd3aa5257cffe9cff26021fbba201245934f246d7c05ad3930c56a  /tmp/pnpm.tar.gz" | sha256sum --check --strict
+    - echo "d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a  /tmp/pnpm.tar.gz" | sha256sum --check --strict
     - mkdir --parents /opt/pnpm
     - tar --extract --gzip --file /tmp/pnpm.tar.gz --directory /opt/pnpm
     - export PATH="/opt/pnpm:$PATH"

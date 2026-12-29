@@ -65,7 +65,7 @@ browser-only-image:
     - tar --extract --gzip --file /tmp/node.tar.gz --directory /tmp/node --strip-components=1
     - export PATH="/tmp/node/bin:$PATH"
     - curl --fail --silent --show-error --location --output /tmp/pnpm.tar.gz https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
-    - echo "c093d49eb8dd3aa5257cffe9cff26021fbba201245934f246d7c05ad3930c56a  /tmp/pnpm.tar.gz" | sha256sum --check --strict
+    - echo "d944b01e5fd762fef32b70e8ffcfbf52ff59d3c4d68f3c0b0122a4d24ca07c6a  /tmp/pnpm.tar.gz" | sha256sum --check --strict
     - mkdir --parents /tmp/pnpm
     - tar --extract --gzip --file /tmp/pnpm.tar.gz --directory /tmp/pnpm
     - export PATH="/tmp/pnpm:$PATH"

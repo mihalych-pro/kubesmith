@@ -1,0 +1,35 @@
+# Rust build output. Cargo.lock is committed: this repository builds applications.
+**/target/
+
+# Frontend
+node_modules/
+/gui/dist/
+/gui/coverage/
+*.tsbuildinfo
+
+# Tauri build output
+gui/src-tauri/gen/
+
+# Playwright output
+playwright-report/
+test-results/
+
+# Local GitLab pipeline runs (gitlab-ci-local) and the Cargo home of the GitLab jobs
+/.gitlab-ci-local/
+/.cargo/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+/dist/
+/image/

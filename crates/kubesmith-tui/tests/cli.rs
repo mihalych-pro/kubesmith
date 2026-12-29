@@ -31,21 +31,17 @@ impl Home {
         path
     }
 
-    /// Return the command of the binary with `args` and the environment of
-    /// this home. Stdin reads nothing and stdout is a pipe, so the binary has
-    /// no terminal.
+    /// Return the command of the built binary with `args` and this test home.
+    /// Stdin reads nothing and stdout is a pipe, so the binary has no terminal.
     fn command<S: AsRef<OsStr>>(&self, args: &[S]) -> Command {
         let root = self.root.path();
-        let binary = root.join("bin/kubesmith");
-        std::fs::create_dir_all(binary.parent().expect("binary parent")).expect("binary folder");
-        std::fs::copy(env!("CARGO_BIN_EXE_kubesmith"), &binary).expect("isolated binary");
         let config = root.join("config/kubesmith/config.toml");
         if !config.exists() {
             std::fs::create_dir_all(config.parent().expect("settings parent"))
                 .expect("settings folder");
             std::fs::write(&config, "").expect("isolated settings");
         }
-        let mut command = Command::new(binary);
+        let mut command = Command::new(env!("CARGO_BIN_EXE_kubesmith"));
         command
             .args(args)
             .env("HOME", root.join("home"))

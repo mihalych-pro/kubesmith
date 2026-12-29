@@ -114,11 +114,13 @@ fn same_destination(saved: &Path, target: &Path) -> bool {
         return true;
     }
     #[cfg(any(target_os = "macos", windows))]
-    if saved.parent() == target.parent()
-        && let (Some(a), Some(b)) = (saved.file_name(), target.file_name())
     {
-        use super::admission::reservation_key;
-        return reservation_key(a.into()) == reservation_key(b.into()) && !target.exists();
+        if saved.parent() == target.parent()
+            && let (Some(a), Some(b)) = (saved.file_name(), target.file_name())
+        {
+            use super::admission::reservation_key;
+            return reservation_key(a.into()) == reservation_key(b.into()) && !target.exists();
+        }
     }
     false
 }

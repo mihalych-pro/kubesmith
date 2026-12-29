@@ -22,7 +22,7 @@ on:
         required: false
 
 permissions:
-  actions: read
+  actions: read # Download artifacts from reusable workflow jobs.
   contents: read
 
 env:
@@ -46,22 +46,12 @@ jobs:
         run: |
           rustup toolchain install
           rustup target add wasm32-unknown-unknown
-      - name: Install wasm-bindgen 0.2.131
-        run: |
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/wasm-bindgen.tar.gz" https://github.com/rustwasm/wasm-bindgen/releases/download/0.2.131/wasm-bindgen-0.2.131-x86_64-unknown-linux-musl.tar.gz
-          mkdir --parents "$RUNNER_TEMP/wasm-bindgen"
-          tar --extract --gzip --file "$RUNNER_TEMP/wasm-bindgen.tar.gz" --directory "$RUNNER_TEMP/wasm-bindgen" --strip-components=1 wasm-bindgen-0.2.131-x86_64-unknown-linux-musl/wasm-bindgen
-          echo "$RUNNER_TEMP/wasm-bindgen" >> "$GITHUB_PATH"
-      - name: Install Node.js 26.14.0 and pnpm 12.31.0
-        run: |
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/node.tar.gz" https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz
-          mkdir --parents "$RUNNER_TEMP/node"
-          tar --extract --gzip --file "$RUNNER_TEMP/node.tar.gz" --directory "$RUNNER_TEMP/node" --strip-components=1
-          echo "$RUNNER_TEMP/node/bin" >> "$GITHUB_PATH"
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/pnpm.tar.gz" https://github.com/pnpm/pnpm/releases/download/v12.31.0/pnpm-linux-x64.tar.gz
-          mkdir --parents "$RUNNER_TEMP/pnpm"
-          tar --extract --gzip --file "$RUNNER_TEMP/pnpm.tar.gz" --directory "$RUNNER_TEMP/pnpm"
-          echo "$RUNNER_TEMP/pnpm" >> "$GITHUB_PATH"
+      - name: Install wasm-bindgen
+        uses: jetli/wasm-bindgen-action@v0.2.0 # v0.2.0
+        with:
+          version: '0.2.131'
+      - name: Set up frontend tools
+        uses: ./.github/actions/setup-frontend
       - name: Install frontend dependencies
         run: pnpm --dir gui install --frozen-lockfile
       - name: Build the browser-only site
@@ -70,43 +60,55 @@ jobs:
           mkdir --parents gui/src/generated/browser-core
           wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
           pnpm --dir gui run build:browser-only
-      - name: Install Cosign 3.1.7
-        run: |
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/cosign" https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64
-          chmod +x "$RUNNER_TEMP/cosign"
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Install Go 1.27.5
-        run: |
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/go.tar.gz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
-          mkdir --parents "$RUNNER_TEMP/go"
-          tar --extract --gzip --file "$RUNNER_TEMP/go.tar.gz" --directory "$RUNNER_TEMP" go
-          "$RUNNER_TEMP/go/bin/go" -C "$GITHUB_WORKSPACE/tools/release" build -o "$RUNNER_TEMP/release" .
-          echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Install crane 0.22.1
-        run: |
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/crane.tar.gz" https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
-          mkdir --parents "$RUNNER_TEMP/crane"
-          tar --extract --gzip --file "$RUNNER_TEMP/crane.tar.gz" --directory "$RUNNER_TEMP/crane" crane
-          echo "$RUNNER_TEMP/crane" >> "$GITHUB_PATH"
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.1.4 # v4.1.4
+        with:
+          cosign-release: 'v3.1.7'
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Build the release tool
+        run: go -C tools/release build -o "$RUNNER_TEMP/release" .
+      - name: Add the release tool to PATH
+        run: echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Install crane
+        uses: imjasonh/setup-crane@v0.7 # v0.7
+        with:
+          version: v0.22.1
       - name: Log in to GHCR
         if: inputs.registry == 'ghcr.io'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        uses: docker/login-action@v4.8.0 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
       - name: Log in to Docker Hub
         if: inputs.registry == 'docker.io'
-        env:
-          REGISTRY_USERNAME: ${{ secrets.registry_username }}
-          REGISTRY_PASSWORD: ${{ secrets.registry_password }}
-        run: |
-          test -n "$REGISTRY_USERNAME"
-          test -n "$REGISTRY_PASSWORD"
-          printf '%s' "$REGISTRY_PASSWORD" | docker login docker.io --username "$REGISTRY_USERNAME" --password-stdin
+        uses: docker/login-action@v4.8.0 # v4.8.0
+        with:
+          registry: docker.io
+          username: ${{ secrets.registry_username }}
+          password: ${{ secrets.registry_password }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1 # v4.4.1
+        with:
+          driver-opts: image=moby/buildkit:v0.35.2
       - name: Build and publish the multi-architecture image
-        run: |
-          docker buildx create --name kubesmith-browser-only --driver docker-container --driver-opt image=moby/buildkit:v0.35.2
-          docker buildx build --builder kubesmith-browser-only --platform linux/amd64,linux/arm64 --file Dockerfile.browser-only --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/mihalych-pro/kubesmith --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.version="$KUBESMITH_VERSION" --metadata-file metadata.json --output "type=image,name=$IMAGE,push-by-digest=true,push=true,oci-mediatypes=true" .
+        uses: docker/build-push-action@v7.4.0 # v7.4.0
+        with:
+          context: .
+          file: Dockerfile.browser-only
+          platforms: linux/amd64,linux/arm64
+          provenance: false
+          sbom: false
+          labels: |
+            org.opencontainers.image.source=https://github.com/mihalych-pro/kubesmith
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ env.KUBESMITH_VERSION }}
+          metadata-file: metadata.json
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,push=true,oci-mediatypes=true
       - name: Verify the image index
         id: index
         run: |
@@ -130,6 +132,3 @@ jobs:
         env:
           IMAGE_DIGEST: ${{ steps.index.outputs.digest }}
         run: release --provider github --version "$KUBESMITH_VERSION" --revision "$GITHUB_SHA" --digest "$IMAGE_DIGEST" --image "$IMAGE" --tag-prefix browser-only- --workflow-file browser-only-image.yml --allow-unknown-latest image-promote
-      - name: Remove the BuildKit builder
-        if: always()
-        run: docker buildx rm kubesmith-browser-only

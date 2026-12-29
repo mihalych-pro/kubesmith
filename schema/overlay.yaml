@@ -1,0 +1,148 @@
+# Facts about the kubeconfig fields that the client-go Go types do not hold.
+# tools/schemagen merges this file into kubeconfig.openapi.yaml.
+#
+# A path is <Component> or <Component>.<property>. Allowed keys:
+#   required                        on a component: a list of property names.
+#   x-kubesmith-secret: true        the value is a secret. Mask it and keep it out of logs.
+#   x-kubesmith-widget              on a property: bool, enum, file-or-data, kv-list, string-list or text.
+#   x-kubesmith-mutually-exclusive  on a component: groups of properties. Set at most one property of a group.
+#   x-kubesmith-since               on a property: the first Kubernetes version that has the field.
+# The generator stops with an error when a path, a key or a property name is wrong.
+#
+# Sources: k8s.io/client-go v0.38.0, files tools/clientcmd/api/v1/types.go and
+# tools/clientcmd/validation.go.
+# x-kubesmith-since: client-go v0.N.x belongs to Kubernetes v1.N.x. The field is
+# missing in client-go v0.(N-1).0 and in the last patch release of v0.(N-1), and it
+# is present in v0.N.0. Fields that client-go v0.17.0 (the first semver tag) has
+# already get no x-kubesmith-since.
+# Properties that hold a nested component (cluster, user, context, exec,
+# auth-provider, extensions, preferences) and the free-form extension value get no
+# widget: the editor shows their own form.
+
+Config.kind:
+  x-kubesmith-widget: text
+Config.apiVersion:
+  x-kubesmith-widget: text
+Config.current-context:
+  x-kubesmith-widget: text
+
+Preferences.colors:
+  x-kubesmith-widget: bool
+
+Cluster:
+  x-kubesmith-mutually-exclusive:
+    # validation.go lines 247-250: "certificate-authority-data and certificate-authority are both specified".
+    - [certificate-authority, certificate-authority-data]
+Cluster.server:
+  x-kubesmith-widget: text
+Cluster.tls-server-name:
+  x-kubesmith-widget: text
+  # Missing in v0.17.0 and v0.17.17, present in v0.18.0.
+  x-kubesmith-since: v1.18
+Cluster.insecure-skip-tls-verify:
+  x-kubesmith-widget: bool
+Cluster.certificate-authority:
+  x-kubesmith-widget: file-or-data
+Cluster.certificate-authority-data:
+  x-kubesmith-widget: file-or-data
+Cluster.proxy-url:
+  x-kubesmith-widget: text
+  # Missing in v0.18.0 and v0.18.19, present in v0.19.0.
+  x-kubesmith-since: v1.19
+Cluster.disable-compression:
+  x-kubesmith-widget: bool
+  # Missing in v0.25.0 and v0.25.16, present in v0.26.0.
+  x-kubesmith-since: v1.26
+
+AuthInfo:
+  x-kubesmith-mutually-exclusive:
+    # validation.go lines 277-280: "client-cert-data and client-cert are both specified".
+    - [client-certificate, client-certificate-data]
+    # validation.go lines 281-284: "client-key-data and client-key are both specified".
+    - [client-key, client-key-data]
+    # validation.go lines 308-311: "authProvider cannot be provided in combination with an exec plugin".
+    - [exec, auth-provider]
+    # validation.go lines 267-274 and 337-340: token and basic auth (username or password)
+    # are two authentication methods, and only one is allowed. Username and password
+    # belong to one method, so each of them forms a group with token.
+    - [token, username]
+    - [token, password]
+AuthInfo.client-certificate:
+  x-kubesmith-widget: file-or-data
+AuthInfo.client-certificate-data:
+  x-kubesmith-widget: file-or-data
+AuthInfo.client-key:
+  x-kubesmith-widget: file-or-data
+AuthInfo.client-key-data:
+  x-kubesmith-widget: file-or-data
+AuthInfo.token:
+  x-kubesmith-widget: text
+AuthInfo.tokenFile:
+  x-kubesmith-widget: text
+AuthInfo.as:
+  x-kubesmith-widget: text
+AuthInfo.as-uid:
+  x-kubesmith-widget: text
+  # Missing in v0.22.0 and v0.22.17, present in v0.23.0.
+  x-kubesmith-since: v1.23
+AuthInfo.as-groups:
+  x-kubesmith-widget: string-list
+AuthInfo.as-user-extra:
+  x-kubesmith-widget: kv-list
+AuthInfo.username:
+  x-kubesmith-widget: text
+AuthInfo.password:
+  x-kubesmith-widget: text
+
+Context.cluster:
+  x-kubesmith-widget: text
+Context.user:
+  x-kubesmith-widget: text
+Context.namespace:
+  x-kubesmith-widget: text
+
+NamedCluster.name:
+  x-kubesmith-widget: text
+NamedContext.name:
+  x-kubesmith-widget: text
+NamedAuthInfo.name:
+  x-kubesmith-widget: text
+NamedExtension.name:
+  x-kubesmith-widget: text
+
+AuthProviderConfig.name:
+  x-kubesmith-widget: text
+AuthProviderConfig.config:
+  # The provider settings hold credentials, for example the OIDC client secret,
+  # the ID token and the refresh token. types.go line 200 has no datapolicy tag.
+  x-kubesmith-secret: true
+  x-kubesmith-widget: kv-list
+
+ExecConfig.command:
+  x-kubesmith-widget: text
+ExecConfig.args:
+  x-kubesmith-widget: string-list
+ExecConfig.env:
+  x-kubesmith-widget: kv-list
+ExecConfig.apiVersion:
+  x-kubesmith-widget: text
+ExecConfig.installHint:
+  x-kubesmith-widget: text
+  # Missing in v0.18.0 and v0.18.19, present in v0.19.0.
+  x-kubesmith-since: v1.19
+ExecConfig.provideClusterInfo:
+  x-kubesmith-widget: bool
+  # Missing in v0.19.0 and v0.19.16, present in v0.20.0.
+  x-kubesmith-since: v1.20
+ExecConfig.interactiveMode:
+  x-kubesmith-widget: enum
+  # Missing in v0.21.0 and v0.21.14, present in v0.22.0.
+  x-kubesmith-since: v1.22
+
+ExecEnvVar.name:
+  x-kubesmith-widget: text
+ExecEnvVar.value:
+  # Exec plugins often get credentials through the environment.
+  # types.go line 253 has no datapolicy tag.
+  x-kubesmith-secret: true
+  x-kubesmith-widget: text

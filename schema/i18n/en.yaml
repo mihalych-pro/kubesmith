@@ -1,0 +1,768 @@
+# English field help for the kubeconfig schema. This file is the source of
+# the field help; the other languages translate it.
+# Each key is a schema path: <Component>.<property> or
+# <Component>.<property>.enum.<value>, as in schema/kubeconfig.openapi.yaml.
+# Each entry has four non-empty strings: title, hint, description, example.
+# Examples hold fictional data only.
+
+Config.kind:
+  title: Kind
+  hint: Object kind of the file. The value is always Config.
+  description: >
+    The object kind of the kubeconfig document. The only value is `Config`.
+    client-go fills in `Config` when the field is missing, so a file without
+    it still loads. Tools such as `kubectl config` write the field. Keep it
+    to make the file easy to identify.
+  example: Config
+
+Config.apiVersion:
+  title: API version
+  hint: Version of the kubeconfig format. The only version is v1.
+  description: >
+    The version of the kubeconfig format. client-go knows only `v1`. When
+    the field is missing, client-go reads the file as `v1`. Do not confuse
+    this field with `apiVersion` of an exec plugin, which names the
+    `client.authentication.k8s.io` version.
+  example: v1
+
+Config.preferences:
+  title: Preferences
+  hint: Deprecated since Kubernetes v1.34. No Kubernetes component reads it.
+  description: >
+    Old settings for command-line tools. Kubernetes v1.34 deprecated this
+    field in favor of the separate `kuberc` file, and no Kubernetes
+    component uses it. client-go still reads and writes it, so an old file
+    with this field stays valid. Do not add new settings here.
+  example: |
+    preferences: {}
+
+Config.clusters:
+  title: Clusters
+  hint: List of API servers that contexts can use, each with a unique name.
+  description: >
+    The list of clusters. Each entry has a `name` and a `cluster` block with
+    the server address and the TLS settings. A context refers to a cluster
+    by its name. Each name must be unique: client-go stops with an error
+    when two entries have the same name. When `KUBECONFIG` lists more than
+    one file, the first file that defines a name wins, and client-go ignores
+    the entries with that name in later files. Add an entry with
+    `kubectl config set-cluster`.
+  example: |
+    clusters:
+    - name: dev
+      cluster:
+        server: https://dev.example.com:6443
+        certificate-authority: ca.crt
+
+Config.users:
+  title: Users
+  hint: List of credentials that contexts can use, each with a unique name.
+  description: >
+    The list of users (credentials). Each entry has a `name` and a `user`
+    block with one authentication method: a client certificate, a token, an
+    exec plugin, an auth provider or basic auth. A context refers to a user
+    by its name. Each name must be unique. When `KUBECONFIG` lists more than
+    one file, the first file that defines a name wins. This list usually
+    holds secrets, so keep the file private. Add an entry with
+    `kubectl config set-credentials`.
+  example: |
+    users:
+    - name: dev-admin
+      user:
+        client-certificate: admin.crt
+        client-key: admin.key
+
+Config.contexts:
+  title: Contexts
+  hint: List of cluster, user and namespace combinations, each with a unique name.
+  description: >
+    The list of contexts. A context joins a cluster, a user and an optional
+    default namespace under one name. The `cluster` and `user` of a context
+    must name entries that exist in `clusters` and `users`. Each context name
+    must be unique and must not be empty. Add an entry with
+    `kubectl config set-context`.
+  example: |
+    contexts:
+    - name: dev
+      context:
+        cluster: dev
+        user: dev-admin
+        namespace: team-a
+
+Config.current-context:
+  title: Current context
+  hint: Name of the context that tools use when no --context flag is given.
+  description: >
+    The name of the context that clients use by default. The `--context`
+    flag of kubectl overrides it. The value must name a context in
+    `contexts`, or validation fails with "context was not found". When the
+    field is empty and no context is given, client-go selects no cluster and
+    no user and reports "no configuration has been provided". kubectl then
+    falls back to the address `http://localhost:8080` without credentials;
+    inside a pod, client-go uses the in-cluster service account instead. So
+    an empty field rarely gives a clear error. When `KUBECONFIG` lists more
+    than one file, the
+    first file that sets this field wins. Change it with
+    `kubectl config use-context`.
+  example: dev
+
+Config.extensions:
+  title: Extensions
+  hint: Named extra data for other tools. client-go keeps it when it saves.
+  description: >
+    A list of named extensions with extra data for other tools. Kubernetes
+    does not read them, but client-go keeps them when it writes the file.
+    Each extension name must be unique. Use a name that identifies the tool,
+    for example a domain name, to prevent collisions.
+  example: |
+    extensions:
+    - name: example.com/settings
+      extension:
+        theme: dark
+
+Preferences.colors:
+  title: Colors
+  hint: Deprecated. An old switch for colored output that no component reads.
+  description: >
+    An old switch for colored command output. It is part of `preferences`,
+    which Kubernetes v1.34 deprecated. No Kubernetes component reads it.
+    The default is `false`. Do not set it in new files.
+  example: "false"
+
+Preferences.extensions:
+  title: Preferences extensions
+  hint: Deprecated. Named extra data inside the unused preferences block.
+  description: >
+    Named extensions inside `preferences`. The whole `preferences` block is
+    deprecated since Kubernetes v1.34 and no component reads it. client-go
+    keeps the data when it writes the file. Put new tool data in the
+    top-level `extensions` instead.
+  example: |
+    extensions:
+    - name: example.com/legacy
+      extension:
+        mode: compact
+
+NamedCluster.name:
+  title: Cluster name
+  hint: Unique name that contexts use to refer to this cluster.
+  description: >
+    The name of this cluster entry. Contexts refer to the cluster by this
+    name in their `cluster` field. The name must be unique in the list:
+    client-go stops with a "duplicate name" error otherwise. When you rename
+    a cluster, update every context that uses the old name.
+  example: dev
+
+NamedCluster.cluster:
+  title: Cluster settings
+  hint: Server address and TLS settings of this cluster.
+  description: >
+    The connection settings of the cluster: the server address, how to check
+    the server certificate, an optional proxy and extensions. `server` is
+    the only field that a usable cluster needs.
+  example: |
+    cluster:
+      server: https://dev.example.com:6443
+      certificate-authority-data: <base64 PEM data>
+
+Cluster.server:
+  title: Server
+  hint: Address of the Kubernetes API server, for example https://host:6443.
+  description: >
+    The URL of the Kubernetes API server. Use the form `https://host:port`.
+    A cluster without a server fails validation ("no server found for
+    cluster"). Always write the scheme `https://`. client-go applies the
+    credentials and the TLS settings of the kubeconfig only to an `https`
+    address; without a scheme it connects over plain `http` and sends no
+    credentials. A path after the host is a prefix for all
+    requests, which is useful behind a reverse proxy. Set it with
+    `kubectl config set-cluster --server`.
+  example: https://dev.example.com:6443
+
+Cluster.tls-server-name:
+  title: TLS server name
+  hint: Name to check in the server certificate instead of the host of server.
+  description: >
+    The name that the client sends in the TLS handshake (SNI) and expects in
+    the server certificate. When this field is empty, client-go uses the
+    host from `server`. Use it when you connect through an IP address or a
+    tunnel and the certificate holds a different DNS name. Set it with
+    `kubectl config set-cluster --tls-server-name`.
+  example: api.dev.example.internal
+
+Cluster.insecure-skip-tls-verify:
+  title: Skip TLS verification
+  hint: Do not check the server certificate. Insecure; use for tests only.
+  description: >
+    When `true`, the client does not check the server certificate. Anyone
+    between the client and the server can then read and change the traffic,
+    including your credentials. The default is `false`. Use it only for a
+    short test. client-go refuses a cluster that sets this flag together
+    with `certificate-authority` or `certificate-authority-data`; remove the
+    CA or the flag. A better fix is to add the correct CA. Set it with
+    `kubectl config set-cluster --insecure-skip-tls-verify`.
+  example: "false"
+
+Cluster.certificate-authority:
+  title: CA file
+  hint: Path to a PEM file with the CA certificates that sign the server certificate.
+  description: >
+    The path to a PEM file with the certificate authority (CA) certificates
+    that the client uses to check the server certificate. A relative path is
+    relative to the folder of the kubeconfig file. The file must exist and
+    be readable, or validation fails. Set only one of this field and
+    `certificate-authority-data`: when both are set, validation fails and
+    client-go builds no client. When neither is set, client-go uses
+    the CA certificates of the operating system. Set it with
+    `kubectl config set-cluster --certificate-authority`; add
+    `--embed-certs` to store the content in `certificate-authority-data`
+    instead.
+  example: /etc/kubernetes/pki/ca.crt
+
+Cluster.certificate-authority-data:
+  title: CA data
+  hint: Base64-encoded PEM CA certificates in the file. Set this or the CA file, not both.
+  description: >
+    The CA certificates in PEM format, encoded in base64 and stored inside
+    the kubeconfig file. The client uses them to check the server
+    certificate. Set only one of this field and `certificate-authority`:
+    when both are set, validation fails and client-go builds no client. With
+    the data inside, the file works on any machine without extra files. CA
+    certificates are
+    public, but they show which CA you trust. Set it with
+    `kubectl config set-cluster --certificate-authority --embed-certs`.
+  example: <base64 PEM data>
+
+Cluster.proxy-url:
+  title: Proxy URL
+  hint: Proxy for all requests to this cluster. Schemes http, https or socks5.
+  description: >
+    The URL of a proxy for all requests to this cluster. client-go accepts
+    the schemes `http`, `https` and `socks5`; any other scheme fails
+    validation. When this field is empty, client-go uses the `http_proxy`
+    and `https_proxy` environment variables, if they are set. A `socks5`
+    proxy does not support streaming commands such as `exec`, `attach` and
+    port forwarding. A proxy URL can hold a user name and a password; treat
+    such a URL as a secret. Set it with `kubectl config set-cluster
+    --proxy-url`.
+  example: http://proxy.example.internal:3128
+
+Cluster.disable-compression:
+  title: Disable compression
+  hint: Ask the server not to compress responses. Can speed up large lists.
+  description: >
+    When `true`, the client asks the server not to compress responses. This
+    saves the time to compress and decompress data, and it can make large
+    list requests faster on a fast network. On a slow network, it sends
+    more data. The default is `false`.
+  example: "true"
+
+Cluster.extensions:
+  title: Cluster extensions
+  hint: Named extra data for this cluster, for example config for exec plugins.
+  description: >
+    Named extensions for this cluster. Kubernetes reserves the name
+    `client.authentication.k8s.io/exec`: client-go gives its content to the
+    exec plugin of the user as `spec.cluster.config` in the
+    `KUBERNETES_EXEC_INFO` environment variable, but only when the plugin
+    sets `provideClusterInfo: true`. Other tools can store their own data
+    here. Each name must be unique.
+  example: |
+    extensions:
+    - name: client.authentication.k8s.io/exec
+      extension:
+        audience: dev.example.com
+
+NamedAuthInfo.name:
+  title: User name
+  hint: Unique name that contexts use to refer to these credentials.
+  description: >
+    The name of this user entry. Contexts refer to the user by this name in
+    their `user` field. It is a local label only; the cluster does not see
+    it. The name must be unique in the list: client-go stops with a
+    "duplicate name" error otherwise. When you rename a user, update every
+    context that uses the old name.
+  example: dev-admin
+
+NamedAuthInfo.user:
+  title: Credentials
+  hint: How the client proves its identity to the cluster.
+  description: >
+    The credentials of this user. Use one authentication method: a client
+    certificate and key, a bearer token or token file, an exec plugin, an
+    auth provider, or basic auth. Validation reports an error when a user
+    has both a token and basic auth. Impersonation fields (`as`, `as-uid`,
+    `as-groups`, `as-user-extra`) can be added to any method.
+  example: |
+    user:
+      exec:
+        apiVersion: client.authentication.k8s.io/v1
+        command: example-login
+        interactiveMode: IfAvailable
+
+AuthInfo.client-certificate:
+  title: Client certificate file
+  hint: Path to a PEM client certificate for TLS authentication.
+  description: >
+    The path to a PEM file with the client certificate. The client shows
+    this certificate in the TLS handshake to prove its identity. It needs a
+    key too: set `client-key` or `client-key-data`, or validation fails. A
+    relative path is relative to the folder of the kubeconfig file. The file
+    must exist and be readable. Set only one of this field and
+    `client-certificate-data`: when both are set, validation fails and
+    client-go builds no client. When a client certificate is set,
+    client-go does not run an exec plugin. Set it with
+    `kubectl config set-credentials --client-certificate`.
+  example: certs/dev-admin.crt
+
+AuthInfo.client-certificate-data:
+  title: Client certificate data
+  hint: Base64-encoded PEM client certificate. Set this or the file, not both.
+  description: >
+    The client certificate in PEM format, encoded in base64 and stored
+    inside the kubeconfig file. Set only one of this field and
+    `client-certificate`: when both are set, validation fails and client-go
+    builds no client. It needs a key in `client-key-data` or `client-key`.
+    Set it with
+    `kubectl config set-credentials --client-certificate --embed-certs`.
+  example: <base64 PEM data>
+
+AuthInfo.client-key:
+  title: Client key file
+  hint: Path to the PEM private key of the client certificate.
+  description: >
+    The path to a PEM file with the private key that belongs to the client
+    certificate. A relative path is relative to the folder of the
+    kubeconfig file. The file must exist and be readable. Set only one of
+    this field and `client-key-data`: when both are set, validation fails
+    and client-go builds no client. Anyone with this key can
+    act as this user, so restrict access to the file. Set it with
+    `kubectl config set-credentials --client-key`.
+  example: certs/dev-admin.key
+
+AuthInfo.client-key-data:
+  title: Client key data
+  hint: Base64-encoded PEM private key. Secret. Set this or the key file, not both.
+  description: >
+    The private key of the client certificate in PEM format, encoded in
+    base64 and stored inside the kubeconfig file. This is a secret: anyone
+    who can read it can act as this user. kubesmith masks it by default.
+    Set only one of this field and `client-key`: when both are set,
+    validation fails and client-go builds no client. Prefer a key file with
+    strict permissions or an exec plugin when you share the kubeconfig.
+  example: <base64 PEM data>
+
+AuthInfo.token:
+  title: Bearer token
+  hint: Bearer token sent with each request. Secret.
+  description: >
+    A bearer token that the client sends in the `Authorization` header of
+    each request. This is a secret: anyone with it can act as this user.
+    kubesmith masks it by default. Do not combine it with `username` and
+    `password`: validation reports more than one authentication method, and
+    client-go refuses to build a client. When `tokenFile` is set too, the
+    content of the file wins from the first request; client-go uses this
+    token only while it cannot read the file. When a
+    token is set, client-go does not run an exec plugin. Set it with
+    `kubectl config set-credentials --token`.
+  example: REDACTED-EXAMPLE-TOKEN
+
+AuthInfo.tokenFile:
+  title: Token file
+  hint: Path to a file with a bearer token. client-go reads it again every minute.
+  description: >
+    The path to a file that holds a bearer token. client-go reads the file
+    again about once a minute, so it picks up a rotated token without a
+    restart. The last value that client-go read from the file wins over
+    `token`, from the first request on. client-go uses `token` only while it
+    cannot read the file. When only this field is set, the file must be
+    readable at start, or client-go builds no client. A relative path is
+    relative to the folder of the kubeconfig file. Note the camelCase key:
+    it is `tokenFile`, not `token-file`.
+  example: /var/run/secrets/example/token
+
+AuthInfo.as:
+  title: Impersonate user
+  hint: User name to act as. Your own identity must have the impersonate permission.
+  description: >
+    The user name to impersonate. client-go authenticates with your own
+    credentials and sends this name in the `Impersonate-User` header. The
+    cluster then handles each request as this user. Your own identity needs
+    permission to impersonate users (RBAC verb `impersonate`). It is the
+    same as the kubectl flag `--as`. `as-uid`, `as-groups` and `as-user-extra` work only together with
+    this field.
+  example: jane@example.com
+
+AuthInfo.as-uid:
+  title: Impersonate UID
+  hint: UID to act as. Needs the as field.
+  description: >
+    The user ID (UID) to impersonate. client-go sends it in the
+    `Impersonate-Uid` header. It needs `as`: validation fails when `as-uid`
+    is set without `as`. Your own identity needs the RBAC verb `impersonate`
+    for UIDs. It is the same as the kubectl flag `--as-uid`.
+  example: 0b6e8c2a-0000-4000-8000-000000000001
+
+AuthInfo.as-groups:
+  title: Impersonate groups
+  hint: Groups to act as. Needs the as field.
+  description: >
+    The groups to impersonate. client-go sends one `Impersonate-Group`
+    header per group. It needs `as`: validation fails when groups are set
+    without `as`. Your own identity needs the RBAC verb `impersonate` for
+    groups. It is the same as the kubectl flag `--as-group`.
+  example: |
+    as-groups:
+    - developers
+    - example:viewers
+
+AuthInfo.as-user-extra:
+  title: Impersonate extra
+  hint: Extra user attributes to act as, a map of string lists. Needs the as field.
+  description: >
+    Extra attributes of the impersonated user, as a map from a key to a list
+    of strings. client-go sends each key in an `Impersonate-Extra-<key>`
+    header. It needs `as`: validation fails when extra attributes are set
+    without `as`. Your own identity needs the RBAC verb `impersonate` for
+    extra attributes. It is the same as the kubectl flag `--as-user-extra`.
+  example: |
+    as-user-extra:
+      scopes:
+      - view
+      - example.com/reports
+
+AuthInfo.username:
+  title: Basic auth user name
+  hint: User name for HTTP basic auth. kube-apiserver no longer supports it.
+  description: >
+    The user name for HTTP basic authentication. client-go still sends it,
+    but kube-apiserver removed its basic auth support (`--basic-auth-file`)
+    in Kubernetes v1.19. It works only when an authenticating proxy in front
+    of the cluster accepts it. Do not combine it with `token`: validation
+    reports more than one authentication method. Prefer a client
+    certificate, a token or an exec plugin. Set it with
+    `kubectl config set-credentials --username`.
+  example: jane
+
+AuthInfo.password:
+  title: Basic auth password
+  hint: Password for HTTP basic auth. Secret. kube-apiserver no longer supports it.
+  description: >
+    The password for HTTP basic authentication. This is a secret, stored as
+    plain text in the file. kubesmith masks it by default. kube-apiserver
+    removed its basic auth support in Kubernetes v1.19, so the password
+    works only with an authenticating proxy that accepts it. Do not combine
+    it with `token`. Set it with `kubectl config set-credentials --password`.
+  example: REDACTED-EXAMPLE-PASSWORD
+
+AuthInfo.auth-provider:
+  title: Auth provider
+  hint: Legacy built-in login plugin. Only oidc remains; prefer exec.
+  description: >
+    A built-in authentication plugin of client-go, selected by `name`. Only
+    `oidc` still works. client-go and kubectl removed the `gcp` and `azure`
+    providers in Kubernetes v1.26; they now fail with an error that names
+    the replacement exec plugins (`gke-gcloud-auth-plugin`, `kubelogin`).
+    Prefer an exec plugin for new setups. A user cannot have both
+    `auth-provider` and `exec`. The `oidc` provider writes refreshed tokens
+    back into the kubeconfig file. Set it with
+    `kubectl config set-credentials --auth-provider --auth-provider-arg`.
+  example: |
+    auth-provider:
+      name: oidc
+      config:
+        idp-issuer-url: https://login.example.com
+        client-id: kubernetes
+        id-token: REDACTED-EXAMPLE-TOKEN
+
+AuthInfo.exec:
+  title: Exec plugin
+  hint: Command that prints credentials. The recommended way for cloud logins.
+  description: >
+    An external command (credential plugin) that client-go runs to get
+    credentials. The command prints an `ExecCredential` object with a token
+    or a client certificate. Cloud providers ship such plugins. A user
+    cannot have both `exec` and `auth-provider`. `command`, `apiVersion` and,
+    for version `v1`, `interactiveMode` are required. client-go skips the
+    plugin when the user also has a token, basic auth or a client
+    certificate. A plugin runs with your permissions, so use kubeconfig
+    files from trusted sources only. Set it with
+    `kubectl config set-credentials --exec-command --exec-api-version`.
+  example: |
+    exec:
+      apiVersion: client.authentication.k8s.io/v1
+      command: example-login
+      args:
+      - get-token
+      interactiveMode: IfAvailable
+
+AuthInfo.extensions:
+  title: User extensions
+  hint: Named extra data for this user. client-go keeps it when it saves.
+  description: >
+    Named extensions for this user. Kubernetes does not read them, but
+    client-go keeps them when it writes the file. Each name must be unique.
+    Do not store secrets here.
+  example: |
+    extensions:
+    - name: example.com/owner
+      extension:
+        team: platform
+
+AuthProviderConfig.name:
+  title: Provider name
+  hint: Name of the built-in provider. Only oidc still works.
+  description: >
+    The name of the built-in auth provider. client-go registers `oidc`,
+    `gcp` and `azure`, but `gcp` and `azure` only return an error since
+    Kubernetes v1.26. Any other name fails with "no Auth Provider found".
+  example: oidc
+
+AuthProviderConfig.config:
+  title: Provider settings
+  hint: Key-value settings of the provider. Often holds secrets and tokens.
+  description: >
+    A map of string settings for the provider. For `oidc` the keys are
+    `idp-issuer-url` (required), `client-id` (required), `client-secret`,
+    `idp-certificate-authority`, `idp-certificate-authority-data`,
+    `id-token` and `refresh-token`. The `oidc` provider refreshes the tokens
+    and writes the new `id-token` and `refresh-token` back into this map.
+    Several values are secrets, so kubesmith masks the whole map by default.
+  example: |
+    config:
+      idp-issuer-url: https://login.example.com
+      client-id: kubernetes
+      client-secret: REDACTED-EXAMPLE-SECRET
+      refresh-token: REDACTED-EXAMPLE-TOKEN
+
+ExecConfig.command:
+  title: Command
+  hint: Program to run. A name is searched in PATH; a path is relative to the file.
+  description: >
+    The program that client-go runs to get credentials. Required. A plain
+    name without a path separator is searched in `PATH`. A path that
+    contains a separator and is relative is relative to the folder of the
+    kubeconfig file. Put arguments in `args`, not here. Set it with
+    `kubectl config set-credentials --exec-command`.
+  example: example-login
+
+ExecConfig.args:
+  title: Arguments
+  hint: Arguments for the command, one list item per argument.
+  description: >
+    The arguments that client-go passes to the command. Each list item is
+    one argument; client-go does not split items at spaces and does not use
+    a shell. Do not put secrets in arguments: other users of the machine can
+    see process arguments. Set it with
+    `kubectl config set-credentials --exec-arg`.
+  example: |
+    args:
+    - get-token
+    - --cluster=dev
+
+ExecConfig.env:
+  title: Environment
+  hint: Extra environment variables for the command. Values can be secret.
+  description: >
+    Extra environment variables for the command. The plugin gets the
+    environment of the program that runs it plus these variables, and
+    client-go also sets `KUBERNETES_EXEC_INFO`. A variable here replaces a host variable with
+    the same name. Each variable needs a non-empty `name`. Values are stored
+    as plain text in the file, so kubesmith masks them by default. Set it
+    with `kubectl config set-credentials --exec-env`.
+  example: |
+    env:
+    - name: EXAMPLE_PROFILE
+      value: dev
+
+ExecConfig.apiVersion:
+  title: Plugin API version
+  hint: ExecCredential version, v1 or v1beta1 of client.authentication.k8s.io.
+  description: >
+    The version of the `ExecCredential` object that client-go sends to the
+    plugin and expects back. Required. client-go accepts
+    `client.authentication.k8s.io/v1` and
+    `client.authentication.k8s.io/v1beta1`; it rejects `v1alpha1` and any
+    other value. The plugin must answer in the same version. With `v1`,
+    `interactiveMode` is required. Set it with
+    `kubectl config set-credentials --exec-api-version`.
+  example: client.authentication.k8s.io/v1
+
+ExecConfig.installHint:
+  title: Install hint
+  hint: Text shown when the command is not found, for example how to install it.
+  description: >
+    A text that client-go shows when it cannot find the command. Use it to
+    tell the user how to install the plugin. client-go removes terminal
+    escape codes from the text before it shows it. Optional.
+  example: Install example-login from https://downloads.example.com/example-login.
+
+ExecConfig.provideClusterInfo:
+  title: Provide cluster info
+  hint: Send the cluster address, CA and exec extension to the plugin.
+  description: >
+    When `true`, client-go gives the plugin the cluster information in the
+    `KUBERNETES_EXEC_INFO` environment variable: the server address, the TLS
+    settings with the CA data, and the content of the cluster extension
+    `client.authentication.k8s.io/exec`. The CA data can be large. The
+    default is `false`. Turn it on only when the plugin needs it. Set it
+    with `kubectl config set-credentials --exec-provide-cluster-info`.
+  example: "true"
+
+ExecConfig.interactiveMode:
+  title: Interactive mode
+  hint: Whether the plugin uses standard input. Required for apiVersion v1.
+  description: >
+    How the plugin uses standard input: `Never`, `IfAvailable` or `Always`.
+    With `client.authentication.k8s.io/v1` the field is required, and
+    validation fails when it is empty. With `v1beta1`, client-go uses
+    `IfAvailable` when the field is empty. Choose `Never` for plugins that
+    must work in scripts and CI, where no terminal exists. Set it with
+    `kubectl config set-credentials --exec-interactive-mode`.
+  example: IfAvailable
+
+ExecConfig.interactiveMode.enum.Never:
+  title: Never
+  hint: The plugin never reads standard input. It runs in any environment.
+  description: >
+    The plugin never needs standard input. client-go runs it whether a
+    terminal is available or not, and never connects standard input to it.
+    Use it for plugins that get credentials without a prompt.
+  example: Never
+
+ExecConfig.interactiveMode.enum.IfAvailable:
+  title: If available
+  hint: The plugin uses standard input when a terminal exists, else runs without it.
+  description: >
+    The plugin uses standard input when it is available, but also works
+    without it. client-go always runs the plugin and connects standard input
+    only when it is a terminal. This is the default for `v1beta1` when the
+    field is empty.
+  example: IfAvailable
+
+ExecConfig.interactiveMode.enum.Always:
+  title: Always
+  hint: The plugin needs a terminal. It fails when standard input is not one.
+  description: >
+    The plugin needs standard input, for example to ask for a password or a
+    one-time code. client-go runs it only when standard input is a terminal.
+    Otherwise client-go stops with an error and does not run the plugin.
+    Do not use it for scripts and CI.
+  example: Always
+
+ExecEnvVar.name:
+  title: Variable name
+  hint: Name of the environment variable. Must not be empty.
+  description: >
+    The name of the environment variable for the plugin. It must not be
+    empty, or validation fails. A name that exists in the host environment
+    gets the value from this entry.
+  example: EXAMPLE_PROFILE
+
+ExecEnvVar.value:
+  title: Variable value
+  hint: Value of the environment variable. Stored as plain text; masked by default.
+  description: >
+    The value of the environment variable. It is stored as plain text in the
+    kubeconfig file. Plugins often get API keys or passwords this way, so
+    kubesmith treats every value as a secret and masks it by default.
+  example: dev
+
+NamedContext.name:
+  title: Context name
+  hint: Unique name of this context, used by current-context and --context.
+  description: >
+    The name of this context. `current-context` and the kubectl flag
+    `--context` select a context by this name. The name must not be empty
+    and must be unique in the list. When you rename a context, update
+    `current-context` if it uses the old name.
+  example: dev
+
+NamedContext.context:
+  title: Context settings
+  hint: The cluster, user and default namespace of this context.
+  description: >
+    The settings of the context: the names of a cluster and a user, and an
+    optional default namespace. Both names must exist in `clusters` and
+    `users`.
+  example: |
+    context:
+      cluster: dev
+      user: dev-admin
+      namespace: team-a
+
+Context.cluster:
+  title: Cluster
+  hint: Name of a cluster from the clusters list.
+  description: >
+    The name of the cluster that this context uses. It must not be empty and
+    must match the `name` of an entry in `clusters`, or validation fails.
+    Set it with `kubectl config set-context --cluster`.
+  example: dev
+
+Context.user:
+  title: User
+  hint: Name of a user from the users list.
+  description: >
+    The name of the user (credentials) that this context uses. It must not
+    be empty and must match the `name` of an entry in `users`, or validation
+    fails. Set it with `kubectl config set-context --user`.
+  example: dev-admin
+
+Context.namespace:
+  title: Namespace
+  hint: Default namespace for commands. Empty means default.
+  description: >
+    The namespace that clients use when a command names no namespace. When
+    the field is empty, clients use `default`. The value must be a valid
+    namespace name, or validation fails: a DNS-1123 label of at most 63
+    characters with lowercase letters, digits and `-`, which starts and ends
+    with a letter or a digit. client-go does not check that
+    the namespace exists in the cluster. Set it with
+    `kubectl config set-context --current --namespace`.
+  example: team-a
+
+Context.extensions:
+  title: Context extensions
+  hint: Named extra data for this context. client-go keeps it when it saves.
+  description: >
+    Named extensions for this context. Kubernetes does not read them, but
+    client-go keeps them when it writes the file. Each name must be unique.
+  example: |
+    extensions:
+    - name: example.com/labels
+      extension:
+        environment: development
+
+NamedExtension.name:
+  title: Extension name
+  hint: Unique name of the extension, for example a domain of the owning tool.
+  description: >
+    The name of the extension. It must be unique in its list: client-go
+    stops with a "duplicate name" error otherwise. Use a name that
+    identifies the tool, for example a domain name. In a cluster, the name
+    `client.authentication.k8s.io/exec` is reserved for exec plugin
+    configuration.
+  example: example.com/settings
+
+NamedExtension.extension:
+  title: Extension data
+  hint: Any data of the extension. Kubernetes keeps it as it is.
+  description: >
+    The data of the extension. It can be any YAML value; usually it is an
+    object. Kubernetes does not check or change it, and client-go keeps it
+    when it writes the file. Do not store secrets here.
+  example: |
+    extension:
+      theme: dark
+      refresh: 30s
+
+Cluster.min-connection-pool-size:
+  title: Minimum connection pool size
+  hint: Minimum number of independent transports for requests to this cluster.
+  description: >
+    The minimum number of independent transports that client-go keeps for
+    requests to this cluster. Values 0 and 1 use the default single shared
+    transport. Values from 2 through 100 enable a pool. The setting is ignored
+    when the ClientsAllowConnectionPool feature gate is disabled.
+  example: "2"

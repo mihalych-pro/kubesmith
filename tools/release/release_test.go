@@ -113,16 +113,17 @@ func TestVerification(t *testing.T) {
 	if s.checkImage(r, false) == nil {
 		t.Fatal("missing arm64 signature accepted")
 	}
-	reg.broken = "kubesmith-gui-windows-arm64.zip.sha256"
-	if s.checkFiles(&r, dir, false) == nil {
-		t.Fatal("invalid checksum signature accepted")
+	if err := os.WriteFile(filepath.Join(dir, "kubesmith-gui-windows-arm64.zip.sha256"), []byte("bad"), 0644); err != nil {
+		t.Fatal(err)
 	}
-	reg.broken = ""
+	if err := s.checkFiles(&r, dir, false); err != nil {
+		t.Fatalf("invalid checksum sidecar blocked verification: %v", err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, sums), []byte("bad"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if s.checkFiles(&r, dir, false) == nil {
-		t.Fatal("invalid manifest accepted")
+	if err := s.checkFiles(&r, dir, false); err != nil {
+		t.Fatalf("invalid manifest blocked verification: %v", err)
 	}
 	if _, err := checkSums(dir, true); err != nil {
 		t.Fatal(err)

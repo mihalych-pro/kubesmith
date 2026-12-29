@@ -110,16 +110,23 @@ impl DiskVersion {
 
 // Both paths have resolved parents. A missing file has no canonical basename.
 fn same_destination(saved: &Path, target: &Path) -> bool {
-    let mut same = saved == target;
-    #[cfg(any(target_os = "macos", windows))]
-    if !same
-        && saved.parent() == target.parent()
+    saved == target || same_destination_alias(saved, target)
+}
+
+#[cfg(any(target_os = "macos", windows))]
+fn same_destination_alias(saved: &Path, target: &Path) -> bool {
+    if saved.parent() == target.parent()
         && let (Some(a), Some(b)) = (saved.file_name(), target.file_name())
     {
         use super::admission::reservation_key;
-        same = reservation_key(a.into()) == reservation_key(b.into()) && !target.exists();
+        return reservation_key(a.into()) == reservation_key(b.into()) && !target.exists();
     }
-    same
+    false
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
+fn same_destination_alias(_saved: &Path, _target: &Path) -> bool {
+    false
 }
 
 impl Document {

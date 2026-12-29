@@ -62,12 +62,12 @@ jobs:
             binary: kubesmith
             platform: linux
             architecture: arm64
-          - os: macos-15
+          - os: macos-26
             target: aarch64-apple-darwin
             binary: kubesmith
             platform: macos
             architecture: arm64
-          - os: macos-15-intel
+          - os: macos-26-intel
             target: x86_64-apple-darwin
             binary: kubesmith
             platform: macos

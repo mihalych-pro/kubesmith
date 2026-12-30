@@ -103,10 +103,11 @@ impl TerminalEffects for RecordingTerminal {
             terminal.draw(|frame| screen.draw(frame, shell)).unwrap();
             let buffer = terminal.backend().buffer();
             let text = visible_text(buffer, buffer.area);
-            if text.contains("Settings · General") && !text.contains("Saving settings") {
-                if let Some(ready) = &self.settings_ready {
-                    ready.store(true, Ordering::Release);
-                }
+            if text.contains("Settings · General")
+                && !text.contains("Saving settings")
+                && let Some(ready) = &self.settings_ready
+            {
+                ready.store(true, Ordering::Release);
             }
             self.frames.push(text);
         }

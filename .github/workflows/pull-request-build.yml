@@ -74,6 +74,8 @@ jobs:
           mkdir --parents gui/src/generated/browser-core
           wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
       - name: Build the browser-only site
+        env:
+          KUBESMITH_VERSION: 0.0.0-pr.${{ github.event.pull_request.number }}
         run: pnpm --dir gui run build:browser-only
       - uses: actions/upload-artifact@v7.0.2 # v7.0.2
         with:

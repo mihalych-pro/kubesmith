@@ -69,7 +69,7 @@ request-browser-only-site:
     - wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
     - pnpm --dir gui run build:browser-only
   artifacts:
-    paths: [gui/dist/browser-only/]
+    paths: [dist/browser-only/]
     expire_in: 7 days
 
 request-server-image:

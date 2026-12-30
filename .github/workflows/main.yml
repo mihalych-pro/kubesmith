@@ -27,6 +27,7 @@ jobs:
           - kubesmith-core
           - kubesmith-app
           - kubesmith-browser-core
+          - kubesmith-texts-check
           - kubesmith-web
           - kubesmith-tui
     steps:

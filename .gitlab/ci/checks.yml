@@ -86,10 +86,19 @@ no-gui-rule:
 test:
   stage: test
   extends: [.rust-cache, .on-main, .non-root-user]
+  timeout: 10 minutes
+  parallel:
+    matrix:
+      - PACKAGE:
+          - kubesmith-core
+          - kubesmith-app
+          - kubesmith-browser-core
+          - kubesmith-texts-check
+          - kubesmith-web
+          - kubesmith-tui
   script:
     - rustup toolchain install
-    - cargo build --workspace --locked
-    - cargo test --workspace --locked
+    - cargo test --package "$PACKAGE" --locked -- --test-threads=1
 
 release-test:
   stage: test

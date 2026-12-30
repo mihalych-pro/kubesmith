@@ -6,17 +6,23 @@ The browser-only editor uses the shared Kubesmith shell and keeps kubeconfig doc
 
 Run `task gui-browser-only-build` to write the site and `SHA256SUMS` to `dist/browser-only/`. Run `task browser-only-test` for the local transport and vault checks. Build the unprivileged static image with `task browser-only-docker-build`.
 
+## Open and edit files
+
+Select **Add → Open file** or drop one or more files into the editor. Review the list and confirm. Select a file to edit its servers, users, contexts or YAML. **Linker** shows the relationships in that file. **Problems** lists its errors and warnings. You can undo and redo applied changes. The original file on disk stays unchanged.
+
 ## Browser storage
 
-Documents stay in memory by default. Enable the browser vault only when you want persistence. The vault encrypts records with Web Crypto before writing them to IndexedDB. The passphrase and key remain in memory. Losing the passphrase means the local records cannot be unlocked.
+Documents stay in memory by default. In **Settings**, enter a passphrase and select **Save locally**. Kubesmith encrypts all open files and the applied settings with Web Crypto and writes one snapshot to IndexedDB. To update the snapshot, save again and confirm that you want to replace it. Undo history and unapplied edits are excluded.
 
-## Settings and export
+To restore your files, open an empty workspace in the same browser profile at the same site. Enter the passphrase and select **Unlock**. You cannot recover the snapshot if you lose the passphrase. **Lock** clears the key. Open documents remain visible until you remove them or close the tab. **Delete local data** removes the saved snapshot.
 
-Use **Import settings** and **Export settings** for YAML or TOML settings. These operations do not include kubeconfig data.
+## Settings and download
 
-Select **Download with secrets** to save the complete active kubeconfig. Read the warning and confirm the download. The browser saves the file locally without sending it to a server. The file can contain tokens, passwords and private keys. Protect it like a password.
+**Import settings** reads a browser settings file in YAML or TOML format. **Export settings** downloads your applied settings and font preferences as YAML. The file contains no kubeconfig data.
 
-![Warning before a download with secrets](images/browser-download.png)
+Select **Download**, set the file name and review the validation results. By default the copy includes secrets. It can contain tokens, passwords and private keys. To share a copy, select **Remove secrets (for sharing)**. Check the copy for other sensitive data before you share it. The active document keeps its original values.
+
+![Download options for the active file](images/browser-download.png)
 
 ## Static image
 

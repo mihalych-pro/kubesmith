@@ -1,104 +1,115 @@
+import type { LanguageDto } from "@bindings/LanguageDto";
 import type { SettingsEditorResponseDto } from "@bindings/SettingsEditorResponseDto";
-import type { SettingsEditorDto } from "@bindings/SettingsEditorDto";
-import type { SettingsEditorSetting } from "@bindings/SettingsEditorSetting";
-import type { SettingsKeyDto } from "@bindings/SettingsKeyDto";
-import type { SettingsValueDto } from "@bindings/SettingsValueDto";
+import type { BrowserCore, StoredDocument } from "./browser-core";
+import { BrowserVault, BrowserVaultError, formatBrowserSettings, parseBrowserSettings, type BrowserSettings } from "./browser-vault";
 import type { SettingsEditor } from "./settings-commands";
-import { BrowserVault, formatBrowserSettings, parseBrowserSettings, type BrowserSettings } from "./browser-vault";
 
-const origin = { kind: "built-in" } as never;
-function setting<T>(value: T): SettingsEditorSetting<T> { return { value, origin, overridden: false }; }
-function defaults(): SettingsEditorDto {
-  return {
-    language: setting("system"), theme: setting("system"), darkScheme: setting("kubesmith-dark"), lightScheme: setting("kubesmith-light"),
-    tuiSchemeSource: setting("terminal"), tuiScheme: setting("tokyo-night"), tuiColorDepth: setting("auto"), schemes: [],
-    sourceFiles: setting([]), sourceFolders: setting([]), recentSources: setting([]), maxDepth: setting(8), ignore: setting([]),
-    backupPatterns: setting([]), backup: setting(false), readOnly: setting(false), secretArgPatterns: setting({ patterns: [], builtIn: true }),
-    secretEnvPatterns: setting({ patterns: [], builtIn: true }), problems: [],
-  };
+function settingsToml(values: BrowserSettings) {
+  if (values.settingsToml !== undefined) {
+    if (typeof values.settingsToml !== "string") throw new BrowserVaultError("invalid");
+    return values.settingsToml;
+  }
+  // Read the flat language and theme fields from the first browser vault format.
+  const { language = "system", theme = "system" } = values;
+  if (typeof language !== "string" || typeof theme !== "string") throw new BrowserVaultError("invalid");
+  return `[general]\nlanguage = ${JSON.stringify(language)}\n[appearance]\nmode = ${JSON.stringify(theme)}\n`;
 }
 
-function applyValue(settings: SettingsEditorDto, key: SettingsKeyDto, value: SettingsValueDto): void {
-  const map: Record<string, keyof SettingsEditorDto> = {
-    language: "language", "theme-mode": "theme", "dark-scheme": "darkScheme", "light-scheme": "lightScheme",
-    "tui-scheme-source": "tuiSchemeSource", "tui-scheme": "tuiScheme", "tui-color-depth": "tuiColorDepth",
-    "source-files": "sourceFiles", "source-folders": "sourceFolders", "recent-sources": "recentSources", "max-depth": "maxDepth",
-    ignore: "ignore", "backup-patterns": "backupPatterns", "backup-before-first-write": "backup", "read-only": "readOnly",
-    "secret-arg-patterns": "secretArgPatterns", "secret-env-patterns": "secretEnvPatterns",
-  };
-  const field = map[key];
-  if (!field) return;
-  const next = value.kind === "language" || value.kind === "theme" || value.kind === "scheme" || value.kind === "scheme-source" || value.kind === "color-depth" || value.kind === "bool" || value.kind === "count" || value.kind === "list"
-    ? value.value : undefined;
-  if (next !== undefined) (settings[field] as { value: unknown }).value = next;
+function validFont(family: string, size: number) {
+  return typeof family === "string" && family.trim().length > 0 && Number.isFinite(size) && size >= 8 && size <= 40;
 }
 
-/** Provides settings in browser-only mode without a server or host file. */
-export function createBrowserSettingsEditor(vault = new BrowserVault()): SettingsEditor & {
-  readonly browserOnly: true;
-  exportSettings(format: "yaml" | "toml"): string;
-  importSettings(text: string, format: "yaml" | "toml"): Promise<void>;
-  persist(passphrase: string): Promise<void>;
-  unlock(passphrase: string): Promise<void>;
-  lock(): void;
-  deleteVault(): Promise<void>;
-  fontSettings(): { family: string; size: number };
-  setFontSettings(family: string, size: number): void;
-} {
-  const settings = defaults();
-  const languageListeners = new Set<() => void>();
+export function createBrowserSettingsEditor(core: BrowserCore, commands: SettingsEditor, vault = new BrowserVault()) {
+  const listeners = new Set<() => void>();
+  let language: LanguageDto = "system";
   let fontFamily = "system-ui";
   let fontSize = 14;
-  let revision = 0;
-  const response = (): SettingsEditorResponseDto => ({ revision: String(revision), settings, changes: [], preview: null });
-  const editor: SettingsEditor & { readonly browserOnly: true; exportSettings(format: "yaml" | "toml"): string; importSettings(text: string, format: "yaml" | "toml"): Promise<void>; persist(passphrase: string): Promise<void>; unlock(passphrase: string): Promise<void>; lock(): void; deleteVault(): Promise<void>; fontSettings(): { family: string; size: number }; setFontSettings(family: string, size: number): void } = {
-    browserOnly: true,
+
+  function publish(response: SettingsEditorResponseDto) {
+    const draft = response.changes.find(({ key }) => key === "language")?.after;
+    const next = draft?.kind === "language" ? draft.value : response.settings.language.value;
+    if (language !== next) {
+      language = next;
+      listeners.forEach((notify) => notify());
+    }
+    return response;
+  }
+
+  function setFontSettings(family: string, size: number) {
+    if (!validFont(family, size)) return;
+    fontFamily = family;
+    fontSize = size;
+    document.documentElement.style.setProperty("--workspace-font-family", family);
+    document.documentElement.style.setProperty("--workspace-font-size", `${size}px`);
+  }
+
+  async function restore(settings: BrowserSettings, documents: StoredDocument[]) {
+    const { fontFamily: family = fontFamily, fontSize: size = fontSize } = settings;
+    if (!validFont(family, size) || !Array.isArray(documents) ||
+        documents.some((item) => typeof item?.name !== "string" || typeof item.text !== "string")) {
+      throw new BrowserVaultError("invalid");
+    }
+    const response = await core.restore(settingsToml(settings), documents);
+    setFontSettings(family, size);
+    publish(response);
+  }
+
+  const editor: SettingsEditor = {
     browserLanguage: {
       subscribe(listener) {
-        languageListeners.add(listener);
+        listeners.add(listener);
         window.addEventListener("languagechange", listener);
         return () => {
-          languageListeners.delete(listener);
+          listeners.delete(listener);
           window.removeEventListener("languagechange", listener);
         };
       },
       getSnapshot() {
-        const language = settings.language.value;
         return language === "system" ? navigator.language.split("-")[0].toLowerCase() : language;
       },
     },
-    detail: () => Promise.resolve(response()),
-    set: (args) => {
-      applyValue(settings, args.key, args.value);
-      revision += 1;
-      if (args.key === "language") languageListeners.forEach((notify) => notify());
-      return Promise.resolve(response());
+    detail: () => commands.detail().then(publish),
+    set: (args) => commands.set(args).then(publish),
+    reset: (args) => commands.reset(args).then(publish),
+    revert: (args) => commands.revert(args).then(publish),
+    preview: (args) => commands.preview(args).then(publish),
+    apply: (args) => commands.apply(args).then(publish),
+    cancel: (args) => commands.cancel(args).then(publish),
+    reload: (args) => commands.reload(args).then(publish),
+  };
+  return {
+    ...editor,
+    browserOnly: true as const,
+    fontSettings: () => ({ family: fontFamily, size: fontSize }),
+    setFontSettings,
+    exportSettings(format: "yaml" | "toml") {
+      return formatBrowserSettings({ settingsToml: core.settingsToml(), fontFamily, fontSize }, format);
     },
-    reset: () => Promise.resolve(response()), revert: () => Promise.resolve(response()), preview: () => Promise.resolve(response()), apply: () => Promise.resolve(response()), cancel: () => Promise.resolve(response()), reload: () => Promise.resolve(response()),
-    exportSettings: (format) => formatBrowserSettings({ language: settings.language.value, theme: settings.theme.value, fontFamily, fontSize }, format),
-    importSettings: async (text, format) => {
-      const values: BrowserSettings = parseBrowserSettings(text, format);
-      if (typeof values.language === "string" && ["system", "en", "ru", "es", "de", "zh"].includes(values.language)) {
-        applyValue(settings, "language", { kind: "language", value: values.language as never });
+    async importSettings(text: string, format: "yaml" | "toml") {
+      const values = parseBrowserSettings(text, format);
+      if (!["language", "theme", "fontFamily", "fontSize", "settingsToml"].some((key) => Object.hasOwn(values, key))) {
+        throw new BrowserVaultError("invalid");
       }
-      if (typeof values.theme === "string" && ["system", "light", "dark"].includes(values.theme)) {
-        applyValue(settings, "theme-mode", { kind: "theme", value: values.theme as never });
-      }
-      if (typeof values.fontFamily === "string" && values.fontFamily.length > 0) fontFamily = values.fontFamily;
-      if (typeof values.fontSize === "number" && values.fontSize >= 8 && values.fontSize <= 40) fontSize = values.fontSize;
-      revision += 1;
-      languageListeners.forEach((notify) => notify());
-      await Promise.resolve();
+      await restore(values, []);
     },
-    persist: (passphrase) => vault.save({ settings: { language: settings.language.value, theme: settings.theme.value, fontFamily, fontSize } }, passphrase),
-    unlock: async (passphrase) => {
-      const value = await vault.unlock(passphrase) as { settings?: BrowserSettings };
-      await editor.importSettings(formatBrowserSettings(value.settings ?? {}, "toml"), "toml");
+    hasSavedVault: () => vault.hasRecord(),
+    async persist(passphrase: string) {
+      if (!passphrase) throw new BrowserVaultError("invalid");
+      const { settingsToml, documents } = await core.dump();
+      await vault.save({ settings: { settingsToml, fontFamily, fontSize }, documents }, passphrase);
+    },
+    async unlock(passphrase: string) {
+      try {
+        const value = await vault.unlock(passphrase) as { settings?: BrowserSettings; documents?: StoredDocument[] };
+        if (!value?.settings) throw new BrowserVaultError("invalid");
+        await restore(value.settings, value.documents ?? []);
+      } catch (error) {
+        vault.lock();
+        if (error instanceof BrowserVaultError) throw error;
+        throw new BrowserVaultError("invalid");
+      }
     },
     lock: () => vault.lock(),
     deleteVault: () => vault.delete(),
-    fontSettings: () => ({ family: fontFamily, size: fontSize }),
-    setFontSettings: (family, size) => { fontFamily = family; fontSize = size; revision += 1; document.documentElement.style.setProperty("--workspace-font-family", family); document.documentElement.style.setProperty("--workspace-font-size", `${size}px`); },
   };
-  return editor;
 }

@@ -1,53 +1,88 @@
-import { describe, expect, it, vi } from "vitest";
-import { BrowserLocalFiles } from "./browser-local-files";
+import { fireEvent } from "@testing-library/react";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { config, loadBrowserCore, token, upload } from "./browser-core-fixture.test-helper";
+import { createBrowserOnlyTransport } from "./browser-only";
+import { TransferInterrupted, type BrowserSelection } from "./transport";
 
-describe("BrowserLocalFiles", () => {
-  it("opens, edits and exports a document in memory", async () => {
-    const files = new BrowserLocalFiles();
-    const opened = await files.open(new File(["apiVersion: v1\nclusters: []\n"], "config.yaml"));
-    const edited = files.update("apiVersion: v1\nclusters: []\nusers: []\n", opened.revision);
-    expect(edited.revision).toBe(2);
-    expect(await files.export().text()).toContain("users");
-  });
+beforeAll(loadBrowserCore);
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
-  it("rejects stale edits and masks secret-looking values", async () => {
-    const files = new BrowserLocalFiles();
-    const opened = await files.open(new File(["apiVersion: v1\ntoken: fictional\n"], "config.yaml"));
-    expect(opened.redactedText).not.toContain("fictional");
-    expect(() => files.update("apiVersion: v1\n", opened.revision + 1)).toThrow("stale");
-  });
+const signal = new AbortController().signal;
 
-  it("keeps revision-bound undo and redo history", async () => {
-    const files = new BrowserLocalFiles();
-    const opened = await files.open(new File(["apiVersion: v1\nclusters: []\n"], "config.yaml"));
-    const edited = files.update("apiVersion: v1\nclusters: []\nusers: []\n", opened.revision);
-    const undone = files.undo(edited.revision);
-    expect(undone.text).not.toContain("users");
-    expect(() => files.redo(edited.revision)).toThrow("stale");
-    const redone = files.redo(undone.revision);
-    expect(redone.text).toContain("users");
-  });
+it("admits duplicate file names separately and removes only the requested document", async () => {
+  const transport = createBrowserOnlyTransport();
+  const { workspaceId } = await transport.workspaceSnapshot();
+  const dropped: BrowserSelection[] = [];
+  const stop = transport.transfers.onDrop((files) => dropped.push(files));
+  const file = new File([config], "west  coast.yaml");
+  fireEvent.drop(window, { dataTransfer: { files: [file, file] } });
+  stop();
+  const [files] = dropped;
+  const first = await files.upload(0, workspaceId, signal);
+  const second = await files.upload(1, workspaceId, signal);
+  expect(first).not.toEqual(second);
+  const { documents } = await transport.workspaceSnapshot();
+  expect(documents.map((item) => item.displayName)).toEqual(["west  coast.yaml", "west  coast (2).yaml"]);
+  const remove = { documentId: first, revision: documents[0].revision, confirmForEveryone: true };
+  await expect(transport.transfers.remove({ ...remove, revision: "99" }, signal)).rejects.toThrow();
+  await transport.transfers.remove(remove, signal);
+  expect((await transport.workspaceSnapshot()).documents.map(({ id }) => id)).toEqual([second]);
+});
 
-  it("rejects invalid YAML before changing the active document", async () => {
-    const files = new BrowserLocalFiles();
-    const opened = await files.open(new File(["apiVersion: v1\nclusters: []\n"], "config.yaml"));
-    expect(() => files.update("clusters: [", opened.revision)).toThrow("Invalid kubeconfig");
-    expect(files.current?.revision).toBe(opened.revision);
-  });
+it("downloads a masked copy and the original as separate local attachments", async () => {
+  const transport = createBrowserOnlyTransport();
+  const { id, revision } = await upload(transport);
+  const args = { documentId: id, revision, filename: "result.yaml", acknowledgement: null };
+  vi.useFakeTimers();
+  const createObjectURL = vi.fn<(blob: Blob) => string>().mockReturnValue("blob:local");
+  const revokeObjectURL = vi.fn();
+  vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  expect(await transport.transfers.download({ ...args, mode: "redacted" }, signal)).toBeNull();
+  expect(await transport.transfers.download({ ...args, mode: "full" }, signal)).toBeNull();
+  expect(click).toHaveBeenCalledTimes(2);
+  expect(click.mock.contexts[1]).toMatchObject({ download: args.filename });
+  const [[masked], [full]] = createObjectURL.mock.calls;
+  const text = await masked.text();
+  expect(text).toContain("test-user");
+  expect(text).not.toContain(token);
+  expect(await full.text()).toEqual(config);
+  vi.runAllTimers();
+  expect(revokeObjectURL).toHaveBeenCalledTimes(2);
+});
 
-  it("keeps the active document after an interrupted export", async () => {
-    const files = new BrowserLocalFiles();
-    const opened = await files.open(new File(["apiVersion: v1\nclusters: []\n"], "config.yaml"));
-    const blob = globalThis.Blob;
-    vi.stubGlobal("Blob", class {
-      constructor() { throw new Error("download interrupted"); }
-    });
-    try {
-      expect(() => files.export(true)).toThrow("download interrupted");
-    } finally {
-      vi.stubGlobal("Blob", blob);
-    }
-    expect(files.current?.revision).toBe(opened.revision);
-    expect(files.current?.text).toContain("clusters");
-  });
+it("keeps open documents on invalid UTF-8 input or interrupted delivery", async () => {
+  const transport = createBrowserOnlyTransport();
+  const { id, revision } = await upload(transport);
+  const before = await transport.yaml.view({ subject: { id, revision } });
+  const picker = transport.transfers.pick(signal);
+  const file = new File([new Uint8Array([0xff])], "invalid.yaml");
+  fireEvent.change(document.querySelector("input")!, { target: { files: [file] } });
+  await expect((await picker)!.upload(0, id.workspaceId, signal)).rejects.toThrow(TransferInterrupted);
+  vi.stubGlobal("URL", { createObjectURL() { throw new Error("interrupted"); } });
+  await expect(transport.transfers.download({
+    documentId: id, revision, filename: "result.yaml", mode: "full", acknowledgement: null,
+  }, signal)).rejects.toThrow(TransferInterrupted);
+  expect((await transport.workspaceSnapshot()).documents).toHaveLength(1);
+  expect(await transport.yaml.view({ subject: { id, revision } })).toEqual(before);
+});
+
+it("requires the matching review before delivery and uses only the basename", async () => {
+  const transport = createBrowserOnlyTransport();
+  const { id, revision } = await upload(transport, config.replace("cluster: west", "cluster: missing"));
+  const args = { documentId: id, revision, filename: "../west.yaml", mode: "full", acknowledgement: null } as const;
+  vi.useFakeTimers();
+  vi.stubGlobal("URL", { createObjectURL: () => "blob:local", revokeObjectURL: vi.fn() });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  const review = await transport.transfers.download(args, signal);
+  expect(review?.errorCount).toBeGreaterThan(0);
+  await expect(transport.transfers.download({ ...args, mode: "redacted", acknowledgement: review }, signal)).rejects.toThrow();
+  expect(click).not.toHaveBeenCalled();
+  expect(await transport.transfers.download({ ...args, acknowledgement: review }, signal)).toBeNull();
+  expect(click.mock.contexts[0]).toMatchObject({ download: "west.yaml" });
+  vi.runAllTimers();
 });

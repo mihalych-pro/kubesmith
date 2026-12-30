@@ -43,6 +43,7 @@ jobs:
       version: 0.0.0-pr.${{ github.event.pull_request.number }}
       artifact_prefix: pr-${{ github.event.pull_request.number }}-
     permissions:
+      actions: read # Download the frontend artifact inside the reusable build.
       contents: read
 
   browser-only-site:
@@ -90,6 +91,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     permissions:
+      actions: read # Download request binaries from the reusable build.
       contents: read
       packages: write # Publish the same-repository request image.
     env:
@@ -142,6 +144,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     permissions:
+      actions: read # Download the browser-only site artifact.
       contents: read
       packages: write # Publish the same-repository request image.
     env:

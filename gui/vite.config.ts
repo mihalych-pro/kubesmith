@@ -11,12 +11,15 @@ const host = process.env.TAURI_DEV_HOST;
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const browserOnly = mode === "browser-only";
+  const pagesBasePath = process.env.KUBESMITH_BASE_PATH;
+  const base = browserOnly && pagesBasePath ? `${pagesBasePath.replace(/\/+$/, "")}/` : "/";
 
   return {
     plugins: [react(), tailwindcss()],
-  define: {
-    "import.meta.env.VITE_BROWSER_ONLY": JSON.stringify(browserOnly ? "true" : "false"),
-  },
+    base,
+    define: {
+      "import.meta.env.VITE_BROWSER_ONLY": JSON.stringify(browserOnly ? "true" : "false"),
+    },
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),

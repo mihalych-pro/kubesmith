@@ -14,6 +14,8 @@ Edit Kubernetes connections in a terminal, a desktop window or a browser. Choose
 
 Build the offline browser editor with `task gui-browser-only-build`. It writes the static site to `dist/browser-only/`. Documents stay in memory unless you explicitly enable the encrypted browser vault. Build the separate static image with `task browser-only-docker-build`.
 
+Use the [published browser-only editor](https://mihalych-pro.github.io/kubesmith/) for the latest stable release. Each stable release updates this GitHub Pages site. It runs in the browser and does not use a Kubesmith server.
+
 ![Terminal](docs/en/images/terminal.png)
 
 ![Desktop](docs/en/images/desktop-app.png)

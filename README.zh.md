@@ -14,6 +14,8 @@
 
 使用 `task gui-browser-only-build` 构建无需服务器的编辑器。静态站点写入 `dist/browser-only/`。除非明确启用加密浏览器存储，否则文档只保存在内存中。使用 `task browser-only-docker-build` 构建独立的静态镜像。
 
+使用[已发布的浏览器编辑器](https://mihalych-pro.github.io/kubesmith/)访问最新稳定版本。每个稳定版本都会更新此 GitHub Pages 网站。编辑器在浏览器中运行，不使用 Kubesmith 服务器。
+
 ![终端](docs/zh/images/terminal.png)
 
 ![桌面应用](docs/zh/images/desktop-app.png)

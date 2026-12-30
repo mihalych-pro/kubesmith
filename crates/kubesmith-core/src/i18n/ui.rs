@@ -526,7 +526,17 @@ pub const KEYS: &[&str] = &[
     "browser-font-family",
     "browser-font-size",
     "browser-offline",
-    "browser-download-with-secrets",
+    "browser-remove",
+    "browser-remove-title",
+    "browser-remove-confirm",
+    "browser-validation",
+    "browser-open-title",
+    "browser-open",
+    "browser-opened",
+    "browser-vault-occupied",
+    "browser-vault-replace",
+    "browser-vault-invalid",
+    "browser-vault-imported",
     "browser-download-warning",
 ];
 

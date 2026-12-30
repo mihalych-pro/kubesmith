@@ -2,7 +2,7 @@ import { ClusterDialog, ClusterNotice } from "./clusters/ClusterDialog";
 import { createClusterClient, type ClusterClient } from "./clusters/cluster-client";
 import { JwtInspector } from "./users/JwtInspector";
 import type { Control } from "./files/file-controls";
-import type { DesktopFiles, BrowserTransfers, BrowserLocalFiles } from "@/transport/transport";
+import type { DesktopFiles, BrowserTransfers } from "@/transport/transport";
 import { createFileClient } from "@/app/files/file-client";
 import { fileControls } from "@/app/files/file-controls";
 import { FileTools, FileNotice } from "@/app/files/FileTools";
@@ -27,17 +27,15 @@ import { useUiTexts } from "@/i18n/ui-text-context";
 import { useBrowserTransfers } from "@/app/transfers/use-browser-transfers";
 import { ServerCatalog } from "@/app/transfers/ServerCatalog";
 import { TransferDialog, TransferNotice } from "@/app/transfers/TransferDialog";
-import { BrowserDownloadDialog } from "@/app/transfers/BrowserDownloadDialog";
 import "@/app/workspace-shell.css";
 import "@/app/transfers/transfers.css";
 import "@/app/clusters/cluster.css";
-import type { ContextClient } from "./contexts/context-client";
 import { SettingsPanel } from "@/app/SettingsPanel";
 import type { SettingsEditor } from "@/transport/settings-commands";
 
 const emptyEditor = createClusterClient(undefined, () => {});
 
-export function WorkspaceShell({ state, retry, product, desktop, files, transfers, localFiles, clusters, contexts, yaml, settings, browserOnly }: {
+export function WorkspaceShell({ state, retry, product, desktop, files, transfers, clusters, yaml, settings, browserOnly }: {
   clusters?: ClusterClient;
   state: WorkspaceState;
   retry: () => void;
@@ -45,8 +43,6 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
   desktop: boolean;
   files?: DesktopFiles;
   transfers?: BrowserTransfers;
-  localFiles?: BrowserLocalFiles;
-  contexts?: ContextClient;
   yaml?: import("@/transport/transport").YamlCommands;
   settings?: SettingsEditor;
   browserOnly?: boolean;
@@ -57,19 +53,13 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
   const [backupsOpen, setBackupsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("tab-servers");
   const search = useRef<HTMLInputElement>(null);
-  const localDocument = useSyncExternalStore(
-    (listener) => localFiles ? localFiles.onChange(listener) : () => {},
-    () => localFiles?.current,
-    () => undefined,
-  );
-  const [download, setDownload] = useState<BrowserLocalFiles["current"]>();
-  if (download && download !== localDocument) setDownload(undefined);
   const apple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
   const capability = desktop && snapshot?.mode === "local" ? files : undefined;
   const workspaceId = snapshot?.workspaceId ?? "";
   const editor = clusters ?? emptyEditor;
   const draft = useSyncExternalStore(editor.subscribe, editor.getSnapshot);
   const user = editor.users?.snapshot();
+  const context = editor.contexts?.snapshot();
   const protect = editor.protectedDraft();
   useLayoutEffect(() => protect ? editor.guardUnload?.() : undefined, [editor, protect]);
   const client = useMemo(() => createFileClient(capability, workspaceId, retry, clusters?.file),
@@ -89,9 +79,16 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
   // Resolve the selection before children render the new publication.
   let selected: RowIdDto | null = selection.id;
   if (selection.snapshot !== snapshot) {
-    selected = selected || selection.snapshot?.rows.length
-      ? updatedFile(selected, rows, visible, records.sources)
-      : initialFile(rows);
+    // Keep the offline shell mounted when the vault replaces an empty workspace.
+    if (selection.snapshot?.workspaceId !== snapshot?.workspaceId) {
+      selected = initialFile(rows);
+      setQuery("");
+      setActiveTab("tab-servers");
+    } else {
+      selected = selected || selection.snapshot?.rows.length
+        ? updatedFile(selected, rows, visible, records.sources)
+        : initialFile(rows);
+    }
     setSelection({ snapshot, id: selected });
   }
 
@@ -108,21 +105,12 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
   useLayoutEffect(() => {
     if (activeTab !== "tab-users" || state.status !== "ready") editor.users?.mask();
   }, [activeTab, state.status, editor]);
-  useLayoutEffect(() => editor.published(editable), [editor, editable]);
-  useLayoutEffect(() => contexts?.published(editable ?? undefined, snapshot ?? undefined), [contexts, editable, snapshot]);
-  const web = useBrowserTransfers(browserOnly ? undefined : desktop ? undefined : transfers, state, document, clusters?.leave);
+  useLayoutEffect(() => editor.published(editable, snapshot ?? undefined), [editor, editable, snapshot]);
+  const web = useBrowserTransfers(desktop ? undefined : transfers, state, document, clusters?.leave, browserOnly);
   function gated(control: Control): Control {
     return { ...control, blocked: editor.busy() ? "file-error-busy" : control.blocked, run: () => editor.file(control.run) };
   }
-  const localAvailable = localFiles ? {
-    add: [{ label: "action-open-file" as const, icon: "file" as const, run: () => window.document.getElementById("browser-only-file-picker")?.click() }],
-    actions: localDocument ? [{
-      label: "browser-download-with-secrets" as const,
-      icon: "download" as const,
-      run: () => setDownload(localDocument),
-    }] : [],
-  } : undefined;
-  const available = capability ? fileControls(client, document, source, readOnly, operation.busy || state.status !== "ready") : localAvailable ?? web.controls;
+  const available = capability ? fileControls(client, document, source, readOnly, operation.busy || state.status !== "ready") : web.controls;
   const controls = available && { add: available.add.map(gated), actions: available.actions.map(gated) };
   const save = controls?.actions.find((control) => control.label === "file-action-save");
   const commands = useWorkspaceOverlays(apple, search, capability ? () => {
@@ -148,7 +136,7 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
   return (
     <TooltipProvider delayDuration={350}>
       <div className="workspace-shell" data-shared={web.controls ? true : undefined} lang={texts.language}>
-        <SuppressHelp value={!!inspector || !!draft.prompt || !!operation.prompt || !!web.prompt || !!download || commands.overlay === "palette"}>
+        <SuppressHelp value={!!inspector || !!draft.prompt || !!operation.prompt || !!web.prompt || commands.overlay === "palette"}>
           <aside className="workspace-sidebar" aria-label={texts.label("files")}>
             <header className="workspace-sidebar-header">
               {product}
@@ -168,12 +156,12 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
               </div>
             </header>
             <WorkspaceFiles
-              shared={!!web.controls}
+              shared={!!web.controls && !browserOnly}
               groups={groups}
               records={records}
               selection={selectedKey}
               select={(id) => {
-                if (rowKey(id) !== selectedKey) editor.leave(() => contexts?.leave(() => { client.selected(); setSelection({ snapshot, id }); }) ?? (client.selected(), setSelection({ snapshot, id })));
+                if (rowKey(id) !== selectedKey) editor.leave(() => { client.selected(); setSelection({ snapshot, id }); });
               }}
               backupCount={snapshot?.totals.backupRowCount ?? 0}
               backupsOpen={backupsOpen}
@@ -181,13 +169,8 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
               searching={filter !== "" && !web.storage.catalog?.files.some((file) => file.name.toLowerCase().includes(filter))}
               locations={web.storage.locations}
             >
-              {web.controls && <ServerCatalog {...web.storage} ready={web.ready && !editor.busy()} open={(id) => editor.leave(() => web.storage.open(id))} filter={filter} />}
+              {!browserOnly && web.controls && <ServerCatalog {...web.storage} ready={web.ready && !editor.busy()} open={(id) => editor.leave(() => web.storage.open(id))} filter={filter} />}
             </WorkspaceFiles>
-            {localFiles && <input id="browser-only-file-picker" type="file" accept=".yaml,.yml,.kubeconfig" hidden onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) void localFiles.open(file).then(retry);
-            }} />}
             <div className="workspace-sidebar-actions">
               <WorkspaceAdd
                 controls={controls?.add}
@@ -200,6 +183,7 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
               />
               <UnavailableAction
                 type="action-settings"
+                browserOnly={browserOnly}
                 buttonRef={commands.settings}
                 shortcut={shortcut("settings", apple)}
                 disabled={!settings}
@@ -211,13 +195,13 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
           </aside>
           <WorkspacePanels
             active={activeTab}
-            setActive={(tab) => { if (tab !== activeTab) editor.leave(() => contexts?.leave(() => setActiveTab(tab)) ?? setActiveTab(tab)); }}
+            setActive={(tab) => { if (tab !== activeTab) editor.leave(() => setActiveTab(tab)); }}
             editor={clusters && editable && inScope ? {
-              client: editor, state: draft, shared: !desktop,
+              client: editor, state: draft, shared: !desktop && !browserOnly,
               blocked: state.status !== "ready" || operation.busy || !!operation.prompt || !!web.prompt,
             } : undefined}
             yaml={yaml}
-            contexts={contexts}
+            contexts={editor.contexts}
             row={row}
             source={source}
             document={document}
@@ -226,10 +210,11 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
             hasFiles={rows.length > 0}
             tools={controls && <FileTools actions={controls.actions} apple={apple} />}
             activity={<>
-              {web.controls && <TransferNotice catalog={web.storage.catalog} results={web.results} dismiss={web.close} />}
+              {web.controls && <TransferNotice browserOnly={browserOnly} catalog={web.storage.catalog} results={web.results} dismiss={web.close} />}
               {(!web.controls || !web.ready) && <WorkspaceActivity state={state} retry={retry} />}
               <FileNotice client={client} />
               {editor.users && user?.notice && <ClusterNotice label={user.notice} failure={user.failure} dismiss={editor.users.dismiss} />}
+              {editor.contexts && context?.notice && <ClusterNotice label={context.notice} failure={context.failure} dismiss={() => editor.contexts?.dismiss()} />}
               {draft.notice && <ClusterNotice label={draft.notice} failure={draft.failure} dismiss={editor.dismiss} />}
             </>}
           />
@@ -240,12 +225,8 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
           onOpen={commands.showFileDialog} onCloseAutoFocus={commands.hideFileDialog} />}
         {inScope && draft.prompt && <ClusterDialog client={editor} prompt={draft.prompt}
           onOpen={commands.showFileDialog} onClose={commands.hideFileDialog} />}
-        {localFiles && download && (
-          <BrowserDownloadDialog files={localFiles} reviewed={download} close={() => setDownload(undefined)}
-            onOpen={commands.showFileDialog} onClose={commands.hideFileDialog} />
-        )}
         {transfers && web.prompt && (
-          <TransferDialog transfers={transfers} prompt={web.prompt} ready={web.ready}
+          <TransferDialog browserOnly={browserOnly} transfers={transfers} prompt={web.prompt} ready={web.ready}
             catalog={web.storage.catalog} location={web.location}
             onOpened={(id) => setSelection({ snapshot, id: { kind: "document", id } })}
             refresh={() => { retry(); web.storage.refresh(); }} close={web.close} onOpen={commands.showFileDialog} onClose={commands.hideFileDialog} />

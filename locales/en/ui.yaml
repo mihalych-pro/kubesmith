@@ -1484,30 +1484,60 @@ theme-scheme-high-contrast-light:
   label: "High Contrast Light"
   help: "A light scheme with high contrast colors."
 
-browser-download-with-secrets:
-  label: "Download with secrets"
-  help: "Download the full kubeconfig, including any tokens, passwords and private keys."
+browser-remove:
+  label: "Remove from workspace"
+  help: "Close the in-memory copy in this tab."
+browser-remove-title:
+  label: "Remove {name} from this tab?"
+  help: "The original file and the last encrypted snapshot stay intact."
+browser-remove-confirm:
+  label: "Remove"
+  help: "Changes since your last download or local save will be lost."
+browser-validation:
+  label: "Validation"
+  help: "These counts describe the open document. This browser checks the downloaded copy separately."
+browser-open-title:
+  label: "Open files in this tab?"
+  help: "The files stay in browser memory. Download them or save them locally before closing this tab."
+browser-open:
+  label: "Open file"
+  help: "Select files to open in this tab."
+browser-opened:
+  label: "In memory"
+  help: "This copy is in browser memory."
+browser-vault-occupied:
+  label: "Close the open files first"
+  help: "Download any changes before removing the files from this tab. Then unlock the saved copy."
+browser-vault-invalid:
+  label: "Cannot unlock browser storage"
+  help: "Check your passphrase and make sure you have saved data in this browser."
+browser-vault-imported:
+  label: "Settings imported"
+  help: "The imported settings apply to this tab."
 browser-download-warning:
   label: "The file may contain tokens, passwords and private keys in plain text."
   help: "Keep this copy private. Anyone with the file may gain access to your clusters."
+browser-vault-replace:
+  label: "Replace saved data?"
+  help: "This will replace all files and settings in browser storage with the open files and applied settings. Continue?"
 browser-vault-title:
   label: 'Browser storage'
-  help: 'Keep selected documents and settings encrypted in this browser.'
+  help: "Save all open files and applied settings in encrypted browser storage."
 browser-vault-passphrase:
   label: 'Vault passphrase'
   help: 'The passphrase stays in memory and is never saved.'
 browser-vault-persist:
   label: 'Save locally'
-  help: 'Encrypt the current document and settings in IndexedDB.'
+  help: "Encrypt all open files and applied settings in this browser. Apply or cancel pending settings first."
 browser-vault-unlock:
   label: 'Unlock'
   help: 'Unlock the encrypted browser vault with its passphrase.'
 browser-vault-lock:
   label: 'Lock'
-  help: 'Clear the active decryption key and local plaintext.'
+  help: "Clear the decryption key. Files remain open in this tab."
 browser-vault-delete:
   label: 'Delete local data'
-  help: 'Delete encrypted browser records after confirmation.'
+  help: "Delete the encrypted files and settings from this browser? Open files will remain in this tab."
 browser-vault-import:
   label: 'Import settings'
   help: 'Load validated YAML or TOML settings without kubeconfig bytes.'
@@ -1522,7 +1552,7 @@ browser-vault-unlocked:
   help: 'The encrypted browser vault is available for this page.'
 browser-vault-locked:
   label: 'Locked'
-  help: 'Plaintext records and the decryption key were cleared.'
+  help: "The key was cleared. The files are still open."
 browser-vault-deleted:
   label: 'Deleted'
   help: 'Encrypted browser records were deleted.'
@@ -1543,4 +1573,4 @@ browser-font-size:
   help: 'Use a font size from 8 through 40 pixels.'
 browser-offline:
   label: 'Offline editor'
-  help: 'After loading, this editor keeps documents and settings in the browser.'
+  help: "This browser keeps files in memory. Download or save them locally before closing this tab."

@@ -1484,30 +1484,60 @@ theme-scheme-high-contrast-light:
   label: "High Contrast Light"
   help: "Esquema claro de alto contraste."
 
-browser-download-with-secrets:
-  label: "Descargar con secretos"
-  help: "Descarga el kubeconfig completo con todos los tokens, contraseñas y claves privadas."
+browser-remove:
+  label: "Quitar del espacio de trabajo"
+  help: "Cerrar la copia en memoria de esta pestaña."
+browser-remove-title:
+  label: "¿Quitar {name} de esta pestaña?"
+  help: "Se conservarán el archivo original y la última copia cifrada."
+browser-remove-confirm:
+  label: "Quitar"
+  help: "Se perderán los cambios desde la última descarga o el último guardado local."
+browser-validation:
+  label: "Validación"
+  help: "Las cifras corresponden al documento abierto. El navegador comprueba por separado la copia que se va a descargar."
+browser-open-title:
+  label: "¿Abrir los archivos en esta pestaña?"
+  help: "Los archivos se mantienen en la memoria del navegador. Descárgalos o guárdalos localmente antes de cerrar esta pestaña."
+browser-open:
+  label: "Abrir archivo"
+  help: "Seleccionar los archivos que se abrirán en esta pestaña."
+browser-opened:
+  label: "En memoria"
+  help: "Esta copia está en la memoria del navegador."
+browser-vault-occupied:
+  label: "Cierra primero los archivos abiertos"
+  help: "Descarga los archivos con cambios antes de quitarlos de esta pestaña. Después, desbloquea la copia guardada."
+browser-vault-invalid:
+  label: "No se puede desbloquear el almacenamiento"
+  help: "Comprueba la contraseña y asegúrate de que haya datos guardados en este navegador."
+browser-vault-imported:
+  label: "Ajustes importados"
+  help: "Los ajustes importados se aplican a esta pestaña."
 browser-download-warning:
   label: "El archivo puede contener tokens, contraseñas y claves privadas en texto plano."
   help: "No compartas esta copia. Quien tenga el archivo podría acceder a tus clústeres."
+browser-vault-replace:
+  label: "¿Reemplazar los datos guardados?"
+  help: "Se reemplazarán todos los archivos y ajustes almacenados en el navegador por los archivos abiertos y los ajustes aplicados. ¿Continuar?"
 browser-vault-title:
   label: 'Almacenamiento del navegador'
-  help: 'Mantén documentos y ajustes cifrados en este navegador.'
+  help: "Guardar todos los archivos abiertos y los ajustes aplicados en el almacenamiento cifrado del navegador."
 browser-vault-passphrase:
   label: 'Contraseña del almacén'
   help: 'La contraseña permanece en memoria y nunca se guarda.'
 browser-vault-persist:
   label: 'Guardar localmente'
-  help: 'Cifra el documento y los ajustes actuales en IndexedDB.'
+  help: "Cifrar todos los archivos abiertos y los ajustes aplicados en este navegador. Primero aplica o cancela los cambios pendientes en los ajustes."
 browser-vault-unlock:
   label: 'Desbloquear'
   help: 'Desbloquea el almacén cifrado con su contraseña.'
 browser-vault-lock:
   label: 'Bloquear'
-  help: 'Borra la clave de descifrado activa y el texto en memoria.'
+  help: "Borrar la clave de descifrado. Los archivos seguirán abiertos en esta pestaña."
 browser-vault-delete:
   label: 'Eliminar datos locales'
-  help: 'Elimina los registros cifrados del navegador tras confirmar.'
+  help: "¿Eliminar los archivos y ajustes cifrados de este navegador? Los archivos abiertos permanecerán en esta pestaña."
 browser-vault-import:
   label: 'Importar ajustes'
   help: 'Carga ajustes YAML o TOML validados sin bytes de kubeconfig.'
@@ -1522,7 +1552,7 @@ browser-vault-unlocked:
   help: 'El almacén cifrado está disponible en esta página.'
 browser-vault-locked:
   label: 'Bloqueado'
-  help: 'Se borraron los registros en claro y la clave de descifrado.'
+  help: "Se ha borrado la clave. Los archivos siguen abiertos."
 browser-vault-deleted:
   label: 'Eliminado'
   help: 'Se eliminaron los registros cifrados del navegador.'
@@ -1543,4 +1573,4 @@ browser-font-size:
   help: 'Usa un tamaño entre 8 y 40 píxeles.'
 browser-offline:
   label: 'Editor sin conexión'
-  help: 'Después de cargar, el editor mantiene documentos y ajustes en el navegador.'
+  help: "Los archivos se mantienen en la memoria del navegador. Descárgalos o guárdalos localmente antes de cerrar esta pestaña."

@@ -3,21 +3,33 @@
 use std::fmt;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, SyncSender, TryRecvError, TrySendError};
-use std::sync::{Arc, Condvar, Mutex, PoisonError};
+use std::sync::mpsc::{self, Receiver};
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::mpsc::{SyncSender, TryRecvError, TrySendError};
+use std::sync::{Arc, Mutex};
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::{Condvar, PoisonError};
+#[cfg(not(target_arch = "wasm32"))]
 use std::thread::JoinHandle;
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::Duration;
 
+#[cfg(not(target_arch = "wasm32"))]
 use kubesmith_core::discovery::{self, Change, Sources, WatchEvents, Watcher};
-use kubesmith_core::files::{self, ReadError, ReadLimit};
+use kubesmith_core::files;
+#[cfg(not(target_arch = "wasm32"))]
+use kubesmith_core::files::{ReadError, ReadLimit};
 use kubesmith_core::inspect::time::UnixTime;
 use kubesmith_core::model::Operation;
 use kubesmith_core::settings::{Loaded, SearchEnv};
 
 use super::*;
 
+#[cfg(not(target_arch = "wasm32"))]
 const REQUESTS: usize = 32;
+#[cfg(not(target_arch = "wasm32"))]
 const EVENT_DRAIN: usize = 64;
+#[cfg(not(target_arch = "wasm32"))]
 const IDLE_POLL: Duration = Duration::from_millis(20);
 
 /// Explicit host inputs. Preparation runs on the owner, including settings IO.
@@ -204,7 +216,9 @@ pub enum OwnerResponse {
     User(UserResponse),
     Settings(Box<SettingsEditorResponse>),
     BrowserReview(usize),
+    #[cfg(not(target_arch = "wasm32"))]
     ServerCatalog(Catalog),
+    #[cfg(not(target_arch = "wasm32"))]
     ServerReview {
         id: String,
         suggestion: Option<String>,
@@ -240,6 +254,7 @@ pub enum OwnerError {
     InvalidTransfer,
     UploadLimit,
     NotServerConfig,
+    #[cfg(not(target_arch = "wasm32"))]
     ServerStorage(files::server_storage::StorageError),
     Lifecycle(LifecycleError),
     Admission(AdmissionError),
@@ -255,6 +270,7 @@ pub enum OwnerError {
     Disclosure(DisclosureError),
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 struct Envelope {
     exit_request: bool,
     request: OwnerRequest,
@@ -271,6 +287,7 @@ struct OwnerQueueStatistics {
 }
 
 #[derive(Default)]
+#[cfg(not(target_arch = "wasm32"))]
 enum ExitGate {
     #[default]
     Open,
@@ -281,6 +298,7 @@ enum ExitGate {
     Granted,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl OwnerRequest {
     fn lifecycle(&self) -> Option<&LifecycleRequest> {
         match self {
@@ -292,6 +310,7 @@ impl OwnerRequest {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl ExitGate {
     fn accepts(&self, request: &OwnerRequest) -> bool {
         if matches!(request, OwnerRequest::File(FileOperation::Reset)) {
@@ -338,17 +357,23 @@ impl ExitGate {
     }
 }
 
+#[derive(Default)]
 struct Control {
     file_context: AtomicBool,
+    #[cfg(not(target_arch = "wasm32"))]
     exit: Mutex<ExitGate>,
     stop: AtomicBool,
     cancel: AtomicBool,
+    #[cfg(not(target_arch = "wasm32"))]
     refresh: AtomicBool,
+    #[cfg(not(target_arch = "wasm32"))]
     wake: Condvar,
+    #[cfg(not(target_arch = "wasm32"))]
     idle: Mutex<()>,
     #[cfg(test)]
     observation: Mutex<OwnerQueueStatistics>,
 }
+#[cfg(not(target_arch = "wasm32"))]
 impl Control {
     fn interrupted(&self) -> bool {
         self.stop.load(Ordering::Acquire) || self.cancel.load(Ordering::Acquire)
@@ -360,22 +385,26 @@ impl Control {
 }
 
 /// The join is explicit. Drop only requests stop; it never waits on IO.
+#[cfg(not(target_arch = "wasm32"))]
 pub struct WorkspaceOwner {
     cache: WorkspaceCache,
     control: Arc<Control>,
     requests: SyncSender<Envelope>,
     worker: Option<JoinHandle<()>>,
 }
+#[cfg(not(target_arch = "wasm32"))]
 impl fmt::Debug for WorkspaceOwner {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("WorkspaceOwner").finish_non_exhaustive()
     }
 }
+#[cfg(not(target_arch = "wasm32"))]
 impl Drop for WorkspaceOwner {
     fn drop(&mut self) {
         self.request_stop();
     }
 }
+#[cfg(not(target_arch = "wasm32"))]
 impl WorkspaceOwner {
     pub fn spawn(
         start: OwnerStart,
@@ -400,17 +429,7 @@ impl WorkspaceOwner {
         };
         let id = WorkspaceId::new();
         let cache = WorkspaceCache::new(WorkspaceSnapshot::initializing(id, mode));
-        let control = Arc::new(Control {
-            file_context: AtomicBool::new(false),
-            exit: Mutex::default(),
-            stop: AtomicBool::new(false),
-            cancel: AtomicBool::new(false),
-            refresh: AtomicBool::new(false),
-            wake: Condvar::new(),
-            idle: Mutex::new(()),
-            #[cfg(test)]
-            observation: Mutex::new(OwnerQueueStatistics::default()),
-        });
+        let control = Arc::new(Control::default());
         let (requests, receiver) = mpsc::sync_channel(REQUESTS);
         let mut runner = Runner {
             workspace: None,
@@ -481,7 +500,7 @@ impl WorkspaceOwner {
     pub fn submission(&self) -> WorkspaceSubmission {
         WorkspaceSubmission {
             control: self.control.clone(),
-            requests: self.requests.clone(),
+            endpoint: Endpoint::Worker(self.requests.clone()),
             cache: self.cache.clone(),
         }
     }
@@ -494,17 +513,28 @@ impl WorkspaceOwner {
     }
 }
 
+mod inline;
+pub use inline::BrowserOwner;
+
+#[derive(Clone)]
+enum Endpoint {
+    #[cfg(not(target_arch = "wasm32"))]
+    Worker(SyncSender<Envelope>),
+    Inline(Arc<Mutex<Workspace>>, UnixTime),
+}
+
 /// A submission handle cannot stop or join the workspace.
 #[derive(Clone)]
 pub struct WorkspaceSubmission {
     control: Arc<Control>,
-    requests: SyncSender<Envelope>,
+    endpoint: Endpoint,
     cache: WorkspaceCache,
 }
 impl WorkspaceSubmission {
     pub fn cache(&self) -> WorkspaceCache {
         self.cache.clone()
     }
+    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn claim_files(&self) -> bool {
         !self.control.file_context.swap(true, Ordering::AcqRel)
     }
@@ -527,6 +557,27 @@ impl WorkspaceSubmission {
         request: OwnerRequest,
     ) -> Result<Receiver<Result<OwnerResponse, OwnerError>>, OwnerError> {
         self.check_live()?;
+        let (reply, result) = mpsc::channel();
+        match &self.endpoint {
+            #[cfg(not(target_arch = "wasm32"))]
+            Endpoint::Worker(requests) => self.enqueue(requests, request, reply)?,
+            Endpoint::Inline(state, now) => {
+                let mut workspace = state.try_lock().map_err(|_| OwnerError::Busy)?;
+                let response = execute_editor(&mut workspace, request, || *now);
+                inline::publish(&workspace, &self.cache);
+                reply.send(response).map_err(|_| OwnerError::Stopped)?;
+            }
+        }
+        Ok(result)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn enqueue(
+        &self,
+        requests: &SyncSender<Envelope>,
+        request: OwnerRequest,
+        reply: mpsc::Sender<Result<OwnerResponse, OwnerError>>,
+    ) -> Result<(), OwnerError> {
         let mut gate = self
             .control
             .exit
@@ -538,14 +589,13 @@ impl WorkspaceSubmission {
         let exit_request = matches!(*gate, ExitGate::Reviewing(_))
             || matches!(request.lifecycle(), Some(LifecycleRequest::Exit))
             || matches!(request, OwnerRequest::File(FileOperation::Reset));
-        let (reply, result) = mpsc::channel();
         #[cfg(test)]
         let mut statistics = self
             .control
             .observation
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        self.requests
+        requests
             .try_send(Envelope {
                 request,
                 reply,
@@ -568,7 +618,7 @@ impl WorkspaceSubmission {
             drop(statistics);
         }
         self.control.wake();
-        Ok(result)
+        Ok(())
     }
 }
 
@@ -576,6 +626,7 @@ impl WorkspaceSubmission {
 type WorkspaceInspection = Arc<dyn Fn(&Workspace) + Send + Sync>;
 
 #[derive(Default)]
+#[cfg(not(target_arch = "wasm32"))]
 struct Hooks {
     #[cfg(test)]
     checkpoint: Option<Arc<dyn Fn(Checkpoint) + Send + Sync>>,
@@ -587,6 +638,7 @@ struct Hooks {
     inspect_workspace: Option<WorkspaceInspection>,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg(not(target_arch = "wasm32"))]
 enum Checkpoint {
     Published(Cursor),
     Prepare,
@@ -600,6 +652,7 @@ enum Checkpoint {
     Named,
     Rescan,
 }
+#[cfg(not(target_arch = "wasm32"))]
 impl Hooks {
     fn watch(
         &self,
@@ -633,6 +686,7 @@ impl Hooks {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 struct Runner {
     workspace: Option<Workspace>,
     cache: WorkspaceCache,
@@ -648,6 +702,7 @@ struct Runner {
     clock: fn() -> UnixTime,
     hooks: Hooks,
 }
+#[cfg(not(target_arch = "wasm32"))]
 impl Runner {
     fn publish(&self) {
         #[cfg(test)]
@@ -678,11 +733,7 @@ impl Runner {
         workspace.id = id;
         self.workspace = Some(workspace);
         self.startup = StartupState::BrowserEmpty;
-        self.progress = StartupProgress {
-            attempted: Some(0),
-            remaining: Some(0),
-            reconciliation_pending: false,
-        };
+        self.progress = inline::BROWSER_PROGRESS;
         self.publish();
     }
     fn initialize(&mut self, start: OwnerStart, limit: usize, id: WorkspaceId) {
@@ -1165,59 +1216,9 @@ impl Runner {
         use OwnerRequest::*;
         let workspace_error = OwnerError::Workspace;
         match request {
-            User(request) => workspace
-                .user(request, (self.clock)())
-                .map(OwnerResponse::User),
-            Settings(request) => workspace
-                .settings_editor(request)
-                .map(|response| OwnerResponse::Settings(Box::new(response)))
-                .map_err(OwnerError::Settings),
-            Cluster(request) => workspace
-                .cluster(request, (self.clock)())
-                .map(OwnerResponse::Cluster),
-            ContextEdit(request) => workspace
-                .context_edit(*request, (self.clock)())
-                .map(OwnerResponse::ContextEdit),
-            Yaml(request) => {
-                let now = (self.clock)();
-                let response = match request.operation {
-                    YamlOperation::View(language) => {
-                        YamlResponse::View(workspace.yaml_view(request.subject, language)?)
-                    }
-                    YamlOperation::Problems(language) => {
-                        YamlResponse::Problems(workspace.problems(request.subject, language)?)
-                    }
-                    YamlOperation::Review { text, language } => YamlResponse::Review(
-                        workspace.yaml_review(request.subject, &text, now, language)?,
-                    ),
-                    YamlOperation::Apply { text, digest } => YamlResponse::Applied(
-                        workspace.yaml_apply(request.subject, &text, digest, now)?,
-                    ),
-                    YamlOperation::QuickFix { cluster, fix } => YamlResponse::Applied(
-                        workspace.yaml_quick_fix(request.subject, cluster, &fix, now)?,
-                    ),
-                    YamlOperation::Undo => {
-                        let outcome = workspace
-                            .undo(request.subject.id, request.subject.revision, now)
-                            .map_err(OwnerError::Edit)?;
-                        YamlResponse::History {
-                            changed: outcome.changed,
-                            revision: outcome.revision,
-                        }
-                    }
-                    YamlOperation::Redo => {
-                        let outcome = workspace
-                            .redo(request.subject.id, request.subject.revision, now)
-                            .map_err(OwnerError::Edit)?;
-                        YamlResponse::History {
-                            changed: outcome.changed,
-                            revision: outcome.revision,
-                        }
-                    }
-                };
-                Ok(OwnerResponse::Yaml(response))
+            User(_) | Cluster(_) | ContextEdit(_) | Yaml(_) | Browser(_) | Settings(_) => {
+                execute_editor(workspace, request, self.clock)
             }
-            Browser(operation) => workspace.browser_transfer(operation, (self.clock)()),
             File(operation) => {
                 workspace.require_local().map_err(workspace_error)?;
                 let now = (self.clock)();
@@ -1409,6 +1410,69 @@ impl Runner {
     }
 }
 
+fn execute_editor(
+    workspace: &mut Workspace,
+    request: OwnerRequest,
+    clock: impl FnOnce() -> UnixTime,
+) -> Result<OwnerResponse, OwnerError> {
+    use OwnerRequest::*;
+    match request {
+        User(request) => workspace.user(request, clock()).map(OwnerResponse::User),
+        Settings(request) => workspace
+            .settings_editor(request)
+            .map(|response| OwnerResponse::Settings(Box::new(response)))
+            .map_err(OwnerError::Settings),
+        Cluster(request) => workspace
+            .cluster(request, clock())
+            .map(OwnerResponse::Cluster),
+        ContextEdit(request) => workspace
+            .context_edit(*request, clock())
+            .map(OwnerResponse::ContextEdit),
+        Yaml(request) => {
+            let now = clock();
+            let response = match request.operation {
+                YamlOperation::View(language) => {
+                    YamlResponse::View(workspace.yaml_view(request.subject, language)?)
+                }
+                YamlOperation::Problems(language) => {
+                    YamlResponse::Problems(workspace.problems(request.subject, language)?)
+                }
+                YamlOperation::Review { text, language } => YamlResponse::Review(
+                    workspace.yaml_review(request.subject, &text, now, language)?,
+                ),
+                YamlOperation::Apply { text, digest } => YamlResponse::Applied(
+                    workspace.yaml_apply(request.subject, &text, digest, now)?,
+                ),
+                YamlOperation::QuickFix { cluster, fix } => YamlResponse::Applied(
+                    workspace.yaml_quick_fix(request.subject, cluster, &fix, now)?,
+                ),
+                YamlOperation::Undo => {
+                    let outcome = workspace
+                        .undo(request.subject.id, request.subject.revision, now)
+                        .map_err(OwnerError::Edit)?;
+                    YamlResponse::History {
+                        changed: outcome.changed,
+                        revision: outcome.revision,
+                    }
+                }
+                YamlOperation::Redo => {
+                    let outcome = workspace
+                        .redo(request.subject.id, request.subject.revision, now)
+                        .map_err(OwnerError::Edit)?;
+                    YamlResponse::History {
+                        changed: outcome.changed,
+                        revision: outcome.revision,
+                    }
+                }
+            };
+            Ok(OwnerResponse::Yaml(response))
+        }
+        Browser(operation) => workspace.browser_transfer(operation, clock()),
+        _ => Err(OwnerError::InvalidTransfer),
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 impl Workspace {
     /// Check actual bytes and canonical target, without a metadata shortcut.
     fn inspect_baseline(&self, id: DocumentId) -> Result<ExternalState, WorkspaceError> {

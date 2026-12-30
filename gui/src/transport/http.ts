@@ -1,16 +1,11 @@
-import { userCommands } from "./user-commands";
-import { clusterCommands } from "./cluster-commands";
-import { contextCommands } from "./context-commands";
-import { yamlCommands } from "./yaml-commands";
-import { settingsCommands } from "./settings-commands";
-import { createBrowserTransfers, pickBrowserFiles } from "@/transport/browser-transfers";
+import { browserCommands } from "./browser-commands";
+import { createBrowserTransfers } from "@/transport/browser-transfers";
 import type { AppInfo } from "@bindings/AppInfo";
 import type { WorkspaceChangesArgs } from "@bindings/WorkspaceChangesArgs";
 import type { WorkspaceChangesDto } from "@bindings/WorkspaceChangesDto";
 import type { WorkspaceSnapshotDto } from "@bindings/WorkspaceSnapshotDto";
 import {
   ClusterInterrupted,
-  ClusterTooLarge,
   describeFailure,
   internalError,
   isAppError,
@@ -87,45 +82,9 @@ export function createHttpTransport(fetchFn: typeof fetch = fetch, baseUrl = "")
 
   return {
     host: "browser",
-    contexts: contextCommands((command, args) => editor("context/" + command.replaceAll("_", "-"), args)),
-    yaml: yamlCommands((command, args) => editor("yaml/" + command.replaceAll("_", "-"), args)),
-    settings: settingsCommands((command, args) =>
-      editor(command === "detail" ? "settings" : "settings/" + command.replaceAll("_", "-"), args),
+    ...browserCommands((command, args) =>
+      editor(command === "settings/detail" ? "settings" : command.replaceAll("_", "-"), args),
     ),
-    users: userCommands((command, args) => editor("user/" + command, args), async (kind, signal) => {
-      const file = await pickBrowserFiles(signal, false, (files) => files[0]);
-      if (!file || signal.aborted) return null;
-      if (file.size > (kind === "token" ? 65536 : 8 * 1024 * 1024)) throw new ClusterTooLarge();
-      const bytes = await file.arrayBuffer();
-      return signal.aborted ? null : new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-    }),
-    clusters: {
-      ...clusterCommands((command, args) => editor("cluster/" + command, args)),
-      guardUnload() {
-        function warn(event: BeforeUnloadEvent) {
-          event.preventDefault();
-          event.returnValue = true;
-        }
-        window.addEventListener("beforeunload", warn);
-        return () => window.removeEventListener("beforeunload", warn);
-      },
-      async pickCa(signal) {
-        const file = await pickBrowserFiles(signal, false, (files) => files[0]);
-        if (!file || signal.aborted) return null;
-        if (file.size > 3 * 1024 * 1024) throw new ClusterTooLarge();
-        try {
-          const bytes = await file.arrayBuffer();
-          if (signal.aborted) return null;
-          const pem = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-          // Keep unrelated files and other PEM blocks off the wire.
-          if (!pem.includes("-----BEGIN CERTIFICATE-----") ||
-              /-----BEGIN (?!CERTIFICATE-----)/.test(pem)) throw new ClusterInterrupted();
-          return pem;
-        } catch {
-          throw new ClusterInterrupted();
-        }
-      },
-    },
     transfers: createBrowserTransfers(fetchFn, baseUrl),
     appInfo: () => get<AppInfo>("/api/app-info"),
     workspaceSnapshot: () => get<WorkspaceSnapshotDto>("/api/workspace/snapshot"),

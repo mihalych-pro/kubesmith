@@ -14,11 +14,12 @@ type Records = ReturnType<typeof indexRecords>;
 
 const collectionKeys = ["clusters", "users", "contexts"] as const;
 
-function FileRow({ row, source, document, selected, select, location }: {
+function FileRow({ row, source, document, selected, select, location, shared }: {
   row: FileRowDto;
   source: SourceSummaryDto | undefined;
   document: DocumentSummaryDto | undefined;
   location?: string;
+  shared?: boolean;
   selected: boolean;
   select: (id: RowIdDto) => void;
 }) {
@@ -67,7 +68,7 @@ function FileRow({ row, source, document, selected, select, location }: {
           {row.displayPath
             ? <bdi className="workspace-path">{row.displayPath}</bdi>
             : origin === "origin-uploaded"
-              ? <span className="workspace-file-badge web-badge"><WorkspaceIcon name="upload" />{texts.label(origin)}</span>
+              ? <span className="workspace-file-badge web-badge"><WorkspaceIcon name={shared ? "upload" : "file"} />{texts.label(shared ? origin : "browser-opened")}</span>
               : origin && <span>{texts.label(origin)}</span>}
           <span className="workspace-file-counts">
             {collectionKeys.map((collection) => (
@@ -129,6 +130,7 @@ export function WorkspaceFiles({ groups, records, selection, select, backupCount
         document={row.id.kind === "document" ? records.documents.get(scopedKey(row.id.id)) : undefined}
         location={row.id.kind === "document" ? locations?.get(scopedKey(row.id.id)) : undefined}
         selected={selection === key}
+        shared={shared}
         select={select}
       />
     );

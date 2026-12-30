@@ -1,12 +1,13 @@
 import type { BrowserStorage } from "@bindings/BrowserStorage";
 import type { BrowserStorageReview } from "@bindings/BrowserStorageReview";
 import type { WorkspaceSnapshotDto } from "@bindings/WorkspaceSnapshotDto";
+import type { BrowserDownloadArgs } from "@bindings/BrowserDownloadArgs";
 import type { BrowserDownloadReview } from "@bindings/BrowserDownloadReview";
 import type { BrowserUploadArgs } from "@bindings/BrowserUploadArgs";
 import type { DocumentIdDto } from "@bindings/DocumentIdDto";
 import { isAppError, TransferInterrupted, TransportError, type BrowserSelection, type BrowserTransfers } from "./transport";
 
-function documentId(value: unknown, workspaceId: string): DocumentIdDto {
+export function documentId(value: unknown, workspaceId: string): DocumentIdDto {
   const id = value as Partial<DocumentIdDto> | null;
   if (id?.workspaceId !== workspaceId || typeof id.sequence !== "string" ||
       !/^(0|[1-9][0-9]{0,19})$/.test(id.sequence) || BigInt(id.sequence) > 18446744073709551615n) {
@@ -35,9 +36,18 @@ async function deliver(response: Response, signal: AbortSignal) {
       response.headers.has("Content-Range")) throw new TransferInterrupted();
   try {
     const name = decodeURIComponent(encoded);
-    if (!name.trim() || name === "." || name === ".." || /[/\\\p{Cc}\p{Bidi_Control}]/u.test(name)) throw new TransferInterrupted();
     const blob = await response.blob();
     if (signal.aborted || String(blob.size) !== response.headers.get("Content-Length")) throw new TransferInterrupted();
+    deliverFile(name, blob, signal);
+  } catch {
+    throw new TransferInterrupted();
+  }
+}
+
+export function deliverFile(name: string, blob: Blob, signal: AbortSignal) {
+  if (signal.aborted) throw new TransferInterrupted();
+  try {
+    if (!name.trim() || name === "." || name === ".." || /[/\\\p{Cc}\p{Bidi_Control}]/u.test(name)) throw new TransferInterrupted();
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     try {
@@ -100,25 +110,6 @@ export function createBrowserTransfers(fetchFn: typeof fetch, baseUrl: string): 
     return value;
   }
 
-  function selection(list: FileList): BrowserSelection {
-    const files: (File | undefined)[] = Array.from(list);
-    const names = Array.from(list, (file) => file.name.replace(/[\p{Cc}\p{Bidi_Control}]/gu, "") || "config.yaml");
-    return {
-      names,
-      release() { files.length = 0; },
-      async upload(index, workspaceId, signal) {
-        const file = files[index];
-        if (!file || signal.aborted) throw new TransferInterrupted();
-        files[index] = undefined;
-        const metadata: BrowserUploadArgs = { workspaceId, displayName: names[index], acknowledgeShared: true };
-        const data = new FormData();
-        data.append("metadata", JSON.stringify(metadata));
-        data.append("file", file, "upload.bin");
-        return documentId(await json(await request("upload", data, signal)), workspaceId);
-      },
-    };
-  }
-
   return {
     async catalog(workspaceId, signal) {
       const storage = await metadata("storage", undefined, signal) as BrowserStorage | null;
@@ -148,11 +139,7 @@ export function createBrowserTransfers(fetchFn: typeof fetch, baseUrl: string): 
     },
     async admitted(id, signal) {
       const snapshot = await metadata("snapshot", undefined, signal) as WorkspaceSnapshotDto | null;
-      const item = snapshot?.documents?.find(({ id: key }) =>
-        key.workspaceId === id.workspaceId && key.sequence === id.sequence);
-      if (snapshot?.mode !== "browser" || snapshot.workspaceId !== id.workspaceId ||
-          item?.origin.kind !== "uploaded" || typeof item.revision !== "string") throw new TransferInterrupted();
-      return item;
+      return admitted(snapshot, id);
     },
     async review(args, signal) {
       const result = await metadata("storage/review", args, signal) as BrowserStorageReview | null;
@@ -166,6 +153,48 @@ export function createBrowserTransfers(fetchFn: typeof fetch, baseUrl: string): 
       if (id.sequence !== args.documentId.sequence) throw new TransferInterrupted();
       return id;
     },
+    ...browserSelection(async (file, metadata, signal) => {
+      const data = new FormData();
+      data.append("metadata", JSON.stringify(metadata));
+      data.append("file", file, "upload.bin");
+      return json(await request("upload", data, signal));
+    }),
+    async remove(args, signal) {
+      const id = documentId(await json(await request("remove", args, signal)), args.documentId.workspaceId);
+      if (id.sequence !== args.documentId.sequence) throw new TransferInterrupted();
+      return id;
+    },
+    async download(args, signal) {
+      const response = await request("download", args, signal);
+      if (!isJson(response)) {
+        await deliver(response, signal);
+        return null;
+      }
+      return downloadReview(await json(response), args);
+    },
+  };
+}
+
+export function browserSelection(
+  upload: (file: File, metadata: BrowserUploadArgs, signal: AbortSignal) => Promise<unknown>,
+): Pick<BrowserTransfers, "pick" | "onDrop"> {
+  function selection(list: FileList): BrowserSelection {
+    const files: (File | undefined)[] = Array.from(list);
+    const names = Array.from(list, (file) => file.name.replace(/[\p{Cc}\p{Bidi_Control}]/gu, "") || "config.yaml");
+    return {
+      names,
+      release() { files.length = 0; },
+      async upload(index, workspaceId, signal) {
+        const file = files[index];
+        if (!file || signal.aborted) throw new TransferInterrupted();
+        files[index] = undefined;
+        const metadata: BrowserUploadArgs = { workspaceId, displayName: names[index], acknowledgeShared: true };
+        return documentId(await upload(file, metadata, signal), workspaceId);
+      },
+    };
+  }
+
+  return {
     pick(signal) {
       return pickBrowserFiles(signal, true, selection);
     },
@@ -186,23 +215,22 @@ export function createBrowserTransfers(fetchFn: typeof fetch, baseUrl: string): 
         window.removeEventListener("drop", drop);
       };
     },
-    async remove(args, signal) {
-      const id = documentId(await json(await request("remove", args, signal)), args.documentId.workspaceId);
-      if (id.sequence !== args.documentId.sequence) throw new TransferInterrupted();
-      return id;
-    },
-    async download(args, signal) {
-      const response = await request("download", args, signal);
-      if (!isJson(response)) {
-        await deliver(response, signal);
-        return null;
-      }
-      const review = await json(response) as Partial<BrowserDownloadReview> | null;
-      if (review?.mode !== args.mode || review.revision !== args.revision || typeof review.errorCount !== "number" ||
-          !Number.isSafeInteger(review.errorCount) || review.errorCount <= 0) throw new TransferInterrupted();
-      const id = documentId(review.documentId, args.documentId.workspaceId);
-      if (id.sequence !== args.documentId.sequence) throw new TransferInterrupted();
-      return { documentId: id, revision: review.revision, mode: review.mode, errorCount: review.errorCount };
-    },
   };
+}
+
+export function admitted(snapshot: WorkspaceSnapshotDto | null, id: DocumentIdDto) {
+  const item = snapshot?.documents?.find(({ id: key }) =>
+    key.workspaceId === id.workspaceId && key.sequence === id.sequence);
+  if (snapshot?.mode !== "browser" || snapshot.workspaceId !== id.workspaceId ||
+      item?.origin.kind !== "uploaded" || typeof item.revision !== "string") throw new TransferInterrupted();
+  return item;
+}
+
+export function downloadReview(value: unknown, args: BrowserDownloadArgs) {
+  const review = value as Partial<BrowserDownloadReview> | null;
+  if (review?.mode !== args.mode || review.revision !== args.revision || typeof review.errorCount !== "number" ||
+      !Number.isSafeInteger(review.errorCount) || review.errorCount <= 0) throw new TransferInterrupted();
+  const id = documentId(review.documentId, args.documentId.workspaceId);
+  if (id.sequence !== args.documentId.sequence) throw new TransferInterrupted();
+  return { documentId: id, revision: review.revision, mode: review.mode, errorCount: review.errorCount };
 }

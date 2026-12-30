@@ -4,6 +4,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use kubesmith_core::discovery::WatchErrorKind;
+use kubesmith_core::i18n::Language;
 use kubesmith_core::settings::{self, Key, LanguageSetting, Loaded, ThemeMode};
 
 use super::{
@@ -105,6 +106,7 @@ pub struct SettingsProblem {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SettingsSummary {
     pub language: Setting<LanguageSetting>,
+    pub(crate) system_language: Language,
     pub theme: Setting<ThemeMode>,
     pub read_only: Setting<bool>,
     pub backup: Setting<bool>,
@@ -114,6 +116,7 @@ impl SettingsSummary {
     pub(super) fn new(loaded: &Loaded) -> Self {
         Self {
             language: loaded.language().into(),
+            system_language: Language::En,
             theme: loaded.theme().into(),
             read_only: loaded.flag(Key::ReadOnly).into(),
             backup: loaded.flag(Key::BackupBeforeFirstWrite).into(),

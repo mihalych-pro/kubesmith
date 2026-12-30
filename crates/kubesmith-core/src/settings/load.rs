@@ -72,7 +72,7 @@ pub(super) enum UserState {
     /// The file was read and parsed.
     Read {
         text: String,
-        snapshot: Snapshot,
+        snapshot: Option<Snapshot>,
         editable: Box<Editable>,
     },
     /// The file cannot be read or parsed. A save is refused.
@@ -144,7 +144,7 @@ pub fn load(env: &SearchEnv, overrides: Overrides) -> Result<Loaded, SearchError
 /// Read and parse the user file.
 fn read_user(file: &SettingsFile, problems: &mut Vec<Problem>) -> (UserState, Layer) {
     match files::read(&file.path, ReadLimit::new(SETTINGS_READ_LIMIT)) {
-        Ok((text, snapshot)) => user_from_text(file, text, snapshot, problems),
+        Ok((text, snapshot)) => user_from_text(file, text, Some(snapshot), problems),
         Err(ReadError::NotFound { .. }) => (UserState::Missing, Layer::default()),
         Err(error) => {
             problems.push(read_problem(&file.path, &error));
@@ -157,7 +157,7 @@ fn read_user(file: &SettingsFile, problems: &mut Vec<Problem>) -> (UserState, La
 fn user_from_text(
     file: &SettingsFile,
     text: String,
-    snapshot: Snapshot,
+    snapshot: Option<Snapshot>,
     problems: &mut Vec<Problem>,
 ) -> (UserState, Layer) {
     match parse(file.format, &text, &file.path) {
@@ -216,12 +216,54 @@ fn read_problem(path: &Path, error: &ReadError) -> Problem {
 }
 
 impl Loaded {
+    /// Read the browser settings from memory. No path is resolved on the host.
+    pub fn in_memory(text: String) -> Result<Self, super::SaveError> {
+        if text.len() as u64 > SETTINGS_READ_LIMIT {
+            return Err(super::SaveError::InvalidResult);
+        }
+        let target = SettingsFile {
+            path: "settings.toml".into(),
+            format: Format::Toml,
+            place: PlaceKind::ConfigHome,
+        };
+        let mut problems = Vec::new();
+        let (user_state, user) = user_from_text(&target, text, None, &mut problems);
+        if !problems.is_empty()
+            || matches!(user_state, UserState::Broken)
+            || user.values.contains_key(&Key::WebPassword)
+        {
+            return Err(super::SaveError::InvalidResult);
+        }
+        Ok(Self {
+            env: SearchEnv::new(Platform::Unix),
+            overrides: Overrides::default(),
+            search: Search {
+                user: Some(target.clone()),
+                system: vec![],
+                new_file: None,
+                places: vec![],
+            },
+            target: Some(target),
+            user_state,
+            user,
+            system: vec![],
+            problems,
+        })
+    }
+
+    pub(super) fn is_in_memory(&self) -> bool {
+        matches!(self.user_state, UserState::Read { snapshot: None, .. })
+    }
+
     /// Load the settings again with the same environment and overrides.
     ///
     /// # Errors
     ///
     /// Returns [`SearchError`] when the explicit settings path is not usable.
     pub fn reload(&self) -> Result<Loaded, SearchError> {
+        if self.is_in_memory() {
+            return Ok(self.clone());
+        }
         load(&self.env, self.overrides.clone())
     }
 
@@ -455,14 +497,21 @@ impl Loaded {
     /// side of a file diff. `None` means that the file is missing or has a
     /// read or syntax problem.
     pub fn user_text(&self) -> Option<&str> {
-        self.last_known().map(|(text, _)| text)
+        match &self.user_state {
+            UserState::Read { text, .. } => Some(text),
+            _ => None,
+        }
     }
 
     /// Return the loaded text and snapshot of the user file, when it was read.
     pub(super) fn last_known(&self) -> Option<(&str, &Snapshot)> {
         match &self.user_state {
-            UserState::Read { text, snapshot, .. } => Some((text, snapshot)),
-            UserState::Missing | UserState::Broken => None,
+            UserState::Read {
+                text,
+                snapshot: Some(snapshot),
+                ..
+            } => Some((text, snapshot)),
+            _ => None,
         }
     }
 
@@ -479,7 +528,7 @@ impl Loaded {
             .filter(|problem| problem.file != target.path)
             .cloned()
             .collect();
-        let (state, layer) = user_from_text(&target, text, snapshot, &mut problems);
+        let (state, layer) = user_from_text(&target, text, Some(snapshot), &mut problems);
         if loaded.search.user.is_none() {
             for file in loaded
                 .search

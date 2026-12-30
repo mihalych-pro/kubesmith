@@ -6,9 +6,17 @@ export interface BrowserVaultRecord {
   ciphertext: string;
 }
 
+const messages = {
+  unavailable: "Browser storage is unavailable",
+  quota: "Browser storage quota exceeded",
+  locked: "Browser vault is locked",
+  invalid: "Browser vault data is invalid",
+  occupied: "The workspace contains open documents",
+};
+
 export class BrowserVaultError extends Error {
-  constructor(readonly code: "unavailable" | "quota" | "locked" | "invalid") {
-    super(code === "quota" ? "Browser storage quota exceeded" : code === "unavailable" ? "Browser storage is unavailable" : code === "locked" ? "Browser vault is locked" : "Browser vault data is invalid");
+  constructor(readonly code: keyof typeof messages) {
+    super(messages[code]);
     this.name = "BrowserVaultError";
   }
 }
@@ -19,12 +27,19 @@ const recordKey = "active";
 
 function bytesToBase64(bytes: Uint8Array): string {
   let value = "";
-  for (const byte of bytes) value += String.fromCharCode(byte);
-  return btoa(value);
+  // Encode complete groups of three bytes to keep padding at the end.
+  const chunk = 3 * 8192;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    value += btoa(String.fromCharCode(...bytes.subarray(i, i + chunk)));
+  }
+  return value;
 }
 
 function base64ToBytes(value: string): Uint8Array {
-  return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
 
 function asBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -44,31 +59,27 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
-async function getRecord(): Promise<BrowserVaultRecord | undefined> {
+async function readRecord<T>(read: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const database = await openDatabase();
-  return new Promise((resolve, reject) => {
-    const request = database.transaction(storeName, "readonly").objectStore(storeName).get(recordKey);
-    request.onsuccess = () => resolve(request.result as BrowserVaultRecord | undefined);
+  return new Promise<T>((resolve, reject) => {
+    const request = read(database.transaction(storeName, "readonly").objectStore(storeName));
+    request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(new BrowserVaultError("unavailable"));
-  });
+  }).finally(() => database.close());
 }
 
-async function putRecord(record: BrowserVaultRecord): Promise<void> {
+async function writeRecord(record?: BrowserVaultRecord): Promise<void> {
   const database = await openDatabase();
   await new Promise<void>((resolve, reject) => {
-    const request = database.transaction(storeName, "readwrite").objectStore(storeName).put(record, recordKey);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error?.name === "QuotaExceededError" ? new BrowserVaultError("quota") : new BrowserVaultError("unavailable"));
-  });
-}
-
-async function clearRecord(): Promise<void> {
-  const database = await openDatabase();
-  await new Promise<void>((resolve, reject) => {
-    const request = database.transaction(storeName, "readwrite").objectStore(storeName).delete(recordKey);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(new BrowserVaultError("unavailable"));
-  });
+    const transaction = database.transaction(storeName, "readwrite");
+    const store = transaction.objectStore(storeName);
+    const request = record ? store.put(record, recordKey) : store.delete(recordKey);
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => {
+      const error = transaction.error ?? request.error;
+      reject(new BrowserVaultError(error?.name === "QuotaExceededError" ? "quota" : "unavailable"));
+    };
+  }).finally(() => database.close());
 }
 
 async function deriveKey(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
@@ -89,6 +100,10 @@ export class BrowserVault {
     return this.key !== undefined;
   }
 
+  async hasRecord(): Promise<boolean> {
+    return await readRecord((store) => store.count(recordKey)) > 0;
+  }
+
   async save(value: unknown, passphrase: string): Promise<void> {
     if (typeof crypto === "undefined" || !crypto.subtle) throw new BrowserVaultError("unavailable");
     let salt: Uint8Array;
@@ -105,7 +120,7 @@ export class BrowserVault {
       throw new BrowserVaultError("unavailable");
     }
     try {
-      await putRecord({ version: 1, salt: bytesToBase64(salt), nonce: bytesToBase64(nonce), ciphertext: bytesToBase64(ciphertext) });
+      await writeRecord({ version: 1, salt: bytesToBase64(salt), nonce: bytesToBase64(nonce), ciphertext: bytesToBase64(ciphertext) });
     } catch (error) {
       if (error instanceof BrowserVaultError) throw error;
       throw new BrowserVaultError("unavailable");
@@ -117,7 +132,7 @@ export class BrowserVault {
     if (typeof crypto === "undefined" || !crypto.subtle) throw new BrowserVaultError("unavailable");
     let record: BrowserVaultRecord | undefined;
     try {
-      record = await getRecord();
+      record = await readRecord((store) => store.get(recordKey) as IDBRequest<BrowserVaultRecord | undefined>);
     } catch (error) {
       if (error instanceof BrowserVaultError) throw error;
       throw new BrowserVaultError("unavailable");
@@ -135,8 +150,13 @@ export class BrowserVault {
     } catch {
       throw new BrowserVaultError("locked");
     }
-    this.key = key;
-    return JSON.parse(new TextDecoder().decode(plaintext)) as unknown;
+    try {
+      const value: unknown = JSON.parse(new TextDecoder().decode(plaintext));
+      this.key = key;
+      return value;
+    } catch {
+      throw new BrowserVaultError("invalid");
+    }
   }
 
   lock(): void {
@@ -146,7 +166,7 @@ export class BrowserVault {
   async delete(): Promise<void> {
     this.lock();
     try {
-      await clearRecord();
+      await writeRecord();
     } catch (error) {
       if (error instanceof BrowserVaultError) throw error;
       throw new BrowserVaultError("unavailable");
@@ -155,6 +175,7 @@ export class BrowserVault {
 }
 
 export interface BrowserSettings {
+  settingsToml?: string;
   language?: string;
   theme?: string;
   fontFamily?: string;
@@ -164,14 +185,16 @@ export interface BrowserSettings {
 
 export function parseBrowserSettings(text: string, format: "yaml" | "toml"): BrowserSettings {
   const result: BrowserSettings = {};
+  const separator = format === "yaml" ? ":" : "=";
   for (const line of text.split(/\r?\n/)) {
-    const match = line.match(/^\s*([A-Za-z][\w.-]*)\s*[:=]\s*(.*?)\s*(?:#.*)?$/);
-    if (!match) continue;
-    const key = match[1];
-    const raw = match[2].replace(/^['"]|['"]$/g, "");
-    result[key] = raw === "true" ? true : raw === "false" ? false : /^\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : raw;
+    if (!line.trim() || line.trimStart().startsWith("#")) continue;
+    const match = line.match(/^\s*([A-Za-z][\w.-]*)\s*([:=])\s*("(?:[^"\\]|\\.)*"|'[^']*'|[^'"#]+?)\s*(?:#.*)?$/);
+    if (!match || match[2] !== separator || Object.hasOwn(result, match[1])) throw new BrowserVaultError("invalid");
+    const [, key, , raw] = match;
+    if (raw.startsWith('"')) result[key] = JSON.parse(raw) as string;
+    else if (raw.startsWith("'")) result[key] = raw.slice(1, -1);
+    else result[key] = raw === "true" ? true : raw === "false" ? false : /^\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : raw;
   }
-  if (!format) throw new Error("Unsupported settings format");
   return result;
 }
 

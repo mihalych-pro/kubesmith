@@ -1129,10 +1129,10 @@ dependencies = [
 name = "kubesmith-browser-core"
 version = "0.0.0"
 dependencies = [
+ "kubesmith-app",
+ "kubesmith-core",
  "serde",
- "serde-saphyr",
  "serde_json",
- "sha2",
  "wasm-bindgen",
 ]
 

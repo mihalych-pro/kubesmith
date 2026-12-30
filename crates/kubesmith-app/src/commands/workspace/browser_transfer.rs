@@ -160,6 +160,7 @@ impl BrowserTransferContext {
                     OwnerError::Workspace(error) => {
                         AppError::new(AppErrorKind::InvalidInput, error.message(language))
                     }
+                    #[cfg(not(target_arch = "wasm32"))]
                     OwnerError::ServerStorage(error) => {
                         use kubesmith_core::files::server_storage::StorageError;
                         let key = match error {
@@ -189,6 +190,22 @@ impl BrowserTransferContext {
             _ => Err(browser_transfer_failed(self)),
         }
     }
+}
+
+/// Reject positional structs and object tags before a transfer.
+pub fn browser_transfer_named(value: &serde_json::Value) -> bool {
+    for item in [value, &value["acknowledgement"]] {
+        if item.is_null() {
+            continue;
+        }
+        if !item.is_object()
+            || item.get("documentId").is_some_and(|v| !v.is_object())
+            || item.get("mode").is_some_and(|v| !v.is_string())
+        {
+            return false;
+        }
+    }
+    true
 }
 
 pub fn browser_transfer_invalid_input(context: &BrowserTransferContext) -> AppError {

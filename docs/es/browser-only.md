@@ -6,17 +6,23 @@ El editor solo para navegador usa el shell compartido de Kubesmith y mantiene lo
 
 Ejecuta `task gui-browser-only-build` para escribir el sitio y `SHA256SUMS` en `dist/browser-only/`. Ejecuta `task browser-only-test` para las comprobaciones del transporte local y del almacén. Construye la imagen estática sin privilegios con `task browser-only-docker-build`.
 
+## Abrir y editar archivos
+
+Selecciona **Añadir → Abrir archivo** o arrastra uno o varios archivos al editor. Revisa la lista y confirma la selección. Selecciona un archivo para editar sus servidores, usuarios, contextos o el texto YAML. **Vínculos** muestra las relaciones del archivo seleccionado. **Problemas** muestra los errores y las advertencias. Puedes deshacer y rehacer los cambios aplicados. El archivo original del disco se conserva intacto.
+
 ## Almacén del navegador
 
-Los documentos permanecen en memoria de forma predeterminada. Activa el almacén del navegador solo si necesitas persistencia. El almacén cifra los registros con Web Crypto antes de escribirlos en IndexedDB. La contraseña y la clave permanecen en memoria. Si pierdes la contraseña, no podrás desbloquear los registros locales.
+De forma predeterminada, los documentos permanecen en la memoria. En **Configuración**, introduce una contraseña y selecciona **Guardar localmente**. Kubesmith cifra todos los archivos abiertos y los ajustes aplicados con Web Crypto y guarda una instantánea en IndexedDB. Si vuelves a guardar, confirma que quieres sustituir la instantánea anterior. El historial y los cambios sin aplicar quedan excluidos.
 
-## Ajustes y exportación
+Para recuperar los archivos, abre un espacio de trabajo vacío en el mismo sitio con el mismo perfil del navegador. Introduce la contraseña y selecciona **Desbloquear**. Sin la contraseña no podrás recuperar la instantánea. **Bloquear** borra la clave de la memoria. Los documentos abiertos seguirán visibles hasta que los quites o cierres la pestaña. **Eliminar datos locales** elimina la instantánea guardada.
 
-Usa **Importar ajustes** y **Exportar ajustes** para los ajustes en formato YAML o TOML. Estas operaciones no incluyen datos de kubeconfig.
+## Ajustes y descarga
 
-Selecciona **Descargar con secretos** para guardar el archivo kubeconfig activo completo. Lee la advertencia y confirma la descarga. El navegador guarda el archivo localmente sin enviarlo a un servidor. El archivo puede contener tokens, contraseñas y claves privadas. Protégelo como si fuera una contraseña.
+**Importar ajustes** lee un archivo de ajustes del editor en formato YAML o TOML. **Exportar ajustes** descarga los ajustes aplicados y las preferencias de fuente en formato YAML. El archivo no contiene datos de kubeconfig.
 
-![Advertencia antes de descargar un archivo con secretos](images/browser-download.png)
+Selecciona **Descargar**, indica el nombre del archivo y revisa los resultados de la validación. De forma predeterminada, la copia incluye los secretos, como tokens, contraseñas y claves privadas. Para compartirla, selecciona **Quitar secretos (para compartir)**. Antes de enviarla, comprueba si contiene otros datos confidenciales. Los valores del documento abierto se conservan.
+
+![Opciones de descarga del archivo activo](images/browser-download.png)
 
 ## Imagen estática
 

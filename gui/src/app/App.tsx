@@ -5,7 +5,6 @@ import { WorkspaceBrandMark } from "@/app/WorkspaceIcon";
 import { WorkspaceShell } from "@/app/WorkspaceShell";
 import { UiTextProvider } from "@/i18n/UiTextProvider";
 import { useTransport } from "@/transport/use-transport";
-import { createContextClient } from "./contexts/context-client";
 import { applyThemeToDocument, publishedThemeSettings, themeSettingsEventName, type ThemeRuntimeSettings } from "./theme-runtime";
 
 type VersionState =
@@ -32,8 +31,7 @@ export function App() {
   const transport = useTransport();
   const [versionState, setVersionState] = useState<VersionState>({ status: "loading" });
   const workspace = useMemo(() => createWorkspaceClient(transport), [transport]);
-  const clusters = useMemo(() => createClusterClient(transport.clusters, workspace.retry, transport.users), [transport, workspace]);
-  const contexts = useMemo(() => transport.contexts ? createContextClient(transport.contexts, { notify: () => {}, leave: (proceed) => clusters.leave(proceed), refresh: workspace.retry }) : undefined, [transport, workspace, clusters]);
+  const clusters = useMemo(() => createClusterClient(transport.clusters, workspace.retry, transport.users, transport.contexts), [transport, workspace]);
   const state = useSyncExternalStore(workspace.subscribe, workspace.getSnapshot);
   const browserLanguage = transport.host === "browser-only" ? transport.settings?.browserLanguage : undefined;
   const language = useSyncExternalStore(browserLanguage?.subscribe ?? noSubscription, browserLanguage?.getSnapshot ?? noLanguage);
@@ -92,15 +90,13 @@ export function App() {
   return (
     <UiTextProvider language={language ?? state.snapshot?.settings?.language.value}>
       <WorkspaceShell
-        key={state.selectionGeneration}
+        key={transport.host === "browser-only" ? "browser-only" : state.selectionGeneration}
         state={state}
         clusters={transport.clusters && clusters}
-        contexts={contexts}
         yaml={transport.yaml}
         settings={transport.settings}
         browserOnly={transport.host === "browser-only"}
-        localFiles={transport.host === "browser-only" ? transport.localFiles : undefined}
-        transfers={transport.host === "browser" ? transport.transfers : undefined}
+        transfers={transport.host === "browser" || transport.host === "browser-only" ? transport.transfers : undefined}
         files={transport.host === "desktop" ? transport.files : undefined}
         desktop={transport.host === "desktop"}
         retry={workspace.retry}

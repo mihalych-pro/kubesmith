@@ -146,6 +146,9 @@ impl Draft {
             return Ok(self.loaded.clone());
         }
         let text = self.preview()?;
+        if self.loaded.is_in_memory() {
+            return Loaded::in_memory(text);
+        }
         write::save(&self.loaded, text)
     }
 

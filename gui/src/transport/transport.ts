@@ -129,18 +129,6 @@ export interface BrowserTransfers {
 
 export class TransferInterrupted extends Error {}
 
-export interface BrowserLocalFiles {
-  readonly current?: { name: string; revision: number; text: string; redactedText: string; summary: { clusters: number; users: number; contexts: number; current_context?: string } };
-  open(file: File): Promise<{ name: string; revision: number; text: string; redactedText: string; summary: { clusters: number; users: number; contexts: number; current_context?: string } }>;
-  update(text: string, expectedRevision: number): { name: string; revision: number; text: string; redactedText: string; summary: { clusters: number; users: number; contexts: number; current_context?: string } };
-  undo(expectedRevision: number): { name: string; revision: number; text: string; redactedText: string; summary: { clusters: number; users: number; contexts: number; current_context?: string } };
-  redo(expectedRevision: number): { name: string; revision: number; text: string; redactedText: string; summary: { clusters: number; users: number; contexts: number; current_context?: string } };
-  validate(text: string): void;
-  export(redacted?: boolean): Blob;
-  close(): void;
-  onChange(receive: () => void): () => void;
-}
-
 export interface DesktopFiles {
   pick(purpose: FileSelectionPurpose): Promise<FileSelectionDto | null>;
   submit(args: FileSubmitArgs): Promise<FileTicket>;
@@ -157,7 +145,6 @@ export interface Transport {
   /** Tells the shell which host features it can present. */
   readonly host?: "browser" | "browser-only" | "desktop";
   readonly files?: DesktopFiles;
-  readonly localFiles?: BrowserLocalFiles;
   readonly transfers?: BrowserTransfers;
   readonly users?: UserEditor;
   readonly clusters?: ClusterEditor;

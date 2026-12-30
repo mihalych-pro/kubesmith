@@ -19,7 +19,6 @@ type Session = {
   detail?: ContextDetailDto;
   problem?: Extract<ContextApplyDto, { kind: "refused" }>;
   stale?: boolean;
-  fromLinker?: boolean;
 };
 
 type State = { session?: Session; loading?: boolean; busy?: boolean; notice?: UiTextKey; failure?: string };
@@ -108,7 +107,7 @@ export function createContextClient(api: ContextCommands, gate: Gate) {
       const row = entries().find(({ id, name }) => completed.entry
         ? entryKey(id) === entryKey(completed.entry)
         : completed.index === id.index && completed.names?.includes(name));
-      if (row && !state.session?.fromLinker) {
+      if (row) {
         select({ kind: "existing", entry: row.id }, { notice: state.notice, recovery: true });
       } else {
         reset(state.notice);
@@ -149,10 +148,11 @@ export function createContextClient(api: ContextCommands, gate: Gate) {
       update({ loading: true, notice: undefined, failure: undefined });
       void api.suggestName({ subject, server, user }).then((reply) => {
         if (id !== request || document?.revision !== subject.revision || scopedKey(document.id) !== scopedKey(subject.id)) return;
-        update({ loading: false, session: {
-          subject, target: { kind: "new" }, fromLinker: true, draft: { ...empty, name: reply.name, server, user },
-        } });
+        // Switch tabs before the new draft activates the leave guard.
         onCreated?.();
+        update({ loading: false, session: {
+          subject, target: { kind: "new" }, draft: { ...empty, name: reply.name, server, user },
+        } });
       }, () => {
         if (id === request && document?.revision === subject.revision) update({ loading: false, notice: "context-failed" });
       });
@@ -203,7 +203,6 @@ export function createContextClient(api: ContextCommands, gate: Gate) {
   return {
     api, published, reset, edit, cancel, startLink,
     snapshot: () => state,
-    leave(proceed: () => void) { gate.leave(proceed); },
     subscribe(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); },
     choose(target: ContextTargetDto) { gate.leave(() => select(target)); },
     apply() { if (contextChanged(state.session)) void mutate("apply"); },

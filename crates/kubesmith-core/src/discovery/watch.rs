@@ -31,11 +31,11 @@ mod mailbox;
 use mailbox::{Mailbox, Pending};
 pub use mailbox::{QueueStatistics, WatchEvents};
 
-use super::ScanOptions;
 use super::detect::scan_skips;
 use super::patterns::NamePatterns;
 use super::scan::{ScanEntry, scan_folder};
 use super::sources::{Sources, Target, path_key, resolve, split_file};
+use super::{ScanOptions, WatchErrorKind};
 
 /// The coalescing interval from the first pending native event.
 pub const DEBOUNCE: Duration = Duration::from_millis(500);
@@ -135,17 +135,6 @@ pub struct WatchError {
     pub kind: WatchErrorKind,
     /// The path that the error is about, if the system names one.
     pub path: Option<PathBuf>,
-}
-
-/// The kind of a [`WatchError`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WatchErrorKind {
-    /// The system limit of watches is reached.
-    TooManyWatches,
-    /// An IO error.
-    Io(io::ErrorKind),
-    /// Another error of the watch backend.
-    Other,
 }
 
 impl fmt::Display for WatchError {

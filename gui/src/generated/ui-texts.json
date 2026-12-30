@@ -220,10 +220,6 @@
       "help": "Diese Kopie nicht weitergeben. Wer die Datei besitzt, kann möglicherweise auf die Cluster zugreifen.",
       "label": "Die Datei kann Tokens, Passwörter und private Schlüssel im Klartext enthalten."
     },
-    "browser-download-with-secrets": {
-      "help": "Die vollständige kubeconfig mit allen Tokens, Passwörtern und privaten Schlüsseln herunterladen.",
-      "label": "Mit Geheimnissen herunterladen"
-    },
     "browser-font": {
       "help": "Schriftfamilie und Größe für diesen Browser-Editor wählen.",
       "label": "Browser-Schrift"
@@ -237,11 +233,39 @@
       "label": "Schriftgröße"
     },
     "browser-offline": {
-      "help": "Nach dem Laden bleiben Dokumente und Einstellungen im Browser.",
+      "help": "Die Dateien liegen im Arbeitsspeicher des Browsers. Laden Sie sie vor dem Schließen des Tabs herunter oder speichern Sie sie lokal.",
       "label": "Offline-Editor"
     },
+    "browser-open": {
+      "help": "Dateien zum Öffnen in diesem Tab auswählen.",
+      "label": "Datei öffnen"
+    },
+    "browser-open-title": {
+      "help": "Die Dateien bleiben im Arbeitsspeicher des Browsers. Laden Sie sie vor dem Schließen des Tabs herunter oder speichern Sie sie lokal.",
+      "label": "Dateien in diesem Tab öffnen?"
+    },
+    "browser-opened": {
+      "help": "Diese Kopie liegt im Arbeitsspeicher des Browsers.",
+      "label": "Im Speicher"
+    },
+    "browser-remove": {
+      "help": "Die Kopie im Speicher dieses Tabs schließen.",
+      "label": "Aus dem Arbeitsbereich entfernen"
+    },
+    "browser-remove-confirm": {
+      "help": "Änderungen seit dem letzten Download oder lokalen Speichern gehen verloren.",
+      "label": "Entfernen"
+    },
+    "browser-remove-title": {
+      "help": "Die Originaldatei und die letzte verschlüsselte Kopie bleiben erhalten.",
+      "label": "{name} aus diesem Tab entfernen?"
+    },
+    "browser-validation": {
+      "help": "Die Zahlen beziehen sich auf das geöffnete Dokument. Der Browser prüft die Kopie für den Download separat.",
+      "label": "Validierung"
+    },
     "browser-vault-delete": {
-      "help": "Verschlüsselte Browserdaten nach Bestätigung löschen.",
+      "help": "Die verschlüsselten Dateien und Einstellungen aus diesem Browser löschen? Geöffnete Dateien bleiben in diesem Tab geöffnet.",
       "label": "Lokale Daten löschen"
     },
     "browser-vault-deleted": {
@@ -256,20 +280,32 @@
       "help": "Geprüfte YAML- oder TOML-Einstellungen ohne kubeconfig-Bytes laden.",
       "label": "Einstellungen importieren"
     },
+    "browser-vault-imported": {
+      "help": "Die importierten Einstellungen gelten für diesen Tab.",
+      "label": "Einstellungen importiert"
+    },
+    "browser-vault-invalid": {
+      "help": "Prüfen Sie die Passphrase und stellen Sie sicher, dass Daten in diesem Browser gespeichert sind.",
+      "label": "Browserspeicher lässt sich nicht entsperren"
+    },
     "browser-vault-lock": {
-      "help": "Den aktiven Entschlüsselungsschlüssel und Klartext löschen.",
+      "help": "Den Schlüssel löschen. Die Dateien bleiben in diesem Tab geöffnet.",
       "label": "Sperren"
     },
     "browser-vault-locked": {
-      "help": "Klartextdaten und Entschlüsselungsschlüssel wurden gelöscht.",
+      "help": "Der Schlüssel wurde gelöscht. Die Dateien sind weiterhin geöffnet.",
       "label": "Gesperrt"
+    },
+    "browser-vault-occupied": {
+      "help": "Laden Sie geänderte Dateien herunter, bevor Sie sie aus diesem Tab entfernen. Entsperren Sie dann die gespeicherte Kopie.",
+      "label": "Schließen Sie zuerst alle geöffneten Dateien"
     },
     "browser-vault-passphrase": {
       "help": "Das Kennwort bleibt im Speicher und wird nie gespeichert.",
       "label": "Tresorkennwort"
     },
     "browser-vault-persist": {
-      "help": "Das aktuelle Dokument und die Einstellungen in IndexedDB verschlüsseln.",
+      "help": "Alle geöffneten Dateien und übernommenen Einstellungen in diesem Browser verschlüsseln. Übernehmen oder verwerfen Sie zuerst ausstehende Änderungen an den Einstellungen.",
       "label": "Lokal speichern"
     },
     "browser-vault-persisted": {
@@ -280,8 +316,12 @@
       "help": "Der aktive Zustand bleibt unverändert. Exportiere ihn oder lösche alte lokale Daten.",
       "label": "Browserspeicher voll"
     },
+    "browser-vault-replace": {
+      "help": "Alle Dateien und Einstellungen im Browserspeicher werden durch die geöffneten Dateien und übernommenen Einstellungen ersetzt. Fortfahren?",
+      "label": "Gespeicherte Daten ersetzen?"
+    },
     "browser-vault-title": {
-      "help": "Ausgewählte Dokumente und Einstellungen werden in diesem Browser verschlüsselt gespeichert.",
+      "help": "Alle geöffneten Dateien und übernommenen Einstellungen verschlüsselt im Browser speichern.",
       "label": "Browserspeicher"
     },
     "browser-vault-unavailable": {
@@ -2530,10 +2570,6 @@
       "help": "Keep this copy private. Anyone with the file may gain access to your clusters.",
       "label": "The file may contain tokens, passwords and private keys in plain text."
     },
-    "browser-download-with-secrets": {
-      "help": "Download the full kubeconfig, including any tokens, passwords and private keys.",
-      "label": "Download with secrets"
-    },
     "browser-font": {
       "help": "Choose the font family and size for this browser-only editor.",
       "label": "Browser font"
@@ -2547,11 +2583,39 @@
       "label": "Font size"
     },
     "browser-offline": {
-      "help": "After loading, this editor keeps documents and settings in the browser.",
+      "help": "This browser keeps files in memory. Download or save them locally before closing this tab.",
       "label": "Offline editor"
     },
+    "browser-open": {
+      "help": "Select files to open in this tab.",
+      "label": "Open file"
+    },
+    "browser-open-title": {
+      "help": "The files stay in browser memory. Download them or save them locally before closing this tab.",
+      "label": "Open files in this tab?"
+    },
+    "browser-opened": {
+      "help": "This copy is in browser memory.",
+      "label": "In memory"
+    },
+    "browser-remove": {
+      "help": "Close the in-memory copy in this tab.",
+      "label": "Remove from workspace"
+    },
+    "browser-remove-confirm": {
+      "help": "Changes since your last download or local save will be lost.",
+      "label": "Remove"
+    },
+    "browser-remove-title": {
+      "help": "The original file and the last encrypted snapshot stay intact.",
+      "label": "Remove {name} from this tab?"
+    },
+    "browser-validation": {
+      "help": "These counts describe the open document. This browser checks the downloaded copy separately.",
+      "label": "Validation"
+    },
     "browser-vault-delete": {
-      "help": "Delete encrypted browser records after confirmation.",
+      "help": "Delete the encrypted files and settings from this browser? Open files will remain in this tab.",
       "label": "Delete local data"
     },
     "browser-vault-deleted": {
@@ -2566,20 +2630,32 @@
       "help": "Load validated YAML or TOML settings without kubeconfig bytes.",
       "label": "Import settings"
     },
+    "browser-vault-imported": {
+      "help": "The imported settings apply to this tab.",
+      "label": "Settings imported"
+    },
+    "browser-vault-invalid": {
+      "help": "Check your passphrase and make sure you have saved data in this browser.",
+      "label": "Cannot unlock browser storage"
+    },
     "browser-vault-lock": {
-      "help": "Clear the active decryption key and local plaintext.",
+      "help": "Clear the decryption key. Files remain open in this tab.",
       "label": "Lock"
     },
     "browser-vault-locked": {
-      "help": "Plaintext records and the decryption key were cleared.",
+      "help": "The key was cleared. The files are still open.",
       "label": "Locked"
+    },
+    "browser-vault-occupied": {
+      "help": "Download any changes before removing the files from this tab. Then unlock the saved copy.",
+      "label": "Close the open files first"
     },
     "browser-vault-passphrase": {
       "help": "The passphrase stays in memory and is never saved.",
       "label": "Vault passphrase"
     },
     "browser-vault-persist": {
-      "help": "Encrypt the current document and settings in IndexedDB.",
+      "help": "Encrypt all open files and applied settings in this browser. Apply or cancel pending settings first.",
       "label": "Save locally"
     },
     "browser-vault-persisted": {
@@ -2590,8 +2666,12 @@
       "help": "The previous active state is unchanged. Export it or remove older local data.",
       "label": "Browser storage quota exceeded"
     },
+    "browser-vault-replace": {
+      "help": "This will replace all files and settings in browser storage with the open files and applied settings. Continue?",
+      "label": "Replace saved data?"
+    },
     "browser-vault-title": {
-      "help": "Keep selected documents and settings encrypted in this browser.",
+      "help": "Save all open files and applied settings in encrypted browser storage.",
       "label": "Browser storage"
     },
     "browser-vault-unavailable": {
@@ -4840,10 +4920,6 @@
       "help": "No compartas esta copia. Quien tenga el archivo podría acceder a tus clústeres.",
       "label": "El archivo puede contener tokens, contraseñas y claves privadas en texto plano."
     },
-    "browser-download-with-secrets": {
-      "help": "Descarga el kubeconfig completo con todos los tokens, contraseñas y claves privadas.",
-      "label": "Descargar con secretos"
-    },
     "browser-font": {
       "help": "Elige la familia y el tamaño para este editor del navegador.",
       "label": "Fuente del navegador"
@@ -4857,11 +4933,39 @@
       "label": "Tamaño de fuente"
     },
     "browser-offline": {
-      "help": "Después de cargar, el editor mantiene documentos y ajustes en el navegador.",
+      "help": "Los archivos se mantienen en la memoria del navegador. Descárgalos o guárdalos localmente antes de cerrar esta pestaña.",
       "label": "Editor sin conexión"
     },
+    "browser-open": {
+      "help": "Seleccionar los archivos que se abrirán en esta pestaña.",
+      "label": "Abrir archivo"
+    },
+    "browser-open-title": {
+      "help": "Los archivos se mantienen en la memoria del navegador. Descárgalos o guárdalos localmente antes de cerrar esta pestaña.",
+      "label": "¿Abrir los archivos en esta pestaña?"
+    },
+    "browser-opened": {
+      "help": "Esta copia está en la memoria del navegador.",
+      "label": "En memoria"
+    },
+    "browser-remove": {
+      "help": "Cerrar la copia en memoria de esta pestaña.",
+      "label": "Quitar del espacio de trabajo"
+    },
+    "browser-remove-confirm": {
+      "help": "Se perderán los cambios desde la última descarga o el último guardado local.",
+      "label": "Quitar"
+    },
+    "browser-remove-title": {
+      "help": "Se conservarán el archivo original y la última copia cifrada.",
+      "label": "¿Quitar {name} de esta pestaña?"
+    },
+    "browser-validation": {
+      "help": "Las cifras corresponden al documento abierto. El navegador comprueba por separado la copia que se va a descargar.",
+      "label": "Validación"
+    },
     "browser-vault-delete": {
-      "help": "Elimina los registros cifrados del navegador tras confirmar.",
+      "help": "¿Eliminar los archivos y ajustes cifrados de este navegador? Los archivos abiertos permanecerán en esta pestaña.",
       "label": "Eliminar datos locales"
     },
     "browser-vault-deleted": {
@@ -4876,20 +4980,32 @@
       "help": "Carga ajustes YAML o TOML validados sin bytes de kubeconfig.",
       "label": "Importar ajustes"
     },
+    "browser-vault-imported": {
+      "help": "Los ajustes importados se aplican a esta pestaña.",
+      "label": "Ajustes importados"
+    },
+    "browser-vault-invalid": {
+      "help": "Comprueba la contraseña y asegúrate de que haya datos guardados en este navegador.",
+      "label": "No se puede desbloquear el almacenamiento"
+    },
     "browser-vault-lock": {
-      "help": "Borra la clave de descifrado activa y el texto en memoria.",
+      "help": "Borrar la clave de descifrado. Los archivos seguirán abiertos en esta pestaña.",
       "label": "Bloquear"
     },
     "browser-vault-locked": {
-      "help": "Se borraron los registros en claro y la clave de descifrado.",
+      "help": "Se ha borrado la clave. Los archivos siguen abiertos.",
       "label": "Bloqueado"
+    },
+    "browser-vault-occupied": {
+      "help": "Descarga los archivos con cambios antes de quitarlos de esta pestaña. Después, desbloquea la copia guardada.",
+      "label": "Cierra primero los archivos abiertos"
     },
     "browser-vault-passphrase": {
       "help": "La contraseña permanece en memoria y nunca se guarda.",
       "label": "Contraseña del almacén"
     },
     "browser-vault-persist": {
-      "help": "Cifra el documento y los ajustes actuales en IndexedDB.",
+      "help": "Cifrar todos los archivos abiertos y los ajustes aplicados en este navegador. Primero aplica o cancela los cambios pendientes en los ajustes.",
       "label": "Guardar localmente"
     },
     "browser-vault-persisted": {
@@ -4900,8 +5016,12 @@
       "help": "El estado activo no cambió. Exporta el contenido o elimina datos locales antiguos.",
       "label": "Cuota agotada"
     },
+    "browser-vault-replace": {
+      "help": "Se reemplazarán todos los archivos y ajustes almacenados en el navegador por los archivos abiertos y los ajustes aplicados. ¿Continuar?",
+      "label": "¿Reemplazar los datos guardados?"
+    },
     "browser-vault-title": {
-      "help": "Mantén documentos y ajustes cifrados en este navegador.",
+      "help": "Guardar todos los archivos abiertos y los ajustes aplicados en el almacenamiento cifrado del navegador.",
       "label": "Almacenamiento del navegador"
     },
     "browser-vault-unavailable": {
@@ -7150,10 +7270,6 @@
       "help": "Не передавайте эту копию другим людям. С её помощью они могут получить доступ к вашим кластерам.",
       "label": "В файле могут быть токены, пароли и закрытые ключи в открытом виде."
     },
-    "browser-download-with-secrets": {
-      "help": "Скачать kubeconfig целиком, включая все токены, пароли и закрытые ключи.",
-      "label": "Скачать с секретами"
-    },
     "browser-font": {
       "help": "Выберите семейство и размер шрифта для браузерного редактора.",
       "label": "Шрифт браузера"
@@ -7167,11 +7283,39 @@
       "label": "Размер шрифта"
     },
     "browser-offline": {
-      "help": "После загрузки редактор хранит документы и настройки в браузере.",
+      "help": "Файлы хранятся в памяти браузера. Скачайте их или сохраните локально до закрытия вкладки.",
       "label": "Офлайн-редактор"
     },
+    "browser-open": {
+      "help": "Выбрать файлы для открытия в этой вкладке.",
+      "label": "Открыть файл"
+    },
+    "browser-open-title": {
+      "help": "Файлы останутся в памяти браузера. Скачайте их или сохраните локально до закрытия вкладки.",
+      "label": "Открыть файлы в этой вкладке?"
+    },
+    "browser-opened": {
+      "help": "Копия хранится в памяти браузера.",
+      "label": "В памяти"
+    },
+    "browser-remove": {
+      "help": "Закрыть копию файла в памяти этой вкладки.",
+      "label": "Убрать из рабочего пространства"
+    },
+    "browser-remove-confirm": {
+      "help": "Изменения после последнего скачивания или локального сохранения будут потеряны.",
+      "label": "Убрать"
+    },
+    "browser-remove-title": {
+      "help": "Исходный файл и последняя зашифрованная копия сохранятся.",
+      "label": "Убрать {name} из вкладки?"
+    },
+    "browser-validation": {
+      "help": "Счётчики относятся к открытому документу. Браузер отдельно проверит скачиваемую копию.",
+      "label": "Проверка"
+    },
     "browser-vault-delete": {
-      "help": "Удалить зашифрованные записи браузера после подтверждения.",
+      "help": "Удалить зашифрованные файлы и настройки из хранилища браузера? Открытые файлы останутся в этой вкладке.",
       "label": "Удалить локальные данные"
     },
     "browser-vault-deleted": {
@@ -7186,20 +7330,32 @@
       "help": "Загрузить проверенные настройки YAML или TOML без байтов kubeconfig.",
       "label": "Импортировать настройки"
     },
+    "browser-vault-imported": {
+      "help": "Импортированные настройки действуют в этой вкладке.",
+      "label": "Настройки импортированы"
+    },
+    "browser-vault-invalid": {
+      "help": "Проверьте пароль и убедитесь, что в этом браузере есть сохранённые данные.",
+      "label": "Не удалось разблокировать хранилище"
+    },
     "browser-vault-lock": {
-      "help": "Удалить активный ключ расшифровки и открытый текст.",
+      "help": "Удалить ключ расшифровки. Файлы останутся открытыми в этой вкладке.",
       "label": "Заблокировать"
     },
     "browser-vault-locked": {
-      "help": "Открытые записи и ключ расшифровки удалены.",
+      "help": "Ключ удалён. Файлы остались открытыми.",
       "label": "Заблокировано"
+    },
+    "browser-vault-occupied": {
+      "help": "Скачайте файлы с изменениями и уберите их из вкладки. Затем разблокируйте сохранённую копию.",
+      "label": "Сначала закройте открытые файлы"
     },
     "browser-vault-passphrase": {
       "help": "Пароль остаётся в памяти и никогда не сохраняется.",
       "label": "Пароль хранилища"
     },
     "browser-vault-persist": {
-      "help": "Зашифровать текущий документ и настройки в IndexedDB.",
+      "help": "Зашифровать все открытые файлы и применённые настройки в этом браузере. Сначала примените или отмените изменения настроек.",
       "label": "Сохранить локально"
     },
     "browser-vault-persisted": {
@@ -7210,8 +7366,12 @@
       "help": "Текущее состояние не изменено. Экспортируйте его или удалите старые локальные данные.",
       "label": "Квота хранилища браузера исчерпана"
     },
+    "browser-vault-replace": {
+      "help": "Все файлы и настройки в хранилище браузера будут заменены открытыми файлами и применёнными настройками. Продолжить?",
+      "label": "Заменить сохранённые данные?"
+    },
     "browser-vault-title": {
-      "help": "Храните выбранные документы и настройки в зашифрованном виде в этом браузере.",
+      "help": "Сохранить все открытые файлы и применённые настройки в зашифрованном хранилище браузера.",
       "label": "Хранилище браузера"
     },
     "browser-vault-unavailable": {
@@ -9460,10 +9620,6 @@
       "help": "请勿分享此副本。任何持有此文件的人都可能获得集群的访问权限。",
       "label": "文件可能以明文形式包含令牌、密码和私钥。"
     },
-    "browser-download-with-secrets": {
-      "help": "下载完整的 kubeconfig，包括其中的所有令牌、密码和私钥。",
-      "label": "下载（含敏感信息）"
-    },
     "browser-font": {
       "help": "选择浏览器编辑器使用的字体和大小。",
       "label": "浏览器字体"
@@ -9477,11 +9633,39 @@
       "label": "字体大小"
     },
     "browser-offline": {
-      "help": "加载后，编辑器会在浏览器中保存文档和设置。",
+      "help": "文件保留在浏览器内存中。请在关闭此标签页之前下载文件或保存到本地。",
       "label": "离线编辑器"
     },
+    "browser-open": {
+      "help": "选择要在此标签页中打开的文件。",
+      "label": "打开文件"
+    },
+    "browser-open-title": {
+      "help": "文件保留在浏览器内存中。请在关闭此标签页之前下载文件或保存到本地。",
+      "label": "在此标签页中打开文件？"
+    },
+    "browser-opened": {
+      "help": "此副本位于浏览器内存中。",
+      "label": "内存中"
+    },
+    "browser-remove": {
+      "help": "关闭此标签页内存中的文件副本。",
+      "label": "从工作区移除"
+    },
+    "browser-remove-confirm": {
+      "help": "上次下载或保存到本地之后的更改将丢失。",
+      "label": "移除"
+    },
+    "browser-remove-title": {
+      "help": "原始文件和上次加密保存的副本不会受影响。",
+      "label": "从此标签页移除 {name}？"
+    },
+    "browser-validation": {
+      "help": "这些统计数据针对打开的文档。浏览器将单独检查要下载的副本。",
+      "label": "验证"
+    },
     "browser-vault-delete": {
-      "help": "确认后删除浏览器中的加密记录。",
+      "help": "要从此浏览器中删除加密文件和设置吗？已打开的文件将保留在此标签页中。",
       "label": "删除本地数据"
     },
     "browser-vault-deleted": {
@@ -9496,20 +9680,32 @@
       "help": "导入经过验证的 YAML 或 TOML 设置，不包含 kubeconfig 字节。",
       "label": "导入设置"
     },
+    "browser-vault-imported": {
+      "help": "导入的设置适用于此标签页。",
+      "label": "已导入设置"
+    },
+    "browser-vault-invalid": {
+      "help": "请检查密码并确认已在此浏览器中保存数据。",
+      "label": "无法解锁浏览器存储"
+    },
     "browser-vault-lock": {
-      "help": "清除活动解密密钥和内存中的明文。",
+      "help": "清除解密密钥。文件仍在此标签页中打开。",
       "label": "锁定"
     },
     "browser-vault-locked": {
-      "help": "明文记录和解密密钥已清除。",
+      "help": "密钥已清除。文件仍处于打开状态。",
       "label": "已锁定"
+    },
+    "browser-vault-occupied": {
+      "help": "请先下载更改后的文件，再从此标签页中移除文件，然后解锁已保存的副本。",
+      "label": "请先关闭已打开的文件"
     },
     "browser-vault-passphrase": {
       "help": "密码只保留在内存中，永不保存。",
       "label": "存储密码"
     },
     "browser-vault-persist": {
-      "help": "在 IndexedDB 中加密当前文档和设置。",
+      "help": "在此浏览器中加密保存所有已打开的文件和已应用的设置。请先应用或取消尚未生效的设置更改。",
       "label": "本地保存"
     },
     "browser-vault-persisted": {
@@ -9520,8 +9716,12 @@
       "help": "当前状态未改变。请导出内容或删除旧的本地数据。",
       "label": "浏览器存储空间不足"
     },
+    "browser-vault-replace": {
+      "help": "浏览器存储中的所有文件和设置都将被当前打开的文件和已应用的设置替换。是否继续？",
+      "label": "替换已保存的数据？"
+    },
     "browser-vault-title": {
-      "help": "在此浏览器中加密保存选定的文档和设置。",
+      "help": "将所有已打开的文件和已应用的设置加密保存到浏览器中。",
       "label": "浏览器存储"
     },
     "browser-vault-unavailable": {

@@ -9,7 +9,6 @@ use axum::extract::Request;
 use axum::http::header::{CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderName};
 use serde::de::DeserializeOwned;
-use serde_json::Value;
 
 use super::{Cluster, ContextEditor, Route, Transfer, User, YamlEditor};
 use Rejection::{Invalid, TooLarge};
@@ -100,40 +99,16 @@ fn header(headers: &HeaderMap, key: HeaderName) -> Result<Option<&str>, Rejectio
 fn json<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, Rejection> {
     // Decode the original bytes to detect duplicate keys. Require named objects and string modes.
     let result = serde_json::from_slice(bytes).map_err(|_| Invalid)?;
-    let value: Value = serde_json::from_slice(bytes).map_err(|_| Invalid)?;
-    for item in [&value, &value["acknowledgement"]] {
-        if item.is_null() {
-            continue;
-        }
-        if !item.is_object()
-            || item.get("documentId").is_some_and(|v| !v.is_object())
-            || item.get("mode").is_some_and(|v| !v.is_string())
-        {
-            return Err(Invalid);
-        }
-    }
-    Ok(result)
+    let value = serde_json::from_slice(bytes).map_err(|_| Invalid)?;
+    kubesmith_app::commands::browser_transfer_named(&value)
+        .then_some(result)
+        .ok_or(Invalid)
 }
 
 pub(super) fn cluster<T: DeserializeOwned>(bytes: &[u8]) -> Option<T> {
     // Decode the original bytes first to reject duplicate fields.
     let args = serde_json::from_slice(bytes).ok()?;
-    named(&serde_json::from_slice(bytes).ok()?).then_some(args)
-}
-
-// Serde accepts positional structs and object tags for unit variants.
-fn named(value: &Value) -> bool {
-    match value {
-        Value::Array(_) => false,
-        Value::Object(fields) => fields.iter().all(|(key, item)| match key.as_str() {
-            "effects" => item
-                .as_array()
-                .is_some_and(|items| items.iter().all(Value::is_string)),
-            "kind" => item.is_string(),
-            _ => named(item),
-        }),
-        _ => true,
-    }
+    kubesmith_app::commands::cluster_named(&serde_json::from_slice(bytes).ok()?).then_some(args)
 }
 
 struct Input {

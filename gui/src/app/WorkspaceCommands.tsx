@@ -23,7 +23,7 @@ export function WorkspaceAdd({ controls, desktop, apple, open, onOpen, onClose, 
   const description = useId();
   const actions: Control[] = controls ?? addActions.filter((action) => desktop || action.browser)
     .map((action) => ({ ...action, blocked: action.label, run() {} }));
-  const uploads = actions.some(({ label }) => label === "web-open");
+  const uploads = actions.some(({ label }) => label === "web-open" || label === "browser-open");
   const actionsId = useId();
   const button = useRef<HTMLButtonElement>(null);
   const outsideInteraction = useRef(false);
@@ -81,7 +81,7 @@ export function WorkspaceAdd({ controls, desktop, apple, open, onOpen, onClose, 
               <span className="workspace-add-item-label">{texts.label(action.label)}</span>
               <span className="workspace-add-item-help" id={`${actionsId}-${action.label}`}>{texts.help(action.blocked ?? action.label)}</span>
             </span>
-            {action.label === "web-open" && <kbd>{keys.label}</kbd>}
+            {(action.label === "web-open" || action.label === "browser-open") && <kbd>{keys.label}</kbd>}
           </DropdownMenuItem>
         ))}
         {uploads && <p className="web-drop"><WorkspaceIcon name="pointer" />{texts.label("web-drop")}</p>}

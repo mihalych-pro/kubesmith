@@ -21,6 +21,7 @@ mod detect;
 mod patterns;
 mod scan;
 mod sources;
+#[cfg(not(target_arch = "wasm32"))]
 mod watch;
 
 #[cfg(test)]
@@ -33,8 +34,21 @@ pub use detect::{BINARY_PROBE_LEN, Class, NotKubeconfigReason, ReadProblem, clas
 pub use patterns::{DEFAULT_BACKUP_PATTERNS, NamePatterns, PatternError};
 pub use scan::SKIPPED_FOLDERS;
 pub use sources::{Origin, Sources, path_key as source_key, split_kubeconfig};
+
+/// The kind of a watch failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WatchErrorKind {
+    /// The system limit of watches is reached.
+    TooManyWatches,
+    /// An IO error.
+    Io(std::io::ErrorKind),
+    /// Another error of the watch backend.
+    Other,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub use watch::{
-    Change, DEBOUNCE, QueueStatistics, WatchError, WatchErrorKind, WatchEvents, WatchStatistics,
+    Change, DEBOUNCE, QueueStatistics, WatchError, WatchEvents, WatchStatistics,
     WatchStatisticsSnapshot, Watcher, watch, watch_groups_with_files, watch_with_files,
 };
 

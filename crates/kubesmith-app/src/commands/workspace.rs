@@ -32,6 +32,7 @@ mod cluster_editor;
 mod context_editor;
 mod file_actions;
 mod items;
+#[cfg(not(target_arch = "wasm32"))]
 mod server_storage;
 mod settings_editor;
 mod status;
@@ -43,6 +44,7 @@ pub use cluster_editor::*;
 pub use context_editor::*;
 pub use file_actions::*;
 pub use items::*;
+#[cfg(not(target_arch = "wasm32"))]
 pub use server_storage::*;
 pub use settings_editor::*;
 pub use status::*;
@@ -285,13 +287,12 @@ fn workspace_error(snapshot: &WorkspaceSnapshot, kind: AppErrorKind, key: &str) 
 }
 
 fn workspace_language(snapshot: &WorkspaceSnapshot) -> Language {
-    match snapshot
-        .settings
-        .as_ref()
-        .map(|settings| settings.language.value)
-    {
-        Some(LanguageSetting::Fixed(language)) => language,
-        Some(LanguageSetting::System) | None => Language::En,
+    let Some(settings) = &snapshot.settings else {
+        return Language::En;
+    };
+    match settings.language.value {
+        LanguageSetting::Fixed(language) => language,
+        LanguageSetting::System => settings.system_language,
     }
 }
 

@@ -15,7 +15,8 @@ import type { StoragePrompt, Outcome } from "./use-browser-transfers";
 
 type Progress = { completed: Outcome[]; document: DocumentSummaryDto; review?: BrowserStorageReview; acknowledged?: boolean };
 
-export function StorageReview({ transfers, prompt, catalog, ready, refresh, close, onOpen, onClose }: {
+export function StorageReview({ browserOnly, transfers, prompt, catalog, ready, refresh, close, onOpen, onClose }: {
+  browserOnly?: boolean;
   transfers: BrowserTransfers;
   prompt: StoragePrompt;
   catalog?: BrowserStorage;
@@ -43,7 +44,7 @@ export function StorageReview({ transfers, prompt, catalog, ready, refresh, clos
   const writable = catalog?.writable && catalog.folders.length;
   const folder = catalog?.folders.find(({ id }) => id === folderId);
   const disabled = !ready || !!stage || (copy && (!writable || !folder || names.some((name) => !name.trim())));
-  const title = prompt.kind === "upload" ? "web-upload-title" : "web-server-save-title";
+  const title = prompt.kind === "save" ? "web-server-save-title" : browserOnly ? "browser-open-title" : "web-upload-title";
   const client = {
     getSnapshot: () => ({ busy: stage === "commit" }),
     cancel: () => {
@@ -108,7 +109,7 @@ export function StorageReview({ transfers, prompt, catalog, ready, refresh, clos
           if (signal.aborted) return;
           uploaded = true;
           if (!copy) {
-            completed.push({ name, message: texts.label("origin-uploaded") });
+            completed.push({ name, message: texts.label(browserOnly ? "browser-opened" : "origin-uploaded") });
             continue;
           }
           admitted = await transfers.admitted(id, signal);
@@ -139,12 +140,12 @@ export function StorageReview({ transfers, prompt, catalog, ready, refresh, clos
         completed.push({ name, message: texts.label("web-saved", { folder: folder.label, name: destination }) });
       } catch (error) {
         if (signal.aborted) return;
-        const uncertain = !(error instanceof TransportError) && (!uploaded || writing);
+        const uncertain = !browserOnly && !(error instanceof TransportError) && (!uploaded || writing);
         const reason = error instanceof TransportError ? error.error.message : texts.label("file-error-action");
         const message = uncertain ? [texts.label("web-uncertain"), texts.help("web-uncertain")].join(" · ")
           : uploaded ? [texts.label("web-storage-failed"), reason].join(" · ") : reason;
         completed.push({ name, message });
-        if (!(error instanceof TransportError)) break;
+        if (!browserOnly && !(error instanceof TransportError)) break;
       }
     }
     finish(completed);
@@ -188,7 +189,7 @@ export function StorageReview({ transfers, prompt, catalog, ready, refresh, clos
           </li>
         ))}
       </ul>
-      <div className="web-warning"><WorkspaceIcon name="warning" /><span><SharedWarning catalog={catalog} /></span></div>
+      {!browserOnly && <div className="web-warning"><WorkspaceIcon name="warning" /><span><SharedWarning catalog={catalog} /></span></div>}
       {!!writable && prompt.kind === "upload" && !progress ? (
         <fieldset disabled={stage === "commit"}>
           <legend>{texts.label("file-storage-question")}</legend>
@@ -230,8 +231,8 @@ export function StorageReview({ transfers, prompt, catalog, ready, refresh, clos
       copy && !review && <><WorkspaceIcon name="key" />{texts.label("file-storage-sensitive")}</>}>
       {collision && !confirmErrors && <FileButton label="web-suggestion" name={collision} disabled={disabled}
         onClick={() => void submit(collision)} />}
-      <FileButton primary icon={copy ? "save" : "upload"}
-        label={confirmErrors ? "web-confirm-save-errors" : collision ? "web-replace" : progress || prompt.kind === "save"
+      <FileButton primary icon={copy ? "save" : browserOnly ? "file" : "upload"}
+        label={browserOnly ? "file-action-open" : confirmErrors ? "web-confirm-save-errors" : collision ? "web-replace" : progress || prompt.kind === "save"
           ? "web-server-save-title" : copy ? "web-upload-save" : "web-upload"}
         count={review?.errorCount} disabled={disabled} onClick={() => void submit()} />
     </Footer>

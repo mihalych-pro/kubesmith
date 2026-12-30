@@ -99,6 +99,8 @@ For browser transfers, use the same owner's submission handle and cache. Keep up
 
 Keep the server catalog separate from the open documents. Reuse local folder selection and scan settings. Never take a server path from the browser. Restrict opens to catalog entries and writes to reviewed basenames under a selected folder. Removing a document leaves the disk file intact. Run `task server-storage-test` with fictional data.
 
+For browser-only mode, use the same editor commands and transfer dialogs as the web host. Run the commands in the local WASM workspace. Keep server storage, HTTP requests and shared access warnings out of local file operations. Check full and redacted downloads and encrypted restore with `task browser-only-docker-test`.
+
 Keep the browser transfer routes separate from cached reads. Check the complete request within its size and time limits before dispatch. Run blocking commands off the HTTP loop. Only the download attachment can contain document bytes. Test shared access with two independent browser contexts and fictional files.
 
 Use the browser transport for picker and drop handles. Keep them on the client until the user accepts shared access for that batch. Never retry a transfer automatically. Reserve KUBESMITH_URL for the initial empty workspace and TRANSFER_URL for in-memory transfers. Use a separate temporary home and server per writable Playwright test.

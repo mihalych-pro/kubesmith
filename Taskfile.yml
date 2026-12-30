@@ -252,7 +252,7 @@ tasks:
   browser-only-test:
     desc: Run browser-only transport, vault and local file tests.
     cmds:
-      - pnpm --dir gui test -- --run src/transport/browser-only.test.ts src/transport/browser-local-files.test.ts src/transport/browser-settings.test.ts src/transport/browser-vault.test.ts src/transport/browser-yaml.test.ts
+      - pnpm --dir gui exec vitest run src/transport/browser-only.test.ts src/transport/browser-transfers.test.ts src/transport/browser-local-files.test.ts src/transport/browser-settings.test.ts src/transport/browser-vault.test.ts src/transport/browser-yaml.test.ts
 
   browser-only-docker-test:
     desc: Build the browser-only image and run its offline Playwright smoke test.

@@ -7,17 +7,21 @@ const MAX_INPUT_BYTES: usize = 32 * 1024 * 1024;
 const MAX_NAME_BYTES: usize = 255;
 
 pub enum BrowserOperation {
+    #[cfg(not(target_arch = "wasm32"))]
     Catalog,
+    #[cfg(not(target_arch = "wasm32"))]
     Open {
         workspace: WorkspaceId,
         file_id: String,
         acknowledge_shared: bool,
     },
+    #[cfg(not(target_arch = "wasm32"))]
     Review {
         subject: FileSubject,
         folder_id: String,
         name: String,
     },
+    #[cfg(not(target_arch = "wasm32"))]
     Save {
         subject: FileSubject,
         review_id: String,
@@ -57,7 +61,9 @@ impl Workspace {
             return Err(OwnerError::InvalidTransfer);
         }
         match operation {
+            #[cfg(not(target_arch = "wasm32"))]
             BrowserOperation::Catalog => self.server_catalog().map(OwnerResponse::ServerCatalog),
+            #[cfg(not(target_arch = "wasm32"))]
             BrowserOperation::Open {
                 workspace,
                 file_id,
@@ -65,11 +71,13 @@ impl Workspace {
             } if workspace == self.id => {
                 self.open_server(&file_id, now).map(OwnerResponse::Document)
             }
+            #[cfg(not(target_arch = "wasm32"))]
             BrowserOperation::Review {
                 subject,
                 folder_id,
                 name,
             } => self.review_server(subject, &folder_id, &name, now),
+            #[cfg(not(target_arch = "wasm32"))]
             BrowserOperation::Save {
                 subject,
                 review_id,

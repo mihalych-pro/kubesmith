@@ -89,6 +89,7 @@ impl Drop for Host {
 pub struct FileActionContext(Arc<Host>);
 
 impl FileActionContext {
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn new(owner: &WorkspaceOwner) -> Result<Self, AppError> {
         let submission = owner.submission();
         let snapshot = submission.cache().snapshot();

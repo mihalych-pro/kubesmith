@@ -50,17 +50,17 @@
   padding: 0;
   background: transparent;
 }
-.workspace-action:is([data-action="web-download"], [data-action="browser-download-with-secrets"]):not([aria-disabled="true"]) {
+.workspace-action[data-action="web-download"]:not([aria-disabled="true"]) {
   background: var(--shell-accent);
   color: var(--primary-foreground);
   border-color: transparent;
 }
-.workspace-action:is([data-action="web-download"], [data-action="browser-download-with-secrets"]):focus-visible,
+.workspace-action[data-action="web-download"]:focus-visible,
 .web-dialog .file-button[data-variant=default]:focus-visible {
   outline-color: var(--primary-foreground);
   outline-offset: -4px;
 }
-.workspace-action:is([data-action="web-download"], [data-action="browser-download-with-secrets"]):hover:not([aria-disabled="true"]) {
+.workspace-action[data-action="web-download"]:hover:not([aria-disabled="true"]) {
   background: color-mix(in srgb, var(--shell-accent) 90%, var(--foreground));
 }
 .web-dialog.file-dialog {
@@ -161,7 +161,7 @@
   color: var(--primary-foreground);
 }
 @media (min-width: 700px) {
-  .file-tools :is([data-action="web-download"], [data-action="browser-download-with-secrets"]) > span {
+  .file-tools [data-action="web-download"] > span {
     display: inline;
   }
 }

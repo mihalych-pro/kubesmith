@@ -96,6 +96,7 @@ pub struct Document {
     pub(super) origin: DocumentOrigin,
     pub(super) target: Option<PathBuf>,
     pub(super) baseline: Option<Baseline>,
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) server_binding: Option<super::server_storage::Binding>,
     pub(super) class: Class,
     pub(super) content: Content,
@@ -158,7 +159,11 @@ impl Document {
         }
     }
     pub fn needs_destination(&self) -> bool {
-        self.target.is_none() && self.server_binding.is_none()
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.server_binding.is_some() {
+            return false;
+        }
+        self.target.is_none()
     }
     pub fn can_undo(&self) -> bool {
         matches!(&self.content, Content::Parsed { history, .. } if history.can_undo())

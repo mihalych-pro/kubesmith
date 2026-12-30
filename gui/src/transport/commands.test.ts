@@ -2,7 +2,7 @@ import { createHttpTransport } from "@/transport/http";
 import { createTauriTransport, type InvokeFn } from "@/transport/tauri";
 import type { Transport } from "@/transport/transport";
 
-type CommandName = keyof Omit<Transport, "host" | "files" | "localFiles" | "transfers" | "clusters" | "users" | "contexts" | "yaml" | "settings">;
+type CommandName = keyof Omit<Transport, "host" | "files" | "transfers" | "clusters" | "users" | "contexts" | "yaml" | "settings">;
 
 interface CommandCase<M extends CommandName> {
   /** The arguments of the `Transport` method. */

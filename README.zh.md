@@ -4,7 +4,7 @@
 
 Kubesmith 是一款 Kubernetes **kubeconfig 文件编辑器**。你可以同时打开多个文件，查看各个上下文使用的服务器和用户，修复失效的引用，还可以导出副本与团队成员共享。编辑时无需连接集群。
 
-[在浏览器中打开编辑器](https://mihalych-pro.github.io/kubesmith/) · [下载最新版本](https://github.com/mihalych-pro/kubesmith/releases/latest) · [试用示例文件](docs/zh/README.md) · [安装指南](docs/zh/install.md)
+[在浏览器中打开编辑器](https://mihalych-pro.github.io/kubesmith/) · [下载最新版本](https://github.com/mihalych-pro/kubesmith/releases/latest) · [试用示例文件](docs/zh/README.md) · [安装](#安装)
 
 ## 选择运行模式
 
@@ -39,9 +39,37 @@ Kubesmith 是一款 Kubernetes **kubeconfig 文件编辑器**。你可以同时�
 
 两个 Docker 镜像均支持 `linux/amd64` 和 `linux/arm64`。如果 GitHub Container Registry（GHCR）要求身份验证，请使用有软件包读取权限的账号登录。
 
+## 安装
+
+可以安装终端编辑器（`kubesmith`）、桌面应用（`kubesmith-gui`）或同时安装两者。请运行所需软件包对应的命令。
+
+[手动下载并验证发布包](docs/zh/install.md)。
+
+### [Homebrew](https://github.com/mihalych-pro/homebrew-tap) · macOS 和 Linux
+
+```sh
+brew install mihalych-pro/tap/kubesmith
+brew install --cask mihalych-pro/tap/kubesmith-gui
+```
+
+### [Scoop](https://github.com/mihalych-pro/scoop) · Windows
+
+在 PowerShell 中添加软件包仓库。此步骤只需执行一次。
+
+```powershell
+scoop bucket add mihalych-pro https://github.com/mihalych-pro/scoop
+```
+
+然后安装其中一个或两个软件包。
+
+```powershell
+scoop install mihalych-pro/kubesmith
+scoop install mihalych-pro/kubesmith-gui
+```
+
 ## 在本地启动
 
-[下载并验证适用于你所在平台的软件包](docs/zh/install.md)。在存放[示例文件 `demo.yaml`](docs/zh/README.md) 的目录中运行以下任一命令。
+在存放[示例文件 `demo.yaml`](docs/zh/README.md) 的目录中运行以下任一命令。
 
 ```sh
 kubesmith --file demo.yaml
@@ -50,7 +78,7 @@ kubesmith-gui --file demo.yaml
 
 如果列表中有多个文件，请选择 `demo.yaml`。在**服务器**标签页中打开 `studio`，即可查看 API 地址。在 TUI 中，使用方向键选择文件，按两次 Tab 键移至 `studio`，然后按 Enter 键。
 
-在 macOS 上，将 Kubesmith.app 拖到“应用程序”文件夹。要从终端启动桌面应用，请使用 `/Applications/Kubesmith.app/Contents/MacOS/kubesmith-gui`。
+如果在 macOS 上使用 DMG 安装，请将 Kubesmith.app 拖到“应用程序”文件夹。要从终端启动桌面应用，请使用 `/Applications/Kubesmith.app/Contents/MacOS/kubesmith-gui`。
 
 TUI 和 GUI 共用设置和文件搜索规则。两者都会读取 `~/.kube`、已配置的来源、`KUBECONFIG` 以及通过 `--file` 或 `--dir` 指定的路径。使用 `--read-only` 可禁止写入 kubeconfig 文件。
 

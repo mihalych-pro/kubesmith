@@ -4,7 +4,7 @@
 
 Kubesmith is a Kubernetes **kubeconfig editor**. Open several files, see which server and user each context selects, fix broken references and export a copy for a teammate. You can edit a file without connecting to a cluster.
 
-[Open the browser editor](https://mihalych-pro.github.io/kubesmith/) · [Download the latest release](https://github.com/mihalych-pro/kubesmith/releases/latest) · [Try a sample file](docs/en/README.md) · [Installation](docs/en/install.md)
+[Open the browser editor](https://mihalych-pro.github.io/kubesmith/) · [Download the latest release](https://github.com/mihalych-pro/kubesmith/releases/latest) · [Try a sample file](docs/en/README.md) · [Installation](#installation)
 
 ## Choose a mode
 
@@ -39,9 +39,37 @@ The interface is available in English, Russian, Spanish, German and Simplified C
 
 Both Docker images support `linux/amd64` and `linux/arm64`. If GitHub Container Registry (GHCR) requires authentication, sign in with read access to the package.
 
+## Installation
+
+Install the terminal editor (`kubesmith`), the desktop app (`kubesmith-gui`) or both. Run the command for each package you want.
+
+[Download and verify a release manually](docs/en/install.md).
+
+### [Homebrew](https://github.com/mihalych-pro/homebrew-tap) · macOS and Linux
+
+```sh
+brew install mihalych-pro/tap/kubesmith
+brew install --cask mihalych-pro/tap/kubesmith-gui
+```
+
+### [Scoop](https://github.com/mihalych-pro/scoop) · Windows
+
+In PowerShell, add the bucket once.
+
+```powershell
+scoop bucket add mihalych-pro https://github.com/mihalych-pro/scoop
+```
+
+Then install either package or both.
+
+```powershell
+scoop install mihalych-pro/kubesmith
+scoop install mihalych-pro/kubesmith-gui
+```
+
 ## Start locally
 
-[Download and verify the package](docs/en/install.md) for your platform. Run either command from the folder with the [sample `demo.yaml`](docs/en/README.md).
+Run either command from the folder with the [sample `demo.yaml`](docs/en/README.md).
 
 ```sh
 kubesmith --file demo.yaml
@@ -50,7 +78,7 @@ kubesmith-gui --file demo.yaml
 
 If several files appear, select `demo.yaml`. Open **Servers** and select `studio` to see its API URL. In the TUI, select the file with the arrow keys, press Tab twice to reach `studio`, then press Enter.
 
-On macOS, drag Kubesmith.app to Applications. To run the GUI from the shell, use `/Applications/Kubesmith.app/Contents/MacOS/kubesmith-gui`.
+If you install from a macOS disk image, drag Kubesmith.app to Applications. To run the GUI from the shell, use `/Applications/Kubesmith.app/Contents/MacOS/kubesmith-gui`.
 
 The TUI and GUI share settings and file discovery. They combine `~/.kube`, configured sources, `KUBECONFIG` and paths supplied with `--file` or `--dir`. Use `--read-only` to prevent writes to kubeconfig files.
 

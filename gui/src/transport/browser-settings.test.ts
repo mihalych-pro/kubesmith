@@ -138,3 +138,42 @@ it("does not partially restore a vault when document admission fails", async () 
   expect(await transport.workspaceSnapshot()).toEqual(initial);
   expect(transport.settings.fontSettings().size).toBe(14);
 });
+
+it("uses the current browser language for WASM diagnostics until the user selects a language", async () => {
+  storage();
+  const locale = vi.spyOn(navigator, "language", "get").mockReturnValue("ru-RU");
+  const transport = createBrowserOnlyTransport();
+  const malformed = "kind: Config\napiVersion: v1\nclusters: [\n";
+  const { id, revision } = await upload(transport, malformed);
+  const subject = { id, revision };
+  const expected = createBrowserOnlyTransport();
+  const reference = await upload(expected, malformed);
+  const selected = { id: reference.id, revision: reference.revision };
+  const messages = new Map<string, string | null>();
+  for (const tag of ["ru-RU", "de-DE", "zh-CN", "es-MX", "en-US"]) {
+    const language = tag.split("-")[0];
+    locale.mockReturnValue(tag);
+    window.dispatchEvent(new Event("languagechange"));
+    expect(transport.settings.browserLanguage!.getSnapshot()).toBe(language);
+    await expected.settings.importSettings("language: " + language, "yaml");
+    const { syntaxMessage } = await expected.yaml.view({ subject: selected });
+    expect(syntaxMessage).toBeTruthy();
+    messages.set(language, syntaxMessage);
+    expect((await transport.yaml.view({ subject })).syntaxMessage).toBe(syntaxMessage);
+    expect((await transport.yaml.problems({ subject })).problems[0].message).toBe(syntaxMessage);
+  }
+  expect(new Set(messages.values()).size).toBe(5);
+
+  await transport.settings.persist("fictional");
+  locale.mockReturnValue("de-DE");
+  const fresh = createBrowserOnlyTransport();
+  await fresh.settings.unlock("fictional");
+  const [restored] = (await fresh.workspaceSnapshot()).documents;
+  const args = { subject: { id: restored.id, revision: restored.revision } };
+  expect((await fresh.yaml.view(args)).syntaxMessage).toBe(messages.get("de"));
+  await fresh.settings.importSettings("language: es", "yaml");
+  locale.mockReturnValue("ru-RU");
+  window.dispatchEvent(new Event("languagechange"));
+  expect(fresh.settings.browserLanguage!.getSnapshot()).toBe("es");
+  expect((await fresh.yaml.view(args)).syntaxMessage).toBe(messages.get("es"));
+});

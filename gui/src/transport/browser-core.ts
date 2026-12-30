@@ -23,6 +23,7 @@ async function start() {
 
 function invoke<T>(workspace: BrowserWorkspace, command: string, args?: unknown): T {
   try {
+    workspace.set_system_language(navigator.language);
     const json = workspace.call(command, JSON.stringify(args ?? {}), Math.floor(Date.now() / 1000));
     const reply = JSON.parse(json) as { ok: T } | { error: unknown };
     if ("error" in reply && isAppError(reply.error)) {

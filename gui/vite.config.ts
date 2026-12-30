@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
     base,
     define: {
       "import.meta.env.VITE_BROWSER_ONLY": JSON.stringify(browserOnly ? "true" : "false"),
+      "import.meta.env.VITE_KUBESMITH_VERSION": JSON.stringify(process.env.KUBESMITH_VERSION ?? "0.0.0"),
     },
     resolve: {
       alias: {

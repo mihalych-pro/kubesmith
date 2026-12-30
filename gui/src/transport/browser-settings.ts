@@ -46,14 +46,34 @@ export function createBrowserSettingsEditor(vault = new BrowserVault()): Setting
   setFontSettings(family: string, size: number): void;
 } {
   const settings = defaults();
+  const languageListeners = new Set<() => void>();
   let fontFamily = "system-ui";
   let fontSize = 14;
   let revision = 0;
   const response = (): SettingsEditorResponseDto => ({ revision: String(revision), settings, changes: [], preview: null });
   const editor: SettingsEditor & { readonly browserOnly: true; exportSettings(format: "yaml" | "toml"): string; importSettings(text: string, format: "yaml" | "toml"): Promise<void>; persist(passphrase: string): Promise<void>; unlock(passphrase: string): Promise<void>; lock(): void; deleteVault(): Promise<void>; fontSettings(): { family: string; size: number }; setFontSettings(family: string, size: number): void } = {
     browserOnly: true,
+    browserLanguage: {
+      subscribe(listener) {
+        languageListeners.add(listener);
+        window.addEventListener("languagechange", listener);
+        return () => {
+          languageListeners.delete(listener);
+          window.removeEventListener("languagechange", listener);
+        };
+      },
+      getSnapshot() {
+        const language = settings.language.value;
+        return language === "system" ? navigator.language.split("-")[0].toLowerCase() : language;
+      },
+    },
     detail: () => Promise.resolve(response()),
-    set: (args) => { applyValue(settings, args.key, args.value); revision += 1; return Promise.resolve(response()); },
+    set: (args) => {
+      applyValue(settings, args.key, args.value);
+      revision += 1;
+      if (args.key === "language") languageListeners.forEach((notify) => notify());
+      return Promise.resolve(response());
+    },
     reset: () => Promise.resolve(response()), revert: () => Promise.resolve(response()), preview: () => Promise.resolve(response()), apply: () => Promise.resolve(response()), cancel: () => Promise.resolve(response()), reload: () => Promise.resolve(response()),
     exportSettings: (format) => formatBrowserSettings({ language: settings.language.value, theme: settings.theme.value, fontFamily, fontSize }, format),
     importSettings: async (text, format) => {
@@ -67,6 +87,7 @@ export function createBrowserSettingsEditor(vault = new BrowserVault()): Setting
       if (typeof values.fontFamily === "string" && values.fontFamily.length > 0) fontFamily = values.fontFamily;
       if (typeof values.fontSize === "number" && values.fontSize >= 8 && values.fontSize <= 40) fontSize = values.fontSize;
       revision += 1;
+      languageListeners.forEach((notify) => notify());
       await Promise.resolve();
     },
     persist: (passphrase) => vault.save({ settings: { language: settings.language.value, theme: settings.theme.value, fontFamily, fontSize } }, passphrase),

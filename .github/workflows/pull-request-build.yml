@@ -2,10 +2,11 @@ name: Pull request build
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize, labeled, unlabeled]
+    types: [opened, reopened, synchronize, labeled]
 
 permissions:
   contents: read
+  pull-requests: read # Read labels for the request-build gate.
 
 concurrency:
   group: pull-request-build-${{ github.event.pull_request.number }}
@@ -17,23 +18,39 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  gate:
+    name: Check request build labels
+    runs-on: ubuntu-24.04
+    outputs:
+      enabled: ${{ steps.labels.outputs.enabled }}
+    steps:
+      - name: Read the current request labels
+        id: labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          enabled="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '([.labels[].name] | index("ok-to-test") != null and index("ok-to-build") != null)')"
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+
   binaries:
     name: Build request binaries
     if: >-
-      contains(github.event.pull_request.labels.*.name, 'ok-to-test') &&
-      contains(github.event.pull_request.labels.*.name, 'ok-to-build')
+      needs.gate.outputs.enabled == 'true'
+    needs: gate
     uses: ./.github/workflows/build.yml
     with:
       version: 0.0.0-pr.${{ github.event.pull_request.number }}
       artifact_prefix: pr-${{ github.event.pull_request.number }}-
     permissions:
+      actions: read # Download the frontend artifact inside the reusable build.
       contents: read
 
   browser-only-site:
     name: Build browser-only request site
     if: >-
-      contains(github.event.pull_request.labels.*.name, 'ok-to-test') &&
-      contains(github.event.pull_request.labels.*.name, 'ok-to-build')
+      needs.gate.outputs.enabled == 'true'
+    needs: gate
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1 # v7.0.1
@@ -57,24 +74,26 @@ jobs:
           mkdir --parents gui/src/generated/browser-core
           wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
       - name: Build the browser-only site
+        env:
+          KUBESMITH_VERSION: 0.0.0-pr.${{ github.event.pull_request.number }}
         run: pnpm --dir gui run build:browser-only
       - uses: actions/upload-artifact@v7.0.2 # v7.0.2
         with:
           name: pr-${{ github.event.pull_request.number }}-browser-only-site
-          path: gui/dist/browser-only
+          path: dist/browser-only
           if-no-files-found: error
           retention-days: 7
 
   server-image:
     name: Publish request server image
-    needs: binaries
+    needs: [gate, binaries]
     if: >-
+      needs.gate.outputs.enabled == 'true' &&
       needs.binaries.result == 'success' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      contains(github.event.pull_request.labels.*.name, 'ok-to-test') &&
-      contains(github.event.pull_request.labels.*.name, 'ok-to-build')
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     permissions:
+      actions: read # Download request binaries from the reusable build.
       contents: read
       packages: write # Publish the same-repository request image.
     env:
@@ -120,14 +139,14 @@ jobs:
 
   browser-only-image:
     name: Publish browser-only request image
-    needs: browser-only-site
+    needs: [gate, browser-only-site]
     if: >-
+      needs.gate.outputs.enabled == 'true' &&
       needs.browser-only-site.result == 'success' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      contains(github.event.pull_request.labels.*.name, 'ok-to-test') &&
-      contains(github.event.pull_request.labels.*.name, 'ok-to-build')
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     permissions:
+      actions: read # Download the browser-only site artifact.
       contents: read
       packages: write # Publish the same-repository request image.
     env:
@@ -139,7 +158,7 @@ jobs:
       - uses: actions/download-artifact@v8.0.2 # v8.0.2
         with:
           name: pr-${{ github.event.pull_request.number }}-browser-only-site
-          path: gui/dist/browser-only
+          path: dist/browser-only
       - name: Log in to GHCR
         uses: docker/login-action@v4.8.0 # v4.8.0
         with:

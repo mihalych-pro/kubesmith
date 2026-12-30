@@ -216,6 +216,14 @@
       "help": "Die Einstellungen sind in dieser Ansicht nicht verfügbar.",
       "label": "Einstellungen"
     },
+    "browser-download-warning": {
+      "help": "Diese Kopie nicht weitergeben. Wer die Datei besitzt, kann möglicherweise auf die Cluster zugreifen.",
+      "label": "Die Datei kann Tokens, Passwörter und private Schlüssel im Klartext enthalten."
+    },
+    "browser-download-with-secrets": {
+      "help": "Die vollständige kubeconfig mit allen Tokens, Passwörtern und privaten Schlüsseln herunterladen.",
+      "label": "Mit Geheimnissen herunterladen"
+    },
     "browser-font": {
       "help": "Schriftfamilie und Größe für diesen Browser-Editor wählen.",
       "label": "Browser-Schrift"
@@ -2517,6 +2525,14 @@
     "action-settings": {
       "help": "Settings are unavailable in this view.",
       "label": "Settings"
+    },
+    "browser-download-warning": {
+      "help": "Keep this copy private. Anyone with the file may gain access to your clusters.",
+      "label": "The file may contain tokens, passwords and private keys in plain text."
+    },
+    "browser-download-with-secrets": {
+      "help": "Download the full kubeconfig, including any tokens, passwords and private keys.",
+      "label": "Download with secrets"
     },
     "browser-font": {
       "help": "Choose the font family and size for this browser-only editor.",
@@ -4820,6 +4836,14 @@
       "help": "La configuración no está disponible en esta vista.",
       "label": "Configuración"
     },
+    "browser-download-warning": {
+      "help": "No compartas esta copia. Quien tenga el archivo podría acceder a tus clústeres.",
+      "label": "El archivo puede contener tokens, contraseñas y claves privadas en texto plano."
+    },
+    "browser-download-with-secrets": {
+      "help": "Descarga el kubeconfig completo con todos los tokens, contraseñas y claves privadas.",
+      "label": "Descargar con secretos"
+    },
     "browser-font": {
       "help": "Elige la familia y el tamaño para este editor del navegador.",
       "label": "Fuente del navegador"
@@ -7122,6 +7146,14 @@
       "help": "Настройки недоступны в этом представлении.",
       "label": "Настройки"
     },
+    "browser-download-warning": {
+      "help": "Не передавайте эту копию другим людям. С её помощью они могут получить доступ к вашим кластерам.",
+      "label": "В файле могут быть токены, пароли и закрытые ключи в открытом виде."
+    },
+    "browser-download-with-secrets": {
+      "help": "Скачать kubeconfig целиком, включая все токены, пароли и закрытые ключи.",
+      "label": "Скачать с секретами"
+    },
     "browser-font": {
       "help": "Выберите семейство и размер шрифта для браузерного редактора.",
       "label": "Шрифт браузера"
@@ -9423,6 +9455,14 @@
     "action-settings": {
       "help": "此视图无法使用设置。",
       "label": "设置"
+    },
+    "browser-download-warning": {
+      "help": "请勿分享此副本。任何持有此文件的人都可能获得集群的访问权限。",
+      "label": "文件可能以明文形式包含令牌、密码和私钥。"
+    },
+    "browser-download-with-secrets": {
+      "help": "下载完整的 kubeconfig，包括其中的所有令牌、密码和私钥。",
+      "label": "下载（含敏感信息）"
     },
     "browser-font": {
       "help": "选择浏览器编辑器使用的字体和大小。",

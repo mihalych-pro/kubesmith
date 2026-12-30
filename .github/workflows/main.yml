@@ -17,8 +17,19 @@ env:
 
 jobs:
   test:
-    name: test
+    name: test (${{ matrix.package }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - kubesmith-core
+          - kubesmith-app
+          - kubesmith-browser-core
+          - kubesmith-texts-check
+          - kubesmith-web
+          - kubesmith-tui
     steps:
       - uses: actions/checkout@v7.0.1 # v7.0.1
         with:
@@ -26,10 +37,10 @@ jobs:
       - name: Install the pinned toolchain
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2.9.3 # v2.9.3
-      - name: Build
-        run: cargo build --workspace --locked
-      - name: Test
-        run: cargo test --workspace --locked
+      - name: Test package
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: cargo test --package "$PACKAGE" --locked -- --test-threads=1
 
   release-test:
     name: Test release logic with local fixtures

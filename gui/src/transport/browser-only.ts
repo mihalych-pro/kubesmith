@@ -54,7 +54,7 @@ export function createBrowserOnlyTransport(): Transport {
     localFiles,
     settings,
     yaml,
-    appInfo: (): Promise<AppInfo> => Promise.resolve({ name: "Kubesmith", version: "0.0.0" }),
+    appInfo: (): Promise<AppInfo> => Promise.resolve({ name: "Kubesmith", version: import.meta.env.VITE_KUBESMITH_VERSION ?? "0.0.0" }),
     workspaceSnapshot: (): Promise<WorkspaceSnapshotDto> => Promise.resolve(structuredClone(snapshot)),
     workspaceChanges: (workspaceId, cursor): Promise<WorkspaceChangesDto> => Promise.resolve({ workspaceId, cursor, resyncRequired: false, batches: [] }),
   };

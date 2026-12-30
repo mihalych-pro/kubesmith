@@ -4,6 +4,10 @@ import type { SettingsRevisionArgs } from "@bindings/SettingsRevisionArgs";
 import type { SettingsSetArgs } from "@bindings/SettingsSetArgs";
 
 export interface SettingsEditor {
+  readonly browserLanguage?: {
+    subscribe: (listener: () => void) => () => void;
+    getSnapshot: () => string;
+  };
   detail(): Promise<SettingsEditorResponseDto>;
   set(args: SettingsSetArgs): Promise<SettingsEditorResponseDto>;
   reset(args: SettingsMutationArgs): Promise<SettingsEditorResponseDto>;

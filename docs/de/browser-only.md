@@ -12,7 +12,11 @@ Dokumente bleiben standardmäßig im Speicher. Aktiviere den Browserspeicher nur
 
 ## Einstellungen und Export
 
-Verwende Einstellungen importieren und Einstellungen exportieren im dokumentierten YAML- oder TOML-Format. Diese Vorgänge enthalten keine kubeconfig-Bytes. Der Export des aktiven Dokuments startet einen Browser-Download ohne HTTP-Aufruf.
+Verwende **Einstellungen importieren** und **Einstellungen exportieren** für Einstellungen im YAML- oder TOML-Format. Diese Vorgänge schließen keine kubeconfig-Daten ein.
+
+Wähle **Mit Geheimnissen herunterladen**, um die aktive kubeconfig-Datei vollständig zu speichern. Lies die Warnung und bestätige den Download. Der Browser speichert die Datei lokal, ohne sie an einen Server zu senden. Die Datei kann Tokens, Passwörter und private Schlüssel enthalten. Schütze sie wie ein Passwort.
+
+![Warnung vor dem Herunterladen einer Datei mit Geheimnissen](images/browser-download.png)
 
 ## Statisches Image
 

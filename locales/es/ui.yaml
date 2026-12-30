@@ -1484,6 +1484,12 @@ theme-scheme-high-contrast-light:
   label: "High Contrast Light"
   help: "Esquema claro de alto contraste."
 
+browser-download-with-secrets:
+  label: "Descargar con secretos"
+  help: "Descarga el kubeconfig completo con todos los tokens, contraseñas y claves privadas."
+browser-download-warning:
+  label: "El archivo puede contener tokens, contraseñas y claves privadas en texto plano."
+  help: "No compartas esta copia. Quien tenga el archivo podría acceder a tus clústeres."
 browser-vault-title:
   label: 'Almacenamiento del navegador'
   help: 'Mantén documentos y ajustes cifrados en este navegador.'

@@ -27,6 +27,7 @@ import { useUiTexts } from "@/i18n/ui-text-context";
 import { useBrowserTransfers } from "@/app/transfers/use-browser-transfers";
 import { ServerCatalog } from "@/app/transfers/ServerCatalog";
 import { TransferDialog, TransferNotice } from "@/app/transfers/TransferDialog";
+import { BrowserDownloadDialog } from "@/app/transfers/BrowserDownloadDialog";
 import "@/app/workspace-shell.css";
 import "@/app/transfers/transfers.css";
 import "@/app/clusters/cluster.css";
@@ -61,6 +62,8 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
     () => localFiles?.current,
     () => undefined,
   );
+  const [download, setDownload] = useState<BrowserLocalFiles["current"]>();
+  if (download && download !== localDocument) setDownload(undefined);
   const apple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
   const capability = desktop && snapshot?.mode === "local" ? files : undefined;
   const workspaceId = snapshot?.workspaceId ?? "";
@@ -114,16 +117,9 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
   const localAvailable = localFiles ? {
     add: [{ label: "action-open-file" as const, icon: "file" as const, run: () => window.document.getElementById("browser-only-file-picker")?.click() }],
     actions: localDocument ? [{
-      label: "file-action-export" as const,
-      icon: "upload" as const,
-      run: () => {
-        const url = URL.createObjectURL(localFiles.export(false));
-        const link = window.document.createElement("a");
-        link.href = url;
-        link.download = localDocument.name;
-        link.click();
-        URL.revokeObjectURL(url);
-      },
+      label: "browser-download-with-secrets" as const,
+      icon: "download" as const,
+      run: () => setDownload(localDocument),
     }] : [],
   } : undefined;
   const available = capability ? fileControls(client, document, source, readOnly, operation.busy || state.status !== "ready") : localAvailable ?? web.controls;
@@ -152,7 +148,7 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
   return (
     <TooltipProvider delayDuration={350}>
       <div className="workspace-shell" data-shared={web.controls ? true : undefined} lang={texts.language}>
-        <SuppressHelp value={!!inspector || !!draft.prompt || !!operation.prompt || !!web.prompt || commands.overlay === "palette"}>
+        <SuppressHelp value={!!inspector || !!draft.prompt || !!operation.prompt || !!web.prompt || !!download || commands.overlay === "palette"}>
           <aside className="workspace-sidebar" aria-label={texts.label("files")}>
             <header className="workspace-sidebar-header">
               {product}
@@ -244,6 +240,10 @@ export function WorkspaceShell({ state, retry, product, desktop, files, transfer
           onOpen={commands.showFileDialog} onCloseAutoFocus={commands.hideFileDialog} />}
         {inScope && draft.prompt && <ClusterDialog client={editor} prompt={draft.prompt}
           onOpen={commands.showFileDialog} onClose={commands.hideFileDialog} />}
+        {localFiles && download && (
+          <BrowserDownloadDialog files={localFiles} reviewed={download} close={() => setDownload(undefined)}
+            onOpen={commands.showFileDialog} onClose={commands.hideFileDialog} />
+        )}
         {transfers && web.prompt && (
           <TransferDialog transfers={transfers} prompt={web.prompt} ready={web.ready}
             catalog={web.storage.catalog} location={web.location}

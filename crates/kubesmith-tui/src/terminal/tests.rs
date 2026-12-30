@@ -1,6 +1,7 @@
-use std::io::IsTerminal;
+use std::io::{self, IsTerminal};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::Instant;
@@ -58,6 +59,7 @@ struct RecordingTerminal {
     last_exit: ExitState,
     rendered: Option<Terminal<TestBackend>>,
     frames: Vec<String>,
+    settings_ready: Option<Arc<AtomicBool>>,
 }
 
 impl RecordingTerminal {
@@ -100,7 +102,14 @@ impl TerminalEffects for RecordingTerminal {
         if let Some(terminal) = self.rendered.as_mut() {
             terminal.draw(|frame| screen.draw(frame, shell)).unwrap();
             let buffer = terminal.backend().buffer();
-            self.frames.push(visible_text(buffer, buffer.area));
+            let text = visible_text(buffer, buffer.area);
+            if text.contains("Settings · General")
+                && !text.contains("Saving settings")
+                && let Some(ready) = &self.settings_ready
+            {
+                ready.store(true, Ordering::Release);
+            }
+            self.frames.push(text);
         }
         self.record(Draw)
     }
@@ -138,6 +147,19 @@ fn clock() -> UnixTime {
 
 fn key(code: char, modifiers: KeyModifiers) -> Event {
     Event::Key(KeyEvent::new(KeyCode::Char(code), modifiers))
+}
+
+fn next_input<I>(events: &mut I) -> io::Result<Option<Event>>
+where
+    I: Iterator<Item = Option<Event>>,
+{
+    let event = events
+        .next()
+        .ok_or_else(|| io::Error::other("fictional input exhausted"));
+    if event.as_ref().is_ok_and(Option::is_none) {
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    event
 }
 
 fn quit(_: Duration) -> io::Result<Option<Event>> {
@@ -246,12 +268,13 @@ fn idle_and_unhandled_events_do_not_redraw_but_resize_does() {
         None,
         Some(key('q', KeyModifiers::NONE)),
     ]
-    .into_iter();
+    .into_iter()
+    .chain(std::iter::repeat_n(None, 10));
     let result = run_session(
         &mut terminal,
         |timeout| {
             assert!(!timeout.is_zero() && timeout <= Duration::from_millis(100));
-            Ok(events.next().flatten())
+            next_input(&mut events)
         },
         &owner,
         &AtomicBool::new(false),
@@ -297,10 +320,12 @@ fn help_scroll_redraws_only_when_the_visible_lines_move() {
         press(KeyCode::Up),
         key('c', KeyModifiers::CONTROL),
     ]
-    .into_iter();
+    .into_iter()
+    .map(Some)
+    .chain(std::iter::repeat_n(None, 10));
     let result = run_session(
         &mut terminal,
-        |_| Ok(events.next()),
+        |_| next_input(&mut events),
         &owner,
         &AtomicBool::new(false),
         Language::En,
@@ -337,8 +362,10 @@ fn settings_shortcut_loads_the_host_owned_editor_projection() {
             WorkspaceOwner::spawn(empty_host().into_owner_start(), HISTORY_LIMIT, clock).unwrap();
         let cache = owner.cache();
         wait_for_snapshot(&cache, StartupState::Ready);
+        let settings_ready = Arc::new(AtomicBool::new(false));
         let mut terminal = RecordingTerminal {
             rendered: Some(Terminal::new(TestBackend::new(width, height)).unwrap()),
+            settings_ready: Some(Arc::clone(&settings_ready)),
             ..RecordingTerminal::default()
         };
         let mut events = vec![Some(Event::Key(KeyEvent::new(
@@ -346,7 +373,6 @@ fn settings_shortcut_loads_the_host_owned_editor_projection() {
             KeyModifiers::NONE,
         )))]
         .into_iter()
-        .chain(std::iter::repeat_n(None, 5))
         .chain([
             Some(Event::Key(KeyEvent::new(
                 KeyCode::Right,
@@ -361,11 +387,28 @@ fn settings_shortcut_loads_the_host_owned_editor_projection() {
                 KeyModifiers::NONE,
             ))),
             Some(Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE))),
+            None,
             Some(key('q', KeyModifiers::NONE)),
-        ]);
+        ])
+        .chain(std::iter::repeat_n(None, 20));
+        let settings_deadline = Instant::now() + Duration::from_secs(5);
+        let mut opened = false;
         let result = run_session(
             &mut terminal,
-            |_| Ok(events.next().flatten()),
+            |_| {
+                if !opened {
+                    opened = true;
+                    return next_input(&mut events);
+                }
+                if !settings_ready.load(Ordering::Acquire) {
+                    if Instant::now() >= settings_deadline {
+                        return Err(io::Error::other("settings response timeout"));
+                    }
+                    std::thread::sleep(Duration::from_millis(1));
+                    return Ok(None);
+                }
+                next_input(&mut events)
+            },
             &owner,
             &AtomicBool::new(false),
             Language::En,
@@ -405,8 +448,10 @@ fn settings_override_is_visible_and_not_editable_in_tui() {
     .unwrap();
     let cache = owner.cache();
     wait_for_snapshot(&cache, StartupState::Ready);
+    let settings_ready = Arc::new(AtomicBool::new(false));
     let mut terminal = RecordingTerminal {
         rendered: Some(Terminal::new(TestBackend::new(80, 24)).unwrap()),
+        settings_ready: Some(Arc::clone(&settings_ready)),
         ..RecordingTerminal::default()
     };
     let mut events = vec![Some(Event::Key(KeyEvent::new(
@@ -414,18 +459,34 @@ fn settings_override_is_visible_and_not_editable_in_tui() {
         KeyModifiers::NONE,
     )))]
     .into_iter()
-    .chain(std::iter::repeat_n(None, 20))
     .chain([
         Some(Event::Key(KeyEvent::new(
             KeyCode::Enter,
             KeyModifiers::NONE,
         ))),
         Some(Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE))),
+        None,
         Some(key('q', KeyModifiers::NONE)),
-    ]);
+    ])
+    .chain(std::iter::repeat_n(None, 20));
+    let settings_deadline = Instant::now() + Duration::from_secs(5);
+    let mut opened = false;
     let result = run_session(
         &mut terminal,
-        |_| Ok(events.next().flatten()),
+        |_| {
+            if !opened {
+                opened = true;
+                return next_input(&mut events);
+            }
+            if !settings_ready.load(Ordering::Acquire) {
+                if Instant::now() >= settings_deadline {
+                    return Err(io::Error::other("settings response timeout"));
+                }
+                std::thread::sleep(Duration::from_millis(1));
+                return Ok(None);
+            }
+            next_input(&mut events)
+        },
         &owner,
         &AtomicBool::new(false),
         Language::En,

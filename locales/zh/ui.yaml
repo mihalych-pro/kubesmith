@@ -1484,6 +1484,12 @@ theme-scheme-high-contrast-light:
   label: "High Contrast Light"
   help: "高对比度浅色方案。"
 
+browser-download-with-secrets:
+  label: "下载（含敏感信息）"
+  help: "下载完整的 kubeconfig，包括其中的所有令牌、密码和私钥。"
+browser-download-warning:
+  label: "文件可能以明文形式包含令牌、密码和私钥。"
+  help: "请勿分享此副本。任何持有此文件的人都可能获得集群的访问权限。"
 browser-vault-title:
   label: '浏览器存储'
   help: '在此浏览器中加密保存选定的文档和设置。'

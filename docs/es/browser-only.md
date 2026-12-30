@@ -12,7 +12,11 @@ Los documentos permanecen en memoria de forma predeterminada. Activa el almacén
 
 ## Ajustes y exportación
 
-Usa Importar ajustes y Exportar ajustes con el formato YAML o TOML documentado. Estas operaciones nunca incluyen bytes de kubeconfig. La exportación del documento activo crea una descarga del navegador sin llamar a HTTP.
+Usa **Importar ajustes** y **Exportar ajustes** para los ajustes en formato YAML o TOML. Estas operaciones no incluyen datos de kubeconfig.
+
+Selecciona **Descargar con secretos** para guardar el archivo kubeconfig activo completo. Lee la advertencia y confirma la descarga. El navegador guarda el archivo localmente sin enviarlo a un servidor. El archivo puede contener tokens, contraseñas y claves privadas. Protégelo como si fuera una contraseña.
+
+![Advertencia antes de descargar un archivo con secretos](images/browser-download.png)
 
 ## Imagen estática
 

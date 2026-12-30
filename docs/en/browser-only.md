@@ -12,7 +12,11 @@ Documents stay in memory by default. Enable the browser vault only when you want
 
 ## Settings and export
 
-Use Import settings and Export settings for the documented YAML or TOML settings shape. These operations never include kubeconfig bytes. Export a document from the active file controls. The export is a browser download and does not call an HTTP endpoint.
+Use **Import settings** and **Export settings** for YAML or TOML settings. These operations do not include kubeconfig data.
+
+Select **Download with secrets** to save the complete active kubeconfig. Read the warning and confirm the download. The browser saves the file locally without sending it to a server. The file can contain tokens, passwords and private keys. Protect it like a password.
+
+![Warning before a download with secrets](images/browser-download.png)
 
 ## Static image
 

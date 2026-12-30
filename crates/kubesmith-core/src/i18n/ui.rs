@@ -526,6 +526,8 @@ pub const KEYS: &[&str] = &[
     "browser-font-family",
     "browser-font-size",
     "browser-offline",
+    "browser-download-with-secrets",
+    "browser-download-warning",
 ];
 
 pub(super) const REGISTRATION: Area = Area {

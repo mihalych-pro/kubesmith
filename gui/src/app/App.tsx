@@ -13,6 +13,9 @@ type VersionState =
   | { status: "ready"; version: string }
   | { status: "failed" };
 
+const noSubscription = () => () => {};
+const noLanguage = () => undefined;
+
 /** The text of the version line for each state. The marks are not words, so they need no locale. */
 function versionText(state: VersionState): string {
   switch (state.status) {
@@ -32,6 +35,8 @@ export function App() {
   const clusters = useMemo(() => createClusterClient(transport.clusters, workspace.retry, transport.users), [transport, workspace]);
   const contexts = useMemo(() => transport.contexts ? createContextClient(transport.contexts, { notify: () => {}, leave: (proceed) => clusters.leave(proceed), refresh: workspace.retry }) : undefined, [transport, workspace, clusters]);
   const state = useSyncExternalStore(workspace.subscribe, workspace.getSnapshot);
+  const browserLanguage = transport.host === "browser-only" ? transport.settings?.browserLanguage : undefined;
+  const language = useSyncExternalStore(browserLanguage?.subscribe ?? noSubscription, browserLanguage?.getSnapshot ?? noLanguage);
 
   useEffect(() => {
     const snapshotSettings = (state.snapshot?.settings ?? {}) as ThemeRuntimeSettings;
@@ -85,7 +90,7 @@ export function App() {
   }, [transport]);
 
   return (
-    <UiTextProvider language={state.snapshot?.settings?.language.value}>
+    <UiTextProvider language={language ?? state.snapshot?.settings?.language.value}>
       <WorkspaceShell
         key={state.selectionGeneration}
         state={state}

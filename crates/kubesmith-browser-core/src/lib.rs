@@ -1,278 +1,196 @@
-//! Browser-safe kubeconfig operations for the browser-only editor.
-//!
-//! This crate accepts owned bytes and returns safe DTOs. It has no filesystem,
-//! process, watcher, HTTP or platform dependencies.
+//! Browser-only command transport. The tab owns the workspace and clock.
 
+use kubesmith_app::{AppError, AppErrorKind, commands::*, workspace::BrowserOwner};
+use kubesmith_core::inspect::time::UnixTime;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
-use std::fmt;
-
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
-/// A parsed browser document with revision-bound edits.
-#[derive(Clone)]
-pub struct BrowserDocument {
-    bytes: Vec<u8>,
-    revision: u64,
-    summary: DocumentSummary,
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+pub struct BrowserWorkspace {
+    owner: BrowserOwner,
 }
 
-impl fmt::Debug for BrowserDocument {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter
-            .debug_struct("BrowserDocument")
-            .field("byte_len", &self.bytes.len())
-            .field("revision", &self.revision)
-            .field("summary", &self.summary)
-            .finish()
-    }
+#[derive(Deserialize)]
+struct Upload {
+    text: String,
+    #[serde(flatten)]
+    args: BrowserUploadArgs,
 }
 
-/// Safe document information used by a browser transport.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DocumentSummary {
-    pub clusters: u32,
-    pub users: u32,
-    pub contexts: u32,
-    pub current_context: Option<String>,
-    pub sha256: String,
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Restore {
+    toml: String,
 }
 
-/// A safe operation result with no document text in errors.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DocumentSnapshot {
-    pub revision: u64,
-    pub summary: DocumentSummary,
-    pub redacted_yaml: String,
+#[derive(Serialize)]
+struct Attachment {
+    filename: String,
+    text: String,
 }
 
-/// Errors that are safe to display or serialize.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum BrowserCoreError {
-    EmptyDocument,
-    InvalidUtf8,
-    InvalidYaml,
-    StaleRevision { expected: u64, actual: u64 },
-    UnsupportedEdit,
+#[derive(Serialize)]
+struct VaultDocument {
+    name: String,
+    text: String,
 }
 
-impl fmt::Display for BrowserCoreError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::EmptyDocument => formatter.write_str("document is empty"),
-            Self::InvalidUtf8 => formatter.write_str("document is not valid UTF-8"),
-            Self::InvalidYaml => formatter.write_str("document has invalid YAML"),
-            Self::StaleRevision { .. } => formatter.write_str("document revision is stale"),
-            Self::UnsupportedEdit => formatter.write_str("edit is not supported"),
-        }
-    }
+#[derive(Serialize)]
+struct Success<T> {
+    ok: T,
 }
 
-impl std::error::Error for BrowserCoreError {}
-
-impl BrowserDocument {
-    /// Parse one kubeconfig byte buffer without reading external state.
-    pub fn parse(bytes: &[u8]) -> Result<Self, BrowserCoreError> {
-        if bytes.is_empty() {
-            return Err(BrowserCoreError::EmptyDocument);
-        }
-        let text = std::str::from_utf8(bytes).map_err(|_| BrowserCoreError::InvalidUtf8)?;
-        let value: serde_json::Value =
-            serde_saphyr::from_str(text).map_err(|_| BrowserCoreError::InvalidYaml)?;
-        let summary = summarize(&value, bytes);
-        Ok(Self {
-            bytes: bytes.to_vec(),
-            revision: 1,
-            summary,
-        })
-    }
-
-    pub fn revision(&self) -> u64 {
-        self.revision
-    }
-
-    pub fn summary(&self) -> &DocumentSummary {
-        &self.summary
-    }
-
-    pub fn bytes(&self) -> &[u8] {
-        &self.bytes
-    }
-
-    /// Return a masked YAML view. Secret-looking scalar values are replaced.
-    pub fn redacted_yaml(&self) -> String {
-        redact_yaml(std::str::from_utf8(&self.bytes).unwrap_or_default())
-    }
-
-    pub fn snapshot(&self) -> DocumentSnapshot {
-        DocumentSnapshot {
-            revision: self.revision,
-            summary: self.summary.clone(),
-            redacted_yaml: self.redacted_yaml(),
-        }
-    }
-
-    /// Update the current context without accepting a stale revision.
-    pub fn set_current_context(
-        &mut self,
-        expected_revision: u64,
-        context: &str,
-    ) -> Result<(), BrowserCoreError> {
-        if expected_revision != self.revision {
-            return Err(BrowserCoreError::StaleRevision {
-                expected: expected_revision,
-                actual: self.revision,
-            });
-        }
-        if context.trim().is_empty() || context.contains(['\n', '\r']) {
-            return Err(BrowserCoreError::UnsupportedEdit);
-        }
-        let text = std::str::from_utf8(&self.bytes).map_err(|_| BrowserCoreError::InvalidUtf8)?;
-        let mut replaced = false;
-        let mut output = String::with_capacity(text.len() + context.len());
-        for line in text.split_inclusive('\n') {
-            if line.starts_with("current-context:") {
-                output.push_str("current-context: ");
-                output.push_str(context);
-                output.push('\n');
-                replaced = true;
-            } else {
-                output.push_str(line);
-            }
-        }
-        if !replaced {
-            output.push_str("current-context: ");
-            output.push_str(context);
-            output.push('\n');
-        }
-        let parsed = Self::parse(output.as_bytes())?;
-        self.bytes = parsed.bytes;
-        self.summary = parsed.summary;
-        self.revision += 1;
-        Ok(())
-    }
+#[derive(Serialize)]
+struct Failure {
+    error: AppError,
 }
 
-fn summarize(value: &serde_json::Value, bytes: &[u8]) -> DocumentSummary {
-    let map = value.as_object();
-    let count = |key: &str, item: &str| {
-        map.and_then(|root| root.get(key))
-            .and_then(serde_json::Value::as_array)
-            .map(|items| {
-                items
-                    .iter()
-                    .filter(|entry| {
-                        entry
-                            .get(item)
-                            .and_then(serde_json::Value::as_str)
-                            .is_some()
-                    })
-                    .count() as u32
+fn reply(ok: impl Serialize) -> Result<String, AppError> {
+    serde_json::to_string(&Success { ok })
+        .map_err(|_| AppError::new(AppErrorKind::Internal, "Invalid command result"))
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+impl BrowserWorkspace {
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen(constructor))]
+    pub fn new(settings_toml: Option<String>) -> Result<Self, String> {
+        BrowserOwner::new(settings_toml.unwrap_or_default(), 100)
+            .map(|owner| Self { owner })
+            .map_err(|_| "Invalid browser settings".to_owned())
+    }
+
+    /// The caller sets the time for validation and certificate inspection.
+    pub fn call(&self, command: &str, args_json: &str, now_seconds: f64) -> String {
+        self.dispatch(command, args_json, now_seconds)
+            .unwrap_or_else(|error| {
+                serde_json::to_string(&Failure { error }).unwrap_or_else(|_| {
+                    r#"{"error":{"kind":"internal","message":"Invalid command result"}}"#.to_owned()
+                })
             })
-            .unwrap_or_default()
-    };
-    let current_context = map
-        .and_then(|root| root.get("current-context"))
-        .and_then(serde_json::Value::as_str)
-        .map(str::to_owned);
-    let digest = Sha256::digest(bytes);
-    DocumentSummary {
-        clusters: count("clusters", "name"),
-        users: count("users", "name"),
-        contexts: count("contexts", "name"),
-        current_context,
-        sha256: format_digest(&digest),
     }
 }
 
-fn format_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
-}
+impl BrowserWorkspace {
+    fn dispatch(&self, command: &str, args: &str, seconds: f64) -> Result<String, AppError> {
+        let submission = self.owner.submission(UnixTime(seconds as i64));
+        let reads = WorkspaceReadContext::new(submission.cache(), WorkspaceReadScope::Browser);
+        let transfers = BrowserTransferContext::new(submission.clone())?;
+        let invalid = || browser_transfer_invalid_input(&transfers);
+        if !seconds.is_finite() {
+            return Err(invalid());
+        }
+        let shape: serde_json::Value = serde_json::from_str(args).map_err(|_| invalid())?;
+        let named = match command.split('/').next() {
+            Some("cluster") => cluster_named(&shape),
+            Some("user") => user_named(&shape),
+            Some("context") => context_named(&shape),
+            Some("yaml") => yaml_named(&shape),
+            _ => browser_transfer_named(&shape),
+        };
+        if !shape.is_object() || !named {
+            return Err(invalid());
+        }
+        drop(shape);
+        let cluster = ClusterContext::browser(&transfers);
+        let user = UserContext::browser(&transfers);
+        let context = ContextEditorContext::browser(&transfers);
+        let yaml = YamlEditorContext::browser(&transfers);
+        let settings = SettingsContext::new(submission);
 
-fn redact_yaml(text: &str) -> String {
-    text.lines()
-        .map(|line| {
-            let lower = line.to_ascii_lowercase();
-            if lower.contains("token:")
-                || lower.contains("password:")
-                || lower.contains("client-key-data:")
-                || lower.contains("client-certificate-data:")
-            {
-                line.split_once(':')
-                    .map(|(key, _)| format!("{key}: <redacted>"))
-                    .unwrap_or_else(|| line.to_owned())
-            } else {
-                line.to_owned()
+        // Submit once. The inline owner has already published the reply.
+        macro_rules! invoke {
+            ($function:ident, $context:ident, $invalid:expr) => {{
+                let input = serde_json::from_str(args).map_err(|_| $invalid)?;
+                reply($function(&$context, input)?.wait()?)
+            }};
+        }
+
+        match command {
+            "snapshot" => reply(workspace_snapshot(&reads)?),
+            "changes" => reply(workspace_changes(
+                &reads,
+                serde_json::from_str(args).map_err(|_| workspace_changes_invalid_input(&reads))?,
+            )?),
+            "upload" => {
+                let Upload { args, text } = serde_json::from_str(args).map_err(|_| invalid())?;
+                reply(browser_upload(&transfers, args, text.into_bytes())?)
             }
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
-        + if text.ends_with('\n') { "\n" } else { "" }
-}
-
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen]
-pub fn parse_document(bytes: &[u8]) -> String {
-    match BrowserDocument::parse(bytes) {
-        Ok(document) => serde_json::to_string(&document.snapshot())
-            .unwrap_or_else(|_| r#"{"error":"serialization failure"}"#.to_owned()),
-        Err(error) => serde_json::json!({ "error": error.to_string() }).to_string(),
+            "remove" => reply(browser_remove(
+                &transfers,
+                serde_json::from_str(args).map_err(|_| invalid())?,
+            )?),
+            "download" => {
+                let input = serde_json::from_str(args).map_err(|_| invalid())?;
+                match browser_download(&transfers, input)? {
+                    BrowserDownload::Review(review) => reply(review),
+                    BrowserDownload::Attachment { filename, bytes } => reply(Attachment {
+                        filename,
+                        text: String::from_utf8(bytes)
+                            .map_err(|_| browser_transfer_failed(&transfers))?,
+                    }),
+                }
+            }
+            "dump" => reply(
+                self.owner
+                    .vault_documents()
+                    .into_iter()
+                    .map(|(name, text)| VaultDocument { name, text })
+                    .collect::<Vec<_>>(),
+            ),
+            "settings/dump" => reply(self.owner.vault_settings()),
+            "settings/restore" => {
+                let Restore { toml } =
+                    serde_json::from_str(args).map_err(|_| settings.invalid_input())?;
+                self.owner
+                    .restore_settings(toml)
+                    .map_err(|_| settings.invalid_input())?;
+                reply(settings.detail()?.wait()?)
+            }
+            "settings/detail" => reply(settings.detail()?.wait()?),
+            "user/presets" => reply(user_preset_catalog()),
+            "settings/set" => invoke!(settings_set, settings, settings.invalid_input()),
+            "settings/reset" => invoke!(settings_reset, settings, settings.invalid_input()),
+            "settings/revert" => invoke!(settings_revert, settings, settings.invalid_input()),
+            "settings/preview" => invoke!(settings_preview, settings, settings.invalid_input()),
+            "settings/apply" => invoke!(settings_apply, settings, settings.invalid_input()),
+            "settings/cancel" => invoke!(settings_cancel, settings, settings.invalid_input()),
+            "settings/reload" => invoke!(settings_reload, settings, settings.invalid_input()),
+            "cluster/detail" => invoke!(cluster_detail, cluster, cluster_invalid_input(&cluster)),
+            "cluster/apply" => invoke!(cluster_apply, cluster, cluster_invalid_input(&cluster)),
+            "cluster/undo" => invoke!(cluster_undo, cluster, cluster_invalid_input(&cluster)),
+            "cluster/redo" => invoke!(cluster_redo, cluster, cluster_invalid_input(&cluster)),
+            "user/detail" => invoke!(user_detail, user, user_invalid_input(&user)),
+            "user/apply" => invoke!(user_apply, user, user_invalid_input(&user)),
+            "user/inspect" => invoke!(user_inspect, user, user_invalid_input(&user)),
+            "user/reveal" => invoke!(user_reveal, user, user_invalid_input(&user)),
+            "user/preset" => invoke!(user_preset, user, user_invalid_input(&user)),
+            "context/detail" => invoke!(context_detail, context, context_invalid_input(&context)),
+            "context/links" => invoke!(context_links, context, context_invalid_input(&context)),
+            "context/apply" => invoke!(context_apply, context, context_invalid_input(&context)),
+            "context/set_current" => invoke!(
+                context_set_current,
+                context,
+                context_invalid_input(&context)
+            ),
+            "context/undo" => invoke!(context_undo, context, context_invalid_input(&context)),
+            "context/redo" => invoke!(context_redo, context, context_invalid_input(&context)),
+            "context/suggest_name" => invoke!(
+                context_suggest_name,
+                context,
+                context_invalid_input(&context)
+            ),
+            "yaml/view" => invoke!(yaml_view, yaml, yaml_invalid_input(&yaml)),
+            "yaml/problems" => invoke!(yaml_problems, yaml, yaml_invalid_input(&yaml)),
+            "yaml/review" => invoke!(yaml_review, yaml, yaml_invalid_input(&yaml)),
+            "yaml/apply" => invoke!(yaml_apply, yaml, yaml_invalid_input(&yaml)),
+            "yaml/quick_fix" => invoke!(yaml_quick_fix, yaml, yaml_invalid_input(&yaml)),
+            "yaml/undo" => invoke!(yaml_undo, yaml, yaml_invalid_input(&yaml)),
+            "yaml/redo" => invoke!(yaml_redo, yaml, yaml_invalid_input(&yaml)),
+            _ => Err(invalid()),
+        }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const FIXTURE: &[u8] = br#"apiVersion: v1
-clusters:
-- name: dev
-  cluster:
-    server: https://dev.example.invalid
-users:
-- name: alice
-  user:
-    token: fictional-token
-contexts:
-- name: dev
-  context:
-    cluster: dev
-    user: alice
-current-context: dev
-"#;
-
-    #[test]
-    fn parses_summary_and_hides_secret_values() {
-        let document = BrowserDocument::parse(FIXTURE).unwrap();
-        assert_eq!(document.summary().clusters, 1);
-        assert_eq!(document.summary().users, 1);
-        assert_eq!(document.summary().contexts, 1);
-        assert_eq!(document.summary().current_context.as_deref(), Some("dev"));
-        assert!(!document.redacted_yaml().contains("fictional-token"));
-        assert!(document.redacted_yaml().contains("<redacted>"));
-        assert_eq!(document.bytes(), FIXTURE);
-    }
-
-    #[test]
-    fn edit_increments_revision_and_rejects_stale_revision() {
-        let mut document = BrowserDocument::parse(FIXTURE).unwrap();
-        document.set_current_context(1, "prod").unwrap();
-        assert_eq!(document.revision(), 2);
-        assert_eq!(document.summary().current_context.as_deref(), Some("prod"));
-        assert_eq!(
-            document.set_current_context(1, "dev"),
-            Err(BrowserCoreError::StaleRevision {
-                expected: 1,
-                actual: 2
-            })
-        );
-    }
-
-    #[test]
-    fn invalid_input_has_no_text_in_error() {
-        let error = BrowserDocument::parse(b"clusters: [").unwrap_err();
-        assert_eq!(error, BrowserCoreError::InvalidYaml);
-        assert!(!error.to_string().contains("clusters"));
-    }
-}
+mod tests;

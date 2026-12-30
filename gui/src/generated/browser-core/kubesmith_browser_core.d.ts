@@ -1,17 +1,29 @@
 /* tslint:disable */
 /* eslint-disable */
 
-export function parse_document(bytes: Uint8Array | number[]): string;
+export class BrowserWorkspace {
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * The caller sets the time for validation and certificate inspection.
+     */
+    call(command: string, args_json: string, now_seconds: number): string;
+    constructor(settings_toml?: string | null);
+}
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
-    readonly parse_document: (a: number, b: number, c: number) => void;
+    readonly __wbg_browserworkspace_free: (a: number, b: number) => void;
+    readonly browserworkspace_call: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly browserworkspace_new: (a: number, b: number, c: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
     readonly __wbindgen_export: (a: number, b: number) => number;
-    readonly __wbindgen_export2: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export4: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

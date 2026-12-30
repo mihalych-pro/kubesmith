@@ -4,6 +4,7 @@ export const memory: WebAssembly.Memory;
 export const __wbg_browserworkspace_free: (a: number, b: number) => void;
 export const browserworkspace_call: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
 export const browserworkspace_new: (a: number, b: number, c: number) => void;
+export const browserworkspace_set_system_language: (a: number, b: number, c: number) => void;
 export const __wbindgen_externrefs: WebAssembly.Table;
 export const __wbindgen_add_to_stack_pointer: (a: number) => number;
 export const __wbindgen_export: (a: number, b: number) => number;

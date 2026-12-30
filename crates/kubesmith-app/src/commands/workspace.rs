@@ -287,13 +287,12 @@ fn workspace_error(snapshot: &WorkspaceSnapshot, kind: AppErrorKind, key: &str) 
 }
 
 fn workspace_language(snapshot: &WorkspaceSnapshot) -> Language {
-    match snapshot
-        .settings
-        .as_ref()
-        .map(|settings| settings.language.value)
-    {
-        Some(LanguageSetting::Fixed(language)) => language,
-        Some(LanguageSetting::System) | None => Language::En,
+    let Some(settings) = &snapshot.settings else {
+        return Language::En;
+    };
+    match settings.language.value {
+        LanguageSetting::Fixed(language) => language,
+        LanguageSetting::System => settings.system_language,
     }
 }
 

@@ -1,6 +1,7 @@
 //! Browser-only command transport. The tab owns the workspace and clock.
 
 use kubesmith_app::{AppError, AppErrorKind, commands::*, workspace::BrowserOwner};
+use kubesmith_core::i18n::Language;
 use kubesmith_core::inspect::time::UnixTime;
 use serde::{Deserialize, Serialize};
 #[cfg(target_arch = "wasm32")]
@@ -58,6 +59,13 @@ impl BrowserWorkspace {
         BrowserOwner::new(settings_toml.unwrap_or_default(), 100)
             .map(|owner| Self { owner })
             .map_err(|_| "Invalid browser settings".to_owned())
+    }
+
+    /// Read the primary language subtag. Keep the requested setting unchanged.
+    pub fn set_system_language(&self, language: &str) {
+        let code = language.split_once('-').map_or(language, |(code, _)| code);
+        self.owner
+            .set_system_language(code.parse().unwrap_or(Language::En));
     }
 
     /// The caller sets the time for validation and certificate inspection.

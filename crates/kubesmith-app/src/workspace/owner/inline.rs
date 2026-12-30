@@ -16,7 +16,10 @@ pub(super) fn publish(workspace: &Workspace, cache: &WorkspaceCache) {
         startup: workspace.startup_state(),
         progress: BROWSER_PROGRESS,
         monitor: MonitorState::Off,
-        settings: Some(SettingsSummary::new(&workspace.settings)),
+        settings: Some(SettingsSummary {
+            system_language: workspace.system_language,
+            ..SettingsSummary::new(&workspace.settings)
+        }),
         projection: workspace.project(),
     });
 }
@@ -41,6 +44,15 @@ impl BrowserOwner {
             cache,
             control: Arc::new(Control::default()),
         })
+    }
+
+    /// Use the tab locale only when the user selected the system language.
+    pub fn set_system_language(&self, language: Language) {
+        let mut workspace = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        if workspace.system_language != language {
+            workspace.system_language = language;
+            publish(&workspace, &self.cache);
+        }
     }
 
     pub fn submission(&self, now: UnixTime) -> WorkspaceSubmission {

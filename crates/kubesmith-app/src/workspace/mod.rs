@@ -37,6 +37,7 @@ use kubesmith_core::discovery::{
     self, Class, Found, NotKubeconfigReason, ReadProblem, ScanOptions, Sources,
 };
 use kubesmith_core::files::{self, ReadError, ReadLimit};
+use kubesmith_core::i18n::Language;
 use kubesmith_core::inspect::time::UnixTime;
 use kubesmith_core::settings::Loaded;
 
@@ -240,6 +241,7 @@ pub struct Workspace {
     id: WorkspaceId,
     mode: WorkspaceMode,
     settings: Loaded,
+    system_language: Language,
     groups: Vec<Sources>,
     options: ScanOptions,
     history_limit: usize,
@@ -307,6 +309,7 @@ impl Workspace {
             id: WorkspaceId::new(),
             mode,
             settings,
+            system_language: Language::En,
             groups: Vec::new(),
             options: ScanOptions::default(),
             history_limit,

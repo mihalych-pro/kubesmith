@@ -68,6 +68,15 @@ export class BrowserWorkspace {
             wasm.__wbindgen_add_to_stack_pointer(16);
         }
     }
+    /**
+     * Read the primary language subtag. Keep the requested setting unchanged.
+     * @param {string} language
+     */
+    set_system_language(language) {
+        const ptr0 = passStringToWasm0(language, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.browserworkspace_set_system_language(this.__wbg_ptr, ptr0, len0);
+    }
 }
 if (Symbol.dispose) BrowserWorkspace.prototype[Symbol.dispose] = BrowserWorkspace.prototype.free;
 function __wbg_get_imports() {

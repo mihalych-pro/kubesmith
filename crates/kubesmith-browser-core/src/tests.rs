@@ -321,3 +321,41 @@ fn user_presets_use_the_shared_catalog_and_create_a_preview() {
     assert!(!preview["arguments"].as_array().unwrap().is_empty());
     assert_eq!(snapshot(&editor)["documents"][0], doc);
 }
+
+#[test]
+fn diagnostics_use_the_tab_language_without_changing_system_settings() {
+    use kubesmith_core::i18n::{self, Language};
+
+    let editor = BrowserWorkspace::new(None).unwrap();
+    let doc = upload(&editor, "kind: Config\napiVersion: v1\nclusters: [\n");
+    let requested = json!({"subject":subject(&doc)});
+    let check = |editor: &BrowserWorkspace, expected: Language| {
+        let message = i18n::text("workspace", "invalid-syntax", expected)
+            .unwrap()
+            .field("message")
+            .unwrap();
+        let problems = run(editor, "yaml/problems", requested.clone());
+        assert_eq!(problems["problems"][0]["message"], message);
+        let view = run(editor, "yaml/view", requested.clone());
+        assert_eq!(view["syntaxMessage"], message);
+    };
+    for (locale, language) in [
+        ("ru-RU", Language::Ru),
+        ("de-DE", Language::De),
+        ("es-MX", Language::Es),
+        ("zh-Hans-CN", Language::Zh),
+        ("fr-CA", Language::En),
+    ] {
+        editor.set_system_language(locale);
+        check(&editor, language);
+        assert_eq!(snapshot(&editor)["settings"]["language"]["value"], "system");
+        assert_eq!(run(&editor, "settings/dump", json!({})), "");
+    }
+    let toml = "[general]\nlanguage='es'\n";
+    run(&editor, "settings/restore", json!({"toml":toml}));
+    editor.set_system_language("de-DE");
+    check(&editor, Language::Es);
+    assert_eq!(run(&editor, "settings/dump", json!({})), toml);
+    run(&editor, "settings/restore", json!({"toml":""}));
+    check(&editor, Language::De);
+}

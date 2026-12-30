@@ -9,6 +9,10 @@ export class BrowserWorkspace {
      */
     call(command: string, args_json: string, now_seconds: number): string;
     constructor(settings_toml?: string | null);
+    /**
+     * Read the primary language subtag. Keep the requested setting unchanged.
+     */
+    set_system_language(language: string): void;
 }
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
@@ -18,6 +22,7 @@ export interface InitOutput {
     readonly __wbg_browserworkspace_free: (a: number, b: number) => void;
     readonly browserworkspace_call: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly browserworkspace_new: (a: number, b: number, c: number) => void;
+    readonly browserworkspace_set_system_language: (a: number, b: number, c: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
     readonly __wbindgen_export: (a: number, b: number) => number;

@@ -8,14 +8,27 @@
 
 按照[安装指南](install.md)为发布平台和标签设置信任参数。另需安装 crane 0.22.1 和 `jq`。GitHub 使用 `ghcr.io/mihalych-pro/kubesmith`。GitLab 用户请将其替换为项目 Container Registry 中不含标签的路径。
 
-从独立的可信来源取得完整 OCI 索引摘要（包含 `sha256:`）和发布版本的完整 Git 提交 ID，分别赋给 `INDEX_DIGEST` 和 `SOURCE_COMMIT`。在可信的仓库副本中执行以下命令。
+从独立的可信来源取得完整 OCI 索引摘要（包含 `sha256:`）和发布版本的完整 Git 提交 ID，分别赋给 `INDEX_DIGEST` 和 `SOURCE_COMMIT`。如果镜像仓库要求身份验证，请使用有读取权限的账号登录。
 
 ```sh
 export REPOSITORY=ghcr.io/mihalych-pro/kubesmith
-task release-verify-image REPOSITORY="$REPOSITORY" DIGEST="${INDEX_DIGEST:?}" REVISION="${SOURCE_COMMIT:?}"
+(
+  set -e
+  index="$REPOSITORY@${INDEX_DIGEST:?}"
+  manifest=$(crane manifest "$index")
+  printf '%s\n' "$manifest" | jq --exit-status '
+    (.manifests | map(.platform.os + "/" + .platform.architecture) | sort) == ["linux/amd64", "linux/arm64"]
+    and (.manifests | map(.digest) | unique | length) == 2'
+  for digest in "$INDEX_DIGEST" $(printf '%s\n' "$manifest" | jq -r '.manifests[].digest'); do
+    cosign verify --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      --annotations "version=${TAG#v}" --annotations "revision=${SOURCE_COMMIT:?}" \
+      "$REPOSITORY@$digest"
+  done
+)
 ```
 
-任务按预期版本、提交和发布者验证索引与两个平台清单的签名。任何检查失败时请停止。启动镜像时使用同一个摘要。
+Cosign 按预期版本、提交和发布者验证索引与两个平台清单的签名。任何检查失败时请停止。启动镜像时使用同一个摘要。
 
 ## 在本机启动
 

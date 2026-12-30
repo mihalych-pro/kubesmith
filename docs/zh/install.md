@@ -17,7 +17,7 @@ Intel 或 AMD x86-64 请选择 `amd64`，Apple 芯片和其他 64 位 ARM 系统
 
 ## 打开前验证
 
-准备可信的仓库副本、POSIX shell、Go Task（`task`）、Cosign 3.1.7、`sha256sum` 和 `cmp`。在仓库根目录执行命令。SHA-256 用于核对文件内容，[Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) 用于验证签名者身份。请通过独立于下载文件的渠道确认标签、工作流和签发者。
+请使用 POSIX shell、Cosign 3.1.7 和 `sha256sum`。SHA-256 用于核对文件内容，[Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) 用于验证签名者身份。请通过独立于下载文件的渠道确认标签、工作流和签发者。
 
 **GitHub。** 将示例标签替换为所选版本的完整标签，保留开头的 `v`。
 
@@ -30,13 +30,22 @@ unset TRUSTED_ROOT
 
 **GitLab。** 将 `TAG` 设为所选标签，`ISSUER` 设为已确认的 GitLab 服务器地址，`WORKFLOW` 设为项目地址加上 `//.gitlab-ci.yml`（保留两个斜杠）。将 `TRUSTED_ROOT` 设为管理员另行提供的 Sigstore 信任根 JSON 文件的绝对路径。
 
-对于文件 `F`，将 `F`、`F.sha256`、`F.sigstore.json` 和 `F.sha256.sigstore.json` 放入同一文件夹。把以下 Linux 示例中的目录和文件名换成实际值。
+将 `F`、`F.sha256`、`F.sigstore.json` 和 `F.sha256.sigstore.json` 保存到同一文件夹。在该文件夹中打开终端。将 `FILE` 设为表中对应的软件包全名。
 
 ```sh
-task release-verify-file DIRECTORY="$HOME/Downloads/single" FILE=kubesmith-tui-linux-amd64.tar.gz
+FILE=kubesmith-tui-linux-amd64.tar.gz
+(
+  for item in "$FILE" "$FILE.sha256"; do
+    cosign verify-blob --bundle "$item.sigstore.json" \
+      --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      "$item" || exit 1
+  done
+  sha256sum --check "$FILE.sha256"
+)
 ```
 
-两份签名和校验和均验证通过后才可继续。**如果有任何检查失败或文件缺失，请立即停止。** 验证完整版本请参阅 [`task release-verify-all`](../../CONTRIBUTING.md#release-verification)。
+确认 `sha256sum` 为所选文件输出 `OK`。**如果缺少文件或任何检查失败，请立即停止。** 如需验证全部 50 个文件，请参阅[验证完整版本](../../CONTRIBUTING.md#release-verification)。
 
 容器用户请参阅 [Docker 指南](docker.md)。
 

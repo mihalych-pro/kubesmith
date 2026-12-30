@@ -17,7 +17,7 @@ Usa `amd64` para Intel o AMD x86-64 y `arm64` para Apple silicon y otros sistema
 
 ## Verificar antes de abrir
 
-Usa una copia de confianza del repositorio, una shell POSIX, Go Task (`task`), Cosign 3.1.7, `sha256sum` y `cmp`. Ejecuta los comandos desde la raíz del repositorio. SHA-256 comprueba el contenido y [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) verifica quién lo firmó. Confirma la etiqueta, el flujo de trabajo y el emisor por una vía independiente de los archivos.
+Usa una shell POSIX, Cosign 3.1.7 y `sha256sum`. SHA-256 comprueba el contenido y [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) verifica quién lo firmó. Confirma la etiqueta, el flujo de trabajo y el emisor por una vía independiente de los archivos.
 
 **GitHub.** Sustituye la etiqueta de ejemplo por la etiqueta exacta de la versión, incluida la `v`.
 
@@ -30,13 +30,22 @@ unset TRUSTED_ROOT
 
 **GitLab.** Asigna a `TAG` la etiqueta elegida, a `ISSUER` la URL aprobada del servidor GitLab y a `WORKFLOW` la URL del proyecto seguida de `//.gitlab-ci.yml` (dos barras). En `TRUSTED_ROOT` indica la ruta absoluta al JSON de la raíz de confianza de Sigstore que te facilite el administrador por separado.
 
-Para un archivo `F`, coloca `F`, `F.sha256`, `F.sigstore.json` y `F.sha256.sigstore.json` en la misma carpeta. Sustituye la carpeta y el nombre del archivo en este ejemplo para Linux.
+Guarda `F`, `F.sha256`, `F.sigstore.json` y `F.sha256.sigstore.json` en la misma carpeta. Abre una terminal en esa carpeta. Asigna a `FILE` el nombre exacto del paquete de la tabla.
 
 ```sh
-task release-verify-file DIRECTORY="$HOME/Downloads/single" FILE=kubesmith-tui-linux-amd64.tar.gz
+FILE=kubesmith-tui-linux-amd64.tar.gz
+(
+  for item in "$FILE" "$FILE.sha256"; do
+    cosign verify-blob --bundle "$item.sigstore.json" \
+      --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      "$item" || exit 1
+  done
+  sha256sum --check "$FILE.sha256"
+)
 ```
 
-Continúa solo si ambas firmas y la suma son válidas. **Detente si falla una comprobación o falta un archivo.** Para verificar la versión completa, consulta [`task release-verify-all`](../../CONTRIBUTING.md#release-verification).
+Comprueba que `sha256sum` devuelva `OK` para el archivo seleccionado. **Detente si falta algún archivo o falla alguna comprobación.** Para los 50 archivos, consulta [Verificar la versión completa](../../CONTRIBUTING.md#release-verification).
 
 Para contenedores consulta la [guía de Docker](docker.md).
 

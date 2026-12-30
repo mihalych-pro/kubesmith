@@ -8,14 +8,27 @@ La imagen ejecuta el servidor web integrado en Linux amd64 y arm64. **El servido
 
 Sigue la [guía de instalación](install.md) para configurar la confianza según el servicio y la etiqueta. Instala también crane 0.22.1 y `jq`. Usa `ghcr.io/mihalych-pro/kubesmith` en GitHub. Para GitLab sustituye ese valor por la ruta del Container Registry del proyecto sin etiqueta.
 
-Obtén de una fuente de confianza independiente el resumen completo del índice OCI, incluido `sha256:`, para `INDEX_DIGEST`, y el identificador completo del commit de la versión para `SOURCE_COMMIT`. Ejecuta esto en la copia de confianza del repositorio.
+Obtén de una fuente de confianza independiente el resumen completo del índice OCI, incluido `sha256:`, para `INDEX_DIGEST`, y el identificador completo del commit de la versión para `SOURCE_COMMIT`. Si el registro requiere autenticación, inicia sesión con permisos de lectura.
 
 ```sh
 export REPOSITORY=ghcr.io/mihalych-pro/kubesmith
-task release-verify-image REPOSITORY="$REPOSITORY" DIGEST="${INDEX_DIGEST:?}" REVISION="${SOURCE_COMMIT:?}"
+(
+  set -e
+  index="$REPOSITORY@${INDEX_DIGEST:?}"
+  manifest=$(crane manifest "$index")
+  printf '%s\n' "$manifest" | jq --exit-status '
+    (.manifests | map(.platform.os + "/" + .platform.architecture) | sort) == ["linux/amd64", "linux/arm64"]
+    and (.manifests | map(.digest) | unique | length) == 2'
+  for digest in "$INDEX_DIGEST" $(printf '%s\n' "$manifest" | jq -r '.manifests[].digest'); do
+    cosign verify --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      --annotations "version=${TAG#v}" --annotations "revision=${SOURCE_COMMIT:?}" \
+      "$REPOSITORY@$digest"
+  done
+)
 ```
 
-La tarea verifica las firmas del índice y de los dos manifiestos de plataforma con la versión, el commit y el editor esperados. Detente ante cualquier error. Usa el mismo resumen para iniciar la imagen.
+Cosign verifica las firmas del índice y de los dos manifiestos de plataforma con la versión, el commit y el editor esperados. Detente ante cualquier error. Usa el mismo resumen para iniciar la imagen.
 
 ## Iniciar en la interfaz local
 

@@ -17,7 +17,7 @@ Wähle `amd64` für Intel oder AMD mit x86-64 und `arm64` für Apple-Chips und a
 
 ## Vor dem Öffnen prüfen
 
-Verwende eine vertrauenswürdige Kopie des Repositorys, eine POSIX-Shell, Go Task (`task`), Cosign 3.1.7, `sha256sum` und `cmp`. Führe die Befehle im Stammverzeichnis des Repositorys aus. SHA-256 prüft den Dateiinhalt. [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) prüft, wer ihn signiert hat. Beziehe Tag, Workflow und Aussteller unabhängig von den Dateien.
+Verwende eine POSIX-Shell, Cosign 3.1.7 und `sha256sum`. SHA-256 prüft den Dateiinhalt. [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) prüft, wer ihn signiert hat. Beziehe Tag, Workflow und Aussteller unabhängig von den Dateien.
 
 **GitHub.** Ersetze den Beispiel-Tag durch den genauen Release-Tag einschließlich `v`.
 
@@ -30,13 +30,22 @@ unset TRUSTED_ROOT
 
 **GitLab.** Setze `TAG` auf den gewählten Tag, `ISSUER` auf die bestätigte GitLab-Server-URL und `WORKFLOW` auf die Projekt-URL gefolgt von `//.gitlab-ci.yml` (zwei Schrägstriche). Setze `TRUSTED_ROOT` auf den absoluten Pfad zur JSON-Datei der Sigstore-Vertrauenswurzel, die du separat von der Administration erhältst.
 
-Lege für die Datei `F` die Dateien `F`, `F.sha256`, `F.sigstore.json` und `F.sha256.sigstore.json` in denselben Ordner. Passe Ordner und Dateinamen im Linux-Beispiel an.
+Speichere `F`, `F.sha256`, `F.sigstore.json` und `F.sha256.sigstore.json` im selben Ordner. Öffne dort eine Shell. Setze `FILE` auf den genauen Paketnamen aus der Tabelle.
 
 ```sh
-task release-verify-file DIRECTORY="$HOME/Downloads/single" FILE=kubesmith-tui-linux-amd64.tar.gz
+FILE=kubesmith-tui-linux-amd64.tar.gz
+(
+  for item in "$FILE" "$FILE.sha256"; do
+    cosign verify-blob --bundle "$item.sigstore.json" \
+      --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      "$item" || exit 1
+  done
+  sha256sum --check "$FILE.sha256"
+)
 ```
 
-Fahre erst fort, wenn beide Signaturen und die Prüfsumme stimmen. **Brich bei Fehlern oder fehlenden Dateien ab.** Für das gesamte Release siehe [`task release-verify-all`](../../CONTRIBUTING.md#release-verification).
+Prüfe, ob `sha256sum` für die gewählte Datei `OK` ausgibt. **Brich ab, wenn eine Datei fehlt oder eine Prüfung fehlschlägt.** Für alle 50 Dateien siehe [Vollständiges Release prüfen](../../CONTRIBUTING.md#release-verification).
 
 Für Container siehe die [Docker-Anleitung](docker.md).
 

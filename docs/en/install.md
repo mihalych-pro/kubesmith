@@ -17,7 +17,7 @@ Choose `amd64` for Intel or AMD x86-64 and `arm64` for Apple silicon or other 64
 
 ## Verify before opening
 
-Use a trusted checkout of this project, a POSIX shell, Go Task (`task`), Cosign 3.1.7, `sha256sum` and `cmp`. Run the commands from the repository root. SHA-256 checks the bytes. [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) checks who signed them. Obtain the expected tag, workflow and issuer independently of the files.
+Use a POSIX shell, Cosign 3.1.7 and `sha256sum`. SHA-256 checks the bytes. [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) checks who signed them. Obtain the expected tag, workflow and issuer independently of the files.
 
 **GitHub.** Replace the example tag with the exact tag you chose, including `v`.
 
@@ -30,13 +30,22 @@ unset TRUSTED_ROOT
 
 **GitLab.** Set `TAG` to your chosen tag, `ISSUER` to the approved GitLab server URL and `WORKFLOW` to the project URL followed by `//.gitlab-ci.yml` (two slashes). Set `TRUSTED_ROOT` to the absolute path of the Sigstore trust root JSON supplied independently by your administrator.
 
-For a file `F`, put `F`, `F.sha256`, `F.sigstore.json` and `F.sha256.sigstore.json` in one folder. Substitute your folder and filename in this Linux example.
+Save `F`, `F.sha256`, `F.sigstore.json` and `F.sha256.sigstore.json` in one folder. Open a shell in that folder. Set `FILE` to the exact package name from the table.
 
 ```sh
-task release-verify-file DIRECTORY="$HOME/Downloads/single" FILE=kubesmith-tui-linux-amd64.tar.gz
+FILE=kubesmith-tui-linux-amd64.tar.gz
+(
+  for item in "$FILE" "$FILE.sha256"; do
+    cosign verify-blob --bundle "$item.sigstore.json" \
+      --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      "$item" || exit 1
+  done
+  sha256sum --check "$FILE.sha256"
+)
 ```
 
-Continue only if both signatures and the checksum pass. **Stop if any check fails** or a file is missing. To verify the entire release, see [`task release-verify-all`](../../CONTRIBUTING.md#release-verification).
+Check that `sha256sum` reports `OK` for the file you selected. **Stop if a file is missing or any check fails.** See [Verify a full release](../../CONTRIBUTING.md#release-verification) for all 50 files.
 
 For containers, follow the [Docker guide](docker.md).
 

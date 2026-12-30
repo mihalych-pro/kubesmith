@@ -8,14 +8,27 @@ Das Image startet den integrierten Webserver unter Linux auf amd64 und arm64. **
 
 Lege die Vertrauensparameter für Anbieter und Tag gemäß der [Installationsanleitung](install.md) fest. Installiere zusätzlich crane 0.22.1 und `jq`. Verwende für GitHub `ghcr.io/mihalych-pro/kubesmith`. Ersetze diesen Wert für GitLab durch den Pfad aus der Container Registry des Projekts ohne Tag.
 
-Beziehe aus einer unabhängigen vertrauenswürdigen Quelle den vollständigen Digest des OCI-Index einschließlich `sha256:` für `INDEX_DIGEST` und die vollständige Git-Commit-ID des Releases für `SOURCE_COMMIT`. Führe dies in der vertrauenswürdigen Repository-Kopie aus.
+Beziehe aus einer unabhängigen vertrauenswürdigen Quelle den vollständigen Digest des OCI-Index einschließlich `sha256:` für `INDEX_DIGEST` und die vollständige Git-Commit-ID des Releases für `SOURCE_COMMIT`. Falls die Registry eine Anmeldung verlangt, melde dich mit Leserechten an.
 
 ```sh
 export REPOSITORY=ghcr.io/mihalych-pro/kubesmith
-task release-verify-image REPOSITORY="$REPOSITORY" DIGEST="${INDEX_DIGEST:?}" REVISION="${SOURCE_COMMIT:?}"
+(
+  set -e
+  index="$REPOSITORY@${INDEX_DIGEST:?}"
+  manifest=$(crane manifest "$index")
+  printf '%s\n' "$manifest" | jq --exit-status '
+    (.manifests | map(.platform.os + "/" + .platform.architecture) | sort) == ["linux/amd64", "linux/arm64"]
+    and (.manifests | map(.digest) | unique | length) == 2'
+  for digest in "$INDEX_DIGEST" $(printf '%s\n' "$manifest" | jq -r '.manifests[].digest'); do
+    cosign verify --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      --annotations "version=${TAG#v}" --annotations "revision=${SOURCE_COMMIT:?}" \
+      "$REPOSITORY@$digest"
+  done
+)
 ```
 
-Die Prüfung kontrolliert die Signaturen des Index und beider Plattformmanifeste anhand von Version, Commit und Herausgeber. Brich bei Fehlern ab. Starte das Image mit demselben Digest.
+Cosign prüft die Signaturen des Index und beider Plattformmanifeste anhand von Version, Commit und Herausgeber. Brich bei Fehlern ab. Starte das Image mit demselben Digest.
 
 ## Lokal starten
 

@@ -132,35 +132,39 @@ The release path is `dist/<platform>/<architecture>/kubesmith-<tui|gui>-<platfor
 
 - Run `task build-kubesmith-tui-linux-amd64` for one static Linux binary. Linux and macOS TUI tasks use Zig. Use `macos-intel` in task names for macOS amd64. The terminal groups are `build-kubesmith-linux`, `build-kubesmith-macos`, `build-kubesmith-windows` and `build-kubesmith-all`. Run `task musl-verify-all` to check both static binaries in Ubuntu containers.
 - Use `task build-kubesmith-gui-binary-linux-arm64` or the matching platform task with the native GUI toolchain. On macOS, use `task build-kubesmith-gui-macos` for the binaries and disk images. Windows builds require the MSVC toolchain and libarchive tar with ZIP support. Run tasks with a POSIX command environment and `sha256sum`.
-- `task build-all-release` requests every target and requires all toolchains. On separate hosts, run the matching tasks at the same revision and version, collect the twelve files and their `.sha256` files under the matching `dist` subdirectories and run `task release-checksums`. This checks all twelve before writing `dist/SHA256SUMS`. Use [Release verification](#release-verification) for signed downloads.
-- `task image ARCH=arm64` verifies and extracts the corresponding Linux TUI archive before building the local image. See [Local container checks](#local-container-checks).
+- `task build-all-release` requests every target and requires all toolchains. On separate hosts, run the matching tasks at the same revision and version, collect the twelve packages under the matching `dist` subdirectories and run `task release-checksums`. This regenerates each `.sha256` file and writes `dist/SHA256SUMS` with the package basenames. Use [Release verification](#release-verification) for signed downloads.
+- `task image ARCH=arm64` extracts the corresponding locally built Linux TUI archive before building the local image. See [Local container checks](#local-container-checks).
 
 ### Release verification
 
-Use Cosign 3.1.7 for all three tasks. Image verification also needs crane 0.22.1 and jq. Work from a trusted checkout. Get the issuer, workflow URL, exact tag, source revision and expected image digest independently of the files you verify. A checksum alone cannot identify the publisher.
+For a single download, follow the [installation guide](docs/en/install.md#verify-before-opening). For the OCI index and both platform manifests, follow the [Docker guide](docs/en/docker.md#verify-the-image). These commands run without a project checkout or Go Task.
 
-For GitHub, set the expected tag and workflow in your shell. Use the workflow that signed the release.
+For a full release, download the 50 project files into an empty directory. Exclude the source archives that the hosting service adds. Open a POSIX shell in that directory. Set `TAG`, `WORKFLOW`, `ISSUER` and the trust root for your publisher as shown in the installation guide. Get these values independently of the download.
 
-```sh
-export TAG="<release-tag>"
-export WORKFLOW=https://github.com/mihalych-pro/kubesmith/.github/workflows/tag.yml
-export ISSUER=https://token.actions.githubusercontent.com
-```
-
-For self-managed GitLab use the approved issuer URL and the full project URL followed by `//.gitlab-ci.yml` for `WORKFLOW`. Keep both slashes. Set `TRUSTED_ROOT` to an absolute path to the independently provisioned Sigstore trusted root JSON. Do not copy trust settings from the download. The tasks check the exact certificate identity `WORKFLOW@refs/tags/TAG`.
-
-For a single payload, put the file, its checksum and both Cosign bundles in one directory. The task verifies both signatures and compares the checksum with the exact basename and contents. For a full release, use a separate flat directory with exactly the 50 project files. Leave out generated source links. The task verifies all 25 signatures and matches the signed manifest byte for byte to the twelve checksums in release order.
+Verify the signed manifest first. Use its twelve filenames to check each package and checksum signature with [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/). Then check the file contents against both sets of checksums. Stop on any failure.
 
 ```sh
-task release-verify-file DIRECTORY="$HOME/Downloads/single" FILE=kubesmith-tui-linux-amd64.tar.gz
-task release-verify-all DIRECTORY="$HOME/Downloads/full"
+(
+  set -e
+  test "$(find . -type f | wc -l)" -eq 50
+  verify_blob() {
+    cosign verify-blob --bundle "$1.sigstore.json" \
+      --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      "$1"
+  }
+  verify_blob SHA256SUMS
+  test "$(wc -l < SHA256SUMS)" -eq 12
+  while read -r hash file; do
+    verify_blob "$file"
+    verify_blob "$file.sha256"
+    sha256sum --check "$file.sha256"
+  done < SHA256SUMS
+  sha256sum --check SHA256SUMS
+)
 ```
 
-For an image, supply the registry repository without a tag, the full index digest including `sha256:` and the full source commit ID. The task checks the signed version and revision annotations on the index and on each of the two distinct Linux manifests. It reads the registry by digest and does not change any tags.
-
-```sh
-task release-verify-image REPOSITORY=ghcr.io/mihalych-pro/kubesmith DIGEST="$INDEX_DIGEST" REVISION="$SOURCE_COMMIT"
-```
+[SHA-256 checksum files](https://www.gnu.org/software/coreutils/manual/html_node/cksum-common-options.html) can have a space or `*` before the filename. Both forms are valid. Check that each of the twelve package names has two successful results.
 
 ### What runs when
 

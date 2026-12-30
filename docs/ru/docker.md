@@ -8,14 +8,27 @@
 
 Задайте параметры доверия для источника и тега по [инструкции установки](install.md). Дополнительно установите crane 0.22.1 и `jq`. Для GitHub укажите `ghcr.io/mihalych-pro/kubesmith`. Для GitLab замените это значение путём из Container Registry проекта без тега.
 
-Получите данные из независимого доверенного источника. В `INDEX_DIGEST` запишите полный дайджест индекса OCI с префиксом `sha256:`, в `SOURCE_COMMIT` — полный идентификатор коммита выпуска. Выполните в доверенной копии репозитория.
+Получите данные из независимого доверенного источника. В `INDEX_DIGEST` запишите полный дайджест индекса OCI с префиксом `sha256:`, в `SOURCE_COMMIT` — полный идентификатор коммита выпуска. Если реестр требует авторизации, войдите с правами на чтение.
 
 ```sh
 export REPOSITORY=ghcr.io/mihalych-pro/kubesmith
-task release-verify-image REPOSITORY="$REPOSITORY" DIGEST="${INDEX_DIGEST:?}" REVISION="${SOURCE_COMMIT:?}"
+(
+  set -e
+  index="$REPOSITORY@${INDEX_DIGEST:?}"
+  manifest=$(crane manifest "$index")
+  printf '%s\n' "$manifest" | jq --exit-status '
+    (.manifests | map(.platform.os + "/" + .platform.architecture) | sort) == ["linux/amd64", "linux/arm64"]
+    and (.manifests | map(.digest) | unique | length) == 2'
+  for digest in "$INDEX_DIGEST" $(printf '%s\n' "$manifest" | jq -r '.manifests[].digest'); do
+    cosign verify --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      --annotations "version=${TAG#v}" --annotations "revision=${SOURCE_COMMIT:?}" \
+      "$REPOSITORY@$digest"
+  done
+)
 ```
 
-Задача проверяет подписи индекса и обоих платформенных манифестов с учётом ожидаемых версии, коммита и издателя. При любой ошибке остановитесь. Для запуска используйте тот же дайджест.
+Cosign проверяет подписи индекса и обоих платформенных манифестов с учётом ожидаемых версии, коммита и издателя. При любой ошибке остановитесь. Для запуска используйте тот же дайджест.
 
 ## Локальный запуск
 

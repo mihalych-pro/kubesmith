@@ -17,7 +17,7 @@
 
 ## Проверка перед запуском
 
-Понадобятся доверенная копия репозитория, оболочка POSIX, Go Task (`task`), Cosign 3.1.7, `sha256sum` и `cmp`. Выполняйте команды из корня репозитория. SHA-256 проверяет целостность файла, а [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) — кто его подписал. Узнайте ожидаемые тег, адрес процесса сборки и издателя удостоверения из независимого источника.
+Понадобятся оболочка POSIX, Cosign 3.1.7 и `sha256sum`. SHA-256 проверяет целостность файла, а [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) — кто его подписал. Узнайте ожидаемые тег, адрес процесса сборки и издателя удостоверения из независимого источника.
 
 **GitHub.** Замените тег в примере точным тегом выпуска вместе с начальной буквой `v`.
 
@@ -30,13 +30,22 @@ unset TRUSTED_ROOT
 
 **GitLab.** Задайте тег в `TAG`, доверенный адрес сервера GitLab в `ISSUER` и адрес проекта с окончанием `//.gitlab-ci.yml` в `WORKFLOW`. Сохраните обе косые черты. В `TRUSTED_ROOT` укажите абсолютный путь к JSON-файлу корня доверия Sigstore, полученному отдельно от администратора.
 
-Для файла `F` положите в одну папку `F`, `F.sha256`, `F.sigstore.json` и `F.sha256.sigstore.json`. В примере для Linux подставьте свою папку и имя файла.
+Сохраните `F`, `F.sha256`, `F.sigstore.json` и `F.sha256.sigstore.json` в одной папке. Откройте в ней терминал. В переменной `FILE` укажите точное имя пакета из таблицы.
 
 ```sh
-task release-verify-file DIRECTORY="$HOME/Downloads/single" FILE=kubesmith-tui-linux-amd64.tar.gz
+FILE=kubesmith-tui-linux-amd64.tar.gz
+(
+  for item in "$FILE" "$FILE.sha256"; do
+    cosign verify-blob --bundle "$item.sigstore.json" \
+      --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      "$item" || exit 1
+  done
+  sha256sum --check "$FILE.sha256"
+)
 ```
 
-Продолжайте только после успешной проверки обеих подписей и контрольной суммы. **При любой ошибке или нехватке файла остановитесь.** Для проверки всего выпуска используйте [`task release-verify-all`](../../CONTRIBUTING.md#release-verification).
+Убедитесь, что `sha256sum` выводит `OK` для выбранного файла. **Если файла нет или проверка завершилась ошибкой, остановитесь.** Для всех 50 файлов см. [проверку полного выпуска](../../CONTRIBUTING.md#release-verification).
 
 Для контейнеров см. [инструкцию по Docker](docker.md).
 

@@ -8,14 +8,27 @@ The image runs the embedded web server for Linux amd64 and arm64. **The server u
 
 Follow the [installation guide](install.md) to set the trust inputs for your publisher and tag. Install crane 0.22.1 and `jq` as well. Use `ghcr.io/mihalych-pro/kubesmith` for GitHub. For GitLab replace that value with the project's Container Registry path without a tag.
 
-From an independent trusted source, set `INDEX_DIGEST` to the full OCI index digest including `sha256:` and `SOURCE_COMMIT` to the full Git commit ID for the release. Run this in the trusted checkout.
+From an independent trusted source, set `INDEX_DIGEST` to the full OCI index digest including `sha256:` and `SOURCE_COMMIT` to the full Git commit ID for the release. If the registry requires authentication, sign in with read access.
 
 ```sh
 export REPOSITORY=ghcr.io/mihalych-pro/kubesmith
-task release-verify-image REPOSITORY="$REPOSITORY" DIGEST="${INDEX_DIGEST:?}" REVISION="${SOURCE_COMMIT:?}"
+(
+  set -e
+  index="$REPOSITORY@${INDEX_DIGEST:?}"
+  manifest=$(crane manifest "$index")
+  printf '%s\n' "$manifest" | jq --exit-status '
+    (.manifests | map(.platform.os + "/" + .platform.architecture) | sort) == ["linux/amd64", "linux/arm64"]
+    and (.manifests | map(.digest) | unique | length) == 2'
+  for digest in "$INDEX_DIGEST" $(printf '%s\n' "$manifest" | jq -r '.manifests[].digest'); do
+    cosign verify --certificate-identity "${WORKFLOW:?}@refs/tags/${TAG:?}" \
+      --certificate-oidc-issuer "${ISSUER:?}" --trusted-root="${TRUSTED_ROOT:-}" \
+      --annotations "version=${TAG#v}" --annotations "revision=${SOURCE_COMMIT:?}" \
+      "$REPOSITORY@$digest"
+  done
+)
 ```
 
-The task verifies the signed index and both platform manifests against the expected version, revision and publisher. Stop on any failure. Use the same digest to run the image.
+Cosign verifies the signed index and both platform manifests against the expected version, revision and publisher. Stop on any failure. Use the same digest to run the image.
 
 ## Start on loopback
 

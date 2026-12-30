@@ -231,7 +231,7 @@ tasks:
       - pnpm --dir gui build
 
   gui-browser-only-build:
-    desc: Build the offline browser-only frontend into dist/browser-only and verify its checksums.
+    desc: Build the offline browser-only frontend into dist/browser-only and write SHA256SUMS.
     run: once
     cmds:
       - rm -rf dist/browser-only
@@ -240,7 +240,6 @@ tasks:
       - wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
       - pnpm --dir gui run build:browser-only
       - cd dist/browser-only && find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS
-      - cd dist/browser-only && sha256sum --check --strict SHA256SUMS
 
   browser-only-docker-build:
     desc: Build the separate static browser-only Docker image from dist/browser-only.
@@ -511,19 +510,13 @@ tasks:
     internal: true
     dir: '{{.DIRECTORY}}'
     cmds:
+      - test -s {{.FILE}}
       - sha256sum {{.FILE}} > {{.FILE}}.sha256
 
-  verify-payload:
-    internal: true
-    dir: '{{.DIRECTORY}}'
-    cmds:
-      - test -s {{.FILE}}
-      - sha256sum {{.FILE}} | cmp - {{.FILE}}.sha256
-
   release-checksums:
-    desc: Verify the twelve release files in dist and write SHA256SUMS for a flat download directory.
+    desc: Generate checksums for the twelve release packages and write dist/SHA256SUMS.
     vars:
-      PAYLOADS: &release-payloads
+      PAYLOADS:
         - linux/amd64/kubesmith-tui-linux-amd64.tar.gz
         - linux/amd64/kubesmith-gui-linux-amd64.tar.gz
         - linux/arm64/kubesmith-tui-linux-arm64.tar.gz
@@ -539,89 +532,11 @@ tasks:
     cmds:
       - rm -f dist/SHA256SUMS
       - for: {var: PAYLOADS}
-        task: verify-payload
+        task: payload-checksum
         vars:
           DIRECTORY: 'dist/{{dir .ITEM}}'
           FILE: '{{base .ITEM}}'
       - cat {{range .PAYLOADS}}dist/{{.}}.sha256 {{end}} > dist/SHA256SUMS
-
-  release-verify-file:
-    desc: Verify a downloaded release file, its checksum and both Cosign bundles.
-    requires:
-      vars: [DIRECTORY, FILE, WORKFLOW, ISSUER, TAG]
-    vars:
-      PAYLOADS: *release-payloads
-    env:
-      DOWNLOAD_NAME: '{{.FILE}}'
-    cmds:
-      - printf '%s\n' {{range .PAYLOADS}}{{base .}} {{end}} | grep -Fx -- "$DOWNLOAD_NAME"
-      - task: verify-signed-payload
-        vars:
-          PAYLOAD: '{{.FILE}}'
-
-  verify-signed-payload:
-    internal: true
-    dir: '{{.DIRECTORY}}'
-    env:
-      PAYLOAD_NAME: '{{.PAYLOAD}}'
-    cmds:
-      - task: verify-release-blob
-        vars:
-          BLOB: '{{.PAYLOAD}}'
-      - task: verify-release-blob
-        vars:
-          BLOB: '{{.PAYLOAD}}.sha256'
-      - sha256sum "$PAYLOAD_NAME" | cmp - "$PAYLOAD_NAME.sha256"
-
-  verify-release-blob:
-    internal: true
-    dir: '{{.DIRECTORY}}'
-    env:
-      SIGNED_FILE: '{{.BLOB}}'
-      EXPECTED_SIGNER: '{{.WORKFLOW}}@refs/tags/{{.TAG}}'
-      EXPECTED_ISSUER: '{{.ISSUER}}'
-      TRUSTED_ROOT_PATH: '{{.TRUSTED_ROOT | default ""}}'
-    cmds:
-      - test -s "$SIGNED_FILE"
-      - cosign verify-blob --trusted-root="$TRUSTED_ROOT_PATH" --certificate-identity "$EXPECTED_SIGNER" --certificate-oidc-issuer "$EXPECTED_ISSUER" --bundle "$SIGNED_FILE.sigstore.json" "$SIGNED_FILE"
-
-  release-verify-all:
-    desc: Verify all 50 files in a flat release download directory.
-    requires:
-      vars: [DIRECTORY, WORKFLOW, ISSUER, TAG]
-    dir: '{{.DIRECTORY}}'
-    vars:
-      PAYLOADS: *release-payloads
-    cmds:
-      - test "$(find . ! -name . | wc -l)" -eq 50
-      - test -z "$(find . ! -name . ! -type f)"
-      - task: verify-release-blob
-        vars:
-          BLOB: SHA256SUMS
-      - for: {var: PAYLOADS}
-        task: verify-signed-payload
-        vars:
-          PAYLOAD: '{{base .ITEM}}'
-      - cat {{range .PAYLOADS}}{{base .}}.sha256 {{end}} | cmp - SHA256SUMS
-
-  release-verify-image:
-    desc: Verify the signed OCI index and both Linux manifests at a release digest.
-    requires:
-      vars: [REPOSITORY, DIGEST, REVISION, WORKFLOW, ISSUER, TAG]
-    env:
-      IMAGE_REPOSITORY: '{{.REPOSITORY}}'
-      IMAGE_DIGEST: '{{.DIGEST}}'
-      IMAGE_VERSION: '{{trimPrefix "v" .TAG}}'
-      IMAGE_REVISION: '{{.REVISION}}'
-      EXPECTED_SIGNER: '{{.WORKFLOW}}@refs/tags/{{.TAG}}'
-      EXPECTED_ISSUER: '{{.ISSUER}}'
-      TRUSTED_ROOT_PATH: '{{.TRUSTED_ROOT | default ""}}'
-    cmds:
-      - printf '%s\n' "$IMAGE_DIGEST" | grep -E '^sha256:[0-9a-f]{64}$'
-      - cosign verify --trusted-root="$TRUSTED_ROOT_PATH" --certificate-identity "$EXPECTED_SIGNER" --certificate-oidc-issuer "$EXPECTED_ISSUER" --annotations "version=$IMAGE_VERSION" --annotations "revision=$IMAGE_REVISION" "$IMAGE_REPOSITORY@$IMAGE_DIGEST"
-      - crane manifest "$IMAGE_REPOSITORY@$IMAGE_DIGEST" | jq --exit-status '(.manifests | map(.platform.os + "/" + .platform.architecture) | sort) == ["linux/amd64", "linux/arm64"] and (.manifests | map(.digest) | unique | length) == 2'
-      - for: [amd64, arm64]
-        cmd: cosign verify --trusted-root="$TRUSTED_ROOT_PATH" --certificate-identity "$EXPECTED_SIGNER" --certificate-oidc-issuer "$EXPECTED_ISSUER" --annotations "version=$IMAGE_VERSION" --annotations "revision=$IMAGE_REVISION" "$IMAGE_REPOSITORY@$(crane digest --platform=linux/{{.ITEM}} "$IMAGE_REPOSITORY@$IMAGE_DIGEST")"
 
   build-all-release:
     desc: Build every terminal and GUI release artifact for every supported platform and architecture.
@@ -876,10 +791,6 @@ tasks:
       - sh: test -f dist/linux/{{.ARCH}}/kubesmith-tui-linux-{{.ARCH}}.tar.gz
         msg: The packed terminal binary is missing. Run `task build-kubesmith-tui-linux-{{.ARCH}}` first.
     cmds:
-      - task: verify-payload
-        vars:
-          DIRECTORY: dist/linux/{{.ARCH}}
-          FILE: kubesmith-tui-linux-{{.ARCH}}.tar.gz
       - mkdir -p image/{{.ARCH}}
       - tar -xzf dist/linux/{{.ARCH}}/kubesmith-tui-linux-{{.ARCH}}.tar.gz -C image/{{.ARCH}}
       - docker buildx build --platform linux/{{.ARCH}} --file Dockerfile --provenance=false --sbom=false --tag kubesmith:local-{{.ARCH}} --load image

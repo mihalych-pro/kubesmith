@@ -12,6 +12,7 @@ use crate::{
     },
 };
 use kubesmith_core::{cluster_editor::Target, schema::Language};
+use serde_json::Value;
 use std::{
     fmt,
     sync::mpsc::{Receiver, TryRecvError},
@@ -154,6 +155,21 @@ fn index(
         return Err(cluster_invalid_input(context));
     }
     safe_integer(entry.index).map_err(|_| cluster_invalid_input(context))
+}
+
+// Serde accepts positional structs and object tags for unit variants.
+pub fn cluster_named(value: &Value) -> bool {
+    match value {
+        Value::Array(_) => false,
+        Value::Object(fields) => fields.iter().all(|(key, item)| match key.as_str() {
+            "effects" => item
+                .as_array()
+                .is_some_and(|items| items.iter().all(Value::is_string)),
+            "kind" => item.is_string(),
+            _ => cluster_named(item),
+        }),
+        _ => true,
+    }
 }
 
 pub fn cluster_detail(

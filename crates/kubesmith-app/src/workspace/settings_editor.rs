@@ -14,7 +14,7 @@ impl SettingsRevision {
     pub fn value(self) -> u64 {
         self.0
     }
-    fn next(self) -> Self {
+    pub(super) fn next(self) -> Self {
         Self(self.0.saturating_add(1))
     }
 

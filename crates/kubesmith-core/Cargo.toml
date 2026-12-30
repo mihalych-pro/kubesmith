@@ -13,10 +13,7 @@ serde.workspace = true
 serde_json.workspace = true
 serde-saphyr.workspace = true
 tempfile.workspace = true
-cap-std.workspace = true
-cap-fs-ext.workspace = true
 globset.workspace = true
-notify.workspace = true
 toml_edit.workspace = true
 walkdir.workspace = true
 yaml-edit.workspace = true
@@ -32,6 +29,11 @@ sec1.workspace = true
 sha2.workspace = true
 x509-cert.workspace = true
 zeroize.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+cap-std.workspace = true
+cap-fs-ext.workspace = true
+notify.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys.workspace = true

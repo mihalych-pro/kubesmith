@@ -20,6 +20,7 @@
 mod backup;
 mod lock;
 mod read;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod server_storage;
 mod write;
 

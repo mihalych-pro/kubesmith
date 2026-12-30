@@ -18,6 +18,7 @@ mod prepare;
 mod presentation;
 mod projection;
 mod publication;
+#[cfg(not(target_arch = "wasm32"))]
 mod server_storage;
 mod settings_editor;
 mod storage;
@@ -29,6 +30,7 @@ mod yaml_editor;
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use kubesmith_core::discovery::{
@@ -61,8 +63,10 @@ pub use lifecycle::{
     DecisionId, FileAction, FileAnswer, FileSubject, LifecycleError, LifecycleRequest,
     LifecycleResponse,
 };
+#[cfg(not(target_arch = "wasm32"))]
+pub use owner::WorkspaceOwner;
 pub use owner::{
-    FileOperation, OwnerError, OwnerRequest, OwnerResponse, OwnerStart, WorkspaceOwner,
+    BrowserOwner, FileOperation, OwnerError, OwnerRequest, OwnerResponse, OwnerStart,
     WorkspaceSubmission, local_time,
 };
 pub use prepare::{LocalInputs, PreparationError, PreparedLocal};
@@ -78,6 +82,7 @@ pub use publication::{
     SettingsOrigin, SettingsProblem, SettingsSummary, StartupFailure, StartupProgress,
     WorkspaceCache, WorkspaceChanges, WorkspaceSnapshot,
 };
+#[cfg(not(target_arch = "wasm32"))]
 pub use server_storage::{Catalog, CatalogFile};
 pub use settings_editor::{
     SettingsEditorError, SettingsEditorRequest, SettingsEditorResponse, SettingsRevision,
@@ -105,10 +110,16 @@ impl WorkspaceId {
     fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         Self {
+            #[cfg(target_arch = "wasm32")]
+            started: 0,
+            #[cfg(target_arch = "wasm32")]
+            process: 0,
+            #[cfg(not(target_arch = "wasm32"))]
             started: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap_or_default()
                 .as_nanos(),
+            #[cfg(not(target_arch = "wasm32"))]
             process: std::process::id(),
             sequence: NEXT.fetch_add(1, Ordering::Relaxed),
         }
@@ -237,6 +248,7 @@ pub struct Workspace {
     source_order: Vec<SourceId>,
     documents: Vec<Document>,
     persistence: storage::Persistence,
+    #[cfg(not(target_arch = "wasm32"))]
     server: server_storage::ServerState,
     cluster_reviews: cluster_editor::Reviews,
     user_edits: user_editor::UserEdits,
@@ -303,6 +315,7 @@ impl Workspace {
             source_order: Vec::new(),
             documents: Vec::new(),
             persistence: storage::Persistence::default(),
+            #[cfg(not(target_arch = "wasm32"))]
             server: server_storage::ServerState::default(),
             cluster_reviews: cluster_editor::Reviews::default(),
             user_edits: user_editor::UserEdits::default(),
@@ -576,6 +589,7 @@ impl Workspace {
             revision: DocumentRevision(1),
             display_name: display_name(&path),
             origin: DocumentOrigin::Disk { source_path: path },
+            #[cfg(not(target_arch = "wasm32"))]
             server_binding: None,
             baseline: target.as_ref().map(|_| baseline),
             external: if target.is_some() {
@@ -647,6 +661,7 @@ impl Workspace {
             origin,
             target: None,
             external: ExternalState::NotTracked,
+            #[cfg(not(target_arch = "wasm32"))]
             server_binding: None,
             baseline: None,
             class,
@@ -677,6 +692,7 @@ impl Workspace {
     }
 
     fn invalidate_approvals(&mut self, id: DocumentId) {
+        #[cfg(not(target_arch = "wasm32"))]
         self.server.forget(id);
         self.cluster_reviews.forget(id);
         self.user_edits.forget(id);

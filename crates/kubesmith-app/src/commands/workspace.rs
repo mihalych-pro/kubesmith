@@ -32,6 +32,7 @@ mod cluster_editor;
 mod context_editor;
 mod file_actions;
 mod items;
+#[cfg(not(target_arch = "wasm32"))]
 mod server_storage;
 mod settings_editor;
 mod status;
@@ -43,6 +44,7 @@ pub use cluster_editor::*;
 pub use context_editor::*;
 pub use file_actions::*;
 pub use items::*;
+#[cfg(not(target_arch = "wasm32"))]
 pub use server_storage::*;
 pub use settings_editor::*;
 pub use status::*;

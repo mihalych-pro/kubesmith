@@ -28,6 +28,24 @@
   overflow: auto;
 }
 
+.settings-vault {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: var(--shell-surface);
+}
+
+.settings-vault :is(strong, small) {
+  flex-basis: 100%;
+}
+
+.settings-vault [role="alert"] {
+  color: var(--destructive);
+}
+
 .settings-tabs {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);

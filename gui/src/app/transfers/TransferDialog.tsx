@@ -16,13 +16,14 @@ import { Input } from "@/components/ui/input";
 import { useUiTexts } from "@/i18n/ui-text-context";
 import type { Prompt, Outcome } from "./use-browser-transfers";
 
-export function TransferNotice({ results, dismiss, catalog }: { catalog?: BrowserStorage; results: Outcome[]; dismiss: () => void }) {
+export function TransferNotice({ results, dismiss, catalog, browserOnly }: { browserOnly?: boolean; catalog?: BrowserStorage; results: Outcome[]; dismiss: () => void }) {
   const texts = useUiTexts();
   return (
     <>
       <div className="web-banner">
         <WorkspaceIcon name="problems" />
-        <p><strong>{texts.label("web-shared")}</strong> · <SharedWarning catalog={catalog} /> {texts.help("web-upload-title")}</p>
+        {browserOnly ? <p><strong>{texts.label("browser-offline")}</strong> · {texts.help("browser-offline")}</p>
+          : <p><strong>{texts.label("web-shared")}</strong> · <SharedWarning catalog={catalog} /> {texts.help("web-upload-title")}</p>}
       </div>
       {results.length > 0 && (
         <div role="status" className="file-notice">
@@ -41,6 +42,7 @@ export function TransferNotice({ results, dismiss, catalog }: { catalog?: Browse
 }
 
 type TransferProps = {
+  browserOnly?: boolean;
   transfers: BrowserTransfers;
   prompt: Prompt;
   catalog?: BrowserStorage;
@@ -61,7 +63,7 @@ export function TransferDialog(props: TransferProps) {
   return <ExistingFile {...props} prompt={prompt} />;
 }
 
-function ExistingFile({ transfers, prompt, catalog, location, ready, refresh, close, onOpened, onOpen, onClose }: TransferProps & {
+function ExistingFile({ browserOnly, transfers, prompt, catalog, location, ready, refresh, close, onOpened, onOpen, onClose }: TransferProps & {
   prompt: Exclude<Prompt, { kind: "upload" | "save" }>;
 }) {
   const texts = useUiTexts();
@@ -75,7 +77,12 @@ function ExistingFile({ transfers, prompt, catalog, location, ready, refresh, cl
   const [review, setReview] = useState<BrowserDownloadReview | null>(null);
   const [busy, setBusy] = useState(false);
   const caption = useId();
-  const title = prompt.kind === "open" ? "web-server-open-title" : `web-${prompt.kind}-title` as const;
+  const title = prompt.kind === "open" ? "web-server-open-title" : prompt.kind === "download"
+    ? "web-download-title" : browserOnly ? "browser-remove-title" : "web-remove-title";
+  const remove = browserOnly ? "browser-remove-confirm" : "web-remove-confirm";
+  const description = browserOnly && prompt.kind === "download" ? texts.label("browser-download-warning")
+    : texts.help(!browserOnly && prompt.kind === "remove" && (location || !prompt.document.needsDestination)
+      ? "web-remove-saved" : title);
   const client = {
     getSnapshot: () => ({ busy }),
     cancel: () => { if (!request.current) close(); },
@@ -91,7 +98,7 @@ function ExistingFile({ transfers, prompt, catalog, location, ready, refresh, cl
 
   function failure(error: unknown) {
     if (error instanceof TransportError) return error.error.message;
-    if (prompt.kind === "download") return texts.label("file-error-action");
+    if (browserOnly || prompt.kind === "download") return texts.label("file-error-action");
     return [texts.label("web-uncertain"), texts.help("web-uncertain")].join(" · ");
   }
 
@@ -136,7 +143,7 @@ function ExistingFile({ transfers, prompt, catalog, location, ready, refresh, cl
   return (
     <TransferFrame prompt={prompt} cancel={client.cancel} onOpen={onOpen} onClose={onClose}>
       <Header client={client} icon={prompt.kind === "open" ? "folder" : prompt.kind} title={texts.label(title, { name })}
-        description={texts.help(prompt.kind === "remove" && (location || !prompt.document.needsDestination) ? "web-remove-saved" : title)} />
+        description={description} />
       <div className="file-dialog-body" ref={panel}>
         {prompt.kind === "open" && <>
           <div className="web-warning"><WorkspaceIcon name="warning" /><span><SharedWarning catalog={catalog} /> {texts.help("web-upload-title")}</span></div>
@@ -155,7 +162,7 @@ function ExistingFile({ transfers, prompt, catalog, location, ready, refresh, cl
         </>}
         {prompt.kind === "remove" && <>
           {location && <bdi>{location}</bdi>}
-          <div className="web-warning"><WorkspaceIcon name="warning" />{texts.help("web-remove-confirm")}</div>
+          <div className="web-warning"><WorkspaceIcon name="warning" />{texts.help(remove)}</div>
         </>}
         {prompt.kind === "download" && <>
           <label>
@@ -174,7 +181,7 @@ function ExistingFile({ transfers, prompt, catalog, location, ready, refresh, cl
               <WorkspaceIcon name={prompt.document.diagnostics.errors ? "error" : prompt.document.diagnostics.warnings ? "warning" : "check"} />
               {texts.label("web-validation")}
             </strong>
-            <p>{texts.help("web-validation")}</p>
+            <p>{texts.help(browserOnly ? "browser-validation" : "web-validation")}</p>
             <p>
               <span>{texts.label("count-errors", { count: prompt.document.diagnostics.errors })}</span>
               <span>{texts.label("count-warnings", { count: prompt.document.diagnostics.warnings })}</span>
@@ -200,9 +207,9 @@ function ExistingFile({ transfers, prompt, catalog, location, ready, refresh, cl
         <div className="web-warning"><WorkspaceIcon name="key" />{texts.label("web-plaintext")}</div>
       )}
       <Footer client={client} focusCancel={prompt.kind !== "download" || !!review}
-        note={prompt.kind === "download" && texts.help("web-plaintext")}>
+        note={prompt.kind === "download" && texts.help(browserOnly ? "browser-download-warning" : "web-plaintext")}>
         <FileButton primary icon={prompt.kind === "open" ? "folder" : prompt.kind}
-          label={prompt.kind === "open" ? "web-server-open" : prompt.kind === "remove" ? "web-remove-confirm" : review ? "web-confirm-errors" : `web-${prompt.kind}`}
+          label={prompt.kind === "open" ? "web-server-open" : prompt.kind === "remove" ? remove : review ? "web-confirm-errors" : `web-${prompt.kind}`}
           count={review?.errorCount} disabled={busy || !ready || (prompt.kind === "download" && !filename.trim()) || (prompt.kind === "open" && !file)} onClick={() => void submit()} />
       </Footer>
     </TransferFrame>

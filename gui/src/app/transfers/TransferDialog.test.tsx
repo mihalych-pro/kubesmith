@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import type { WorkspaceSnapshotDto } from "@bindings/WorkspaceSnapshotDto";
 import { WorkspaceShell } from "@/app/WorkspaceShell";
 import { createHttpTransport } from "@/transport";
+import { createUiTexts } from "@/i18n/ui-texts";
 import { UiTextProvider } from "@/i18n/UiTextProvider";
 import { diskFile, snapshot, fixtureWorkspaceId as workspaceId } from "@/test/workspace-fixtures";
 
@@ -27,7 +28,7 @@ function publication(...names: string[]) {
 
 function setup(initial = publication(first), catalog: BrowserStorage = {
   workspaceId, writable: false, folders: [], files: [], bindings: [],
-}) {
+}, browserOnly = false, language = "en") {
   const refresh = vi.fn();
   const fetch = vi.fn<typeof window.fetch>();
   const transfers = createHttpTransport((url, options) => url === "/api/workspace/storage"
@@ -35,14 +36,14 @@ function setup(initial = publication(first), catalog: BrowserStorage = {
     : fetch(url, options)).transfers!;
   function shell(snapshot: WorkspaceSnapshotDto) {
     return (
-      <UiTextProvider>
+      <UiTextProvider language={language}>
         <WorkspaceShell key={snapshot.workspaceId} state={{ snapshot, status: "ready", selectionGeneration: 1 }}
-          desktop={false} product="Kubesmith" transfers={transfers} retry={refresh} />
+          desktop={false} browserOnly={browserOnly} product="Kubesmith" transfers={transfers} retry={refresh} />
       </UiTextProvider>
     );
   }
   const { rerender, unmount } = render(shell(initial));
-  return { refresh, fetch, publish: (data: WorkspaceSnapshotDto) => rerender(shell(data)), unmount };
+  return { refresh, fetch, transfers, publish: (data: WorkspaceSnapshotDto) => rerender(shell(data)), unmount };
 }
 
 function drop(...names: string[]) {
@@ -340,4 +341,57 @@ it("reports uncertainty even when a poll publishes the successful save first", a
   expect(screen.getByText(/Result unknown/)).toBeVisible();
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(refresh).toHaveBeenCalledOnce();
+});
+
+it.each(["en", "ru", "es", "de", "zh"])("offers the same download options without shared access in %s", (language) => {
+  const { transfers, publish } = setup(publication(first), storage, true, language);
+  const download = vi.spyOn(transfers, "download");
+  const texts = createUiTexts(language);
+  expect(screen.queryByText(texts.label("web-shared"))).toBeNull();
+  expect(screen.queryByText(texts.label("web-server-save"))).toBeNull();
+  expect(button(first)).toHaveAccessibleDescription(new RegExp(texts.label("browser-opened")));
+  fireEvent.click(button(texts.label("web-download")));
+  expect(screen.getByRole("dialog")).toHaveAccessibleDescription(texts.label("browser-download-warning"));
+  expect(dialog().getByRole("textbox")).toHaveValue(first);
+  expect(dialog().getByRole("checkbox", { name: texts.label("web-mask") })).not.toBeChecked();
+  const next = publication(first);
+  next.documents[0].revision = "9007199254740994";
+  publish(next);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(download).not.toHaveBeenCalled();
+});
+
+it("keeps local file admission independent and offers a local removal only", async () => {
+  const { fetch, refresh, publish, transfers } = setup(publication(), storage, true);
+  const api = vi.spyOn(transfers, "remove").mockResolvedValue({ workspaceId, sequence: "2" });
+  fetch.mockRejectedValueOnce(new Error("fictional private detail"))
+    .mockResolvedValueOnce(Response.json({ workspaceId, sequence: "2" }));
+  drop(first, second);
+  expect(dialog().queryByText(/shared|server/i)).toBeNull();
+  fireEvent.click(button("Open"));
+  await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText(/fictional private detail|Result unknown/)).toBeNull();
+  publish(publication(second));
+  fireEvent.click(button("Remove from workspace"));
+  expect(dialog().getByRole("heading")).toHaveTextContent(second);
+  expect(dialog().queryByText(/everyone|server memory/)).toBeNull();
+  fireEvent.click(button("Remove"));
+  await waitFor(() => expect(api).toHaveBeenCalledOnce());
+});
+
+it("submits a masked copy and keeps its error confirmation bound to that copy", async () => {
+  const { transfers } = setup(publication(first), storage, true);
+  const review = { documentId: { workspaceId, sequence: "1" }, revision: "9007199254740993", mode: "redacted" as const, errorCount: 1 };
+  const submit = vi.spyOn(transfers, "download").mockResolvedValueOnce(review).mockResolvedValueOnce(null);
+  fireEvent.click(button("Download"));
+  fireEvent.change(dialog().getByRole("textbox"), { target: { value: "private-copy.yaml" } });
+  fireEvent.click(dialog().getByRole("checkbox"));
+  fireEvent.click(confirm());
+  fireEvent.click(await screen.findByRole("button", { name: "Download anyway (errors: 1)" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(submit.mock.calls.map(([args]) => args)).toEqual([
+    expect.objectContaining({ mode: "redacted", filename: "private-copy.yaml", acknowledgement: null }),
+    expect.objectContaining({ mode: "redacted", filename: "private-copy.yaml", acknowledgement: review }),
+  ]);
 });

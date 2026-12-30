@@ -1484,30 +1484,60 @@ theme-scheme-high-contrast-light:
   label: "High Contrast Light"
   help: "高对比度浅色方案。"
 
-browser-download-with-secrets:
-  label: "下载（含敏感信息）"
-  help: "下载完整的 kubeconfig，包括其中的所有令牌、密码和私钥。"
+browser-remove:
+  label: "从工作区移除"
+  help: "关闭此标签页内存中的文件副本。"
+browser-remove-title:
+  label: "从此标签页移除 {name}？"
+  help: "原始文件和上次加密保存的副本不会受影响。"
+browser-remove-confirm:
+  label: "移除"
+  help: "上次下载或保存到本地之后的更改将丢失。"
+browser-validation:
+  label: "验证"
+  help: "这些统计数据针对打开的文档。浏览器将单独检查要下载的副本。"
+browser-open-title:
+  label: "在此标签页中打开文件？"
+  help: "文件保留在浏览器内存中。请在关闭此标签页之前下载文件或保存到本地。"
+browser-open:
+  label: "打开文件"
+  help: "选择要在此标签页中打开的文件。"
+browser-opened:
+  label: "内存中"
+  help: "此副本位于浏览器内存中。"
+browser-vault-occupied:
+  label: "请先关闭已打开的文件"
+  help: "请先下载更改后的文件，再从此标签页中移除文件，然后解锁已保存的副本。"
+browser-vault-invalid:
+  label: "无法解锁浏览器存储"
+  help: "请检查密码并确认已在此浏览器中保存数据。"
+browser-vault-imported:
+  label: "已导入设置"
+  help: "导入的设置适用于此标签页。"
 browser-download-warning:
   label: "文件可能以明文形式包含令牌、密码和私钥。"
   help: "请勿分享此副本。任何持有此文件的人都可能获得集群的访问权限。"
+browser-vault-replace:
+  label: "替换已保存的数据？"
+  help: "浏览器存储中的所有文件和设置都将被当前打开的文件和已应用的设置替换。是否继续？"
 browser-vault-title:
   label: '浏览器存储'
-  help: '在此浏览器中加密保存选定的文档和设置。'
+  help: "将所有已打开的文件和已应用的设置加密保存到浏览器中。"
 browser-vault-passphrase:
   label: '存储密码'
   help: '密码只保留在内存中，永不保存。'
 browser-vault-persist:
   label: '本地保存'
-  help: '在 IndexedDB 中加密当前文档和设置。'
+  help: "在此浏览器中加密保存所有已打开的文件和已应用的设置。请先应用或取消尚未生效的设置更改。"
 browser-vault-unlock:
   label: '解锁'
   help: '使用密码解锁加密的浏览器存储。'
 browser-vault-lock:
   label: '锁定'
-  help: '清除活动解密密钥和内存中的明文。'
+  help: "清除解密密钥。文件仍在此标签页中打开。"
 browser-vault-delete:
   label: '删除本地数据'
-  help: '确认后删除浏览器中的加密记录。'
+  help: "要从此浏览器中删除加密文件和设置吗？已打开的文件将保留在此标签页中。"
 browser-vault-import:
   label: '导入设置'
   help: '导入经过验证的 YAML 或 TOML 设置，不包含 kubeconfig 字节。'
@@ -1522,7 +1552,7 @@ browser-vault-unlocked:
   help: '此页面可以使用浏览器加密存储。'
 browser-vault-locked:
   label: '已锁定'
-  help: '明文记录和解密密钥已清除。'
+  help: "密钥已清除。文件仍处于打开状态。"
 browser-vault-deleted:
   label: '已删除'
   help: '浏览器加密记录已删除。'
@@ -1543,4 +1573,4 @@ browser-font-size:
   help: '使用 8 到 40 像素的大小。'
 browser-offline:
   label: '离线编辑器'
-  help: '加载后，编辑器会在浏览器中保存文档和设置。'
+  help: "文件保留在浏览器内存中。请在关闭此标签页之前下载文件或保存到本地。"

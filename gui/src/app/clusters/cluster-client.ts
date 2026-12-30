@@ -1,6 +1,8 @@
 import { createUserClient, type UserReview } from "../users/user-client";
 import { changed } from "../users/draft";
-import type { UserEditor } from "@/transport/transport";
+import { contextChanged, createContextClient } from "../contexts/context-client";
+import type { WorkspaceSnapshotDto } from "@bindings/WorkspaceSnapshotDto";
+import type { ContextCommands, UserEditor } from "@/transport/transport";
 import type { ClusterConfirmationDto } from "@bindings/ClusterConfirmationDto";
 import type { ClusterDraftDto } from "@bindings/ClusterDraftDto";
 import type { ClusterFieldDto } from "@bindings/ClusterFieldDto";
@@ -39,7 +41,7 @@ function rows(document?: DocumentSummaryDto) {
   return list?.kind === "available" ? list.rows : [];
 }
 
-export function createClusterClient(editor: ClusterEditor | undefined, refresh: () => void, userApi?: UserEditor) {
+export function createClusterClient(editor: ClusterEditor | undefined, refresh: () => void, userApi?: UserEditor, contextApi?: ContextCommands) {
   let state: State = {};
   let document: DocumentSummaryDto | undefined;
   let notify = () => {};
@@ -59,8 +61,10 @@ export function createClusterClient(editor: ClusterEditor | undefined, refresh: 
       }
     },
   });
-  const busy = (): boolean => !!state.busy || !!users?.snapshot().busy;
-  const protectedDraft = (): boolean => busy() || modified(state.session) || changed(users?.snapshot().session) ||
+  const contexts = contextApi && createContextClient(contextApi, { notify: () => update({}), leave, refresh });
+  const busy = (): boolean => !!state.busy || !!users?.snapshot().busy || !!contexts?.snapshot().busy;
+  const dirtyContext = () => contextChanged(contexts?.snapshot().session);
+  const protectedDraft = (): boolean => busy() || dirtyContext() || modified(state.session) || changed(users?.snapshot().session) ||
     state.prompt?.kind === "review" || state.prompt?.kind === "user";
 
   function checkClose() {
@@ -88,9 +92,10 @@ export function createClusterClient(editor: ClusterEditor | undefined, refresh: 
   function leave(proceed?: () => void, stay?: () => void) {
     if (busy() || state.prompt) return stay?.();
     users?.mask();
-    if (modified(state.session) || changed(users?.snapshot().session)) {
+    if (dirtyContext() || modified(state.session) || changed(users?.snapshot().session)) {
       update({ prompt: { kind: "leave", proceed: () => {
-        if (changed(users?.snapshot().session)) users?.cancel();
+        if (dirtyContext()) contexts?.cancel();
+        else if (changed(users?.snapshot().session)) users?.cancel();
         else cancel();
         proceed?.();
       }, stay } });
@@ -145,7 +150,8 @@ export function createClusterClient(editor: ClusterEditor | undefined, refresh: 
     update({ session: { ...session, draft: initialDraft, source, problem: undefined }, failure: undefined, notice: undefined });
   }
 
-  function published(next?: DocumentSummaryDto) {
+  function published(next?: DocumentSummaryDto, snapshot?: WorkspaceSnapshotDto) {
+    if (snapshot || !next) contexts?.published(next, snapshot);
     if (!editor) return;
     users?.published(next);
     const previous = document;
@@ -240,7 +246,7 @@ export function createClusterClient(editor: ClusterEditor | undefined, refresh: 
   }
 
   return {
-    users, protectedDraft, busy,
+    users, contexts, protectedDraft, busy,
     guardUnload: editor?.guardUnload,
     subscribe: (listener: () => void) => {
       notify = listener;
@@ -248,7 +254,7 @@ export function createClusterClient(editor: ClusterEditor | undefined, refresh: 
         const detached = () => {};
         notify = detached;
         queueMicrotask(() => {
-          if (notify === detached) { users?.reset(); reset(); }
+          if (notify === detached) { users?.reset(); contexts?.reset(); reset(); }
         });
       };
     },

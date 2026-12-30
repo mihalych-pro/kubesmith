@@ -1484,30 +1484,60 @@ theme-scheme-high-contrast-light:
   label: "High Contrast Light"
   help: "Helles Schema mit hohem Kontrast."
 
-browser-download-with-secrets:
-  label: "Mit Geheimnissen herunterladen"
-  help: "Die vollständige kubeconfig mit allen Tokens, Passwörtern und privaten Schlüsseln herunterladen."
+browser-remove:
+  label: "Aus dem Arbeitsbereich entfernen"
+  help: "Die Kopie im Speicher dieses Tabs schließen."
+browser-remove-title:
+  label: "{name} aus diesem Tab entfernen?"
+  help: "Die Originaldatei und die letzte verschlüsselte Kopie bleiben erhalten."
+browser-remove-confirm:
+  label: "Entfernen"
+  help: "Änderungen seit dem letzten Download oder lokalen Speichern gehen verloren."
+browser-validation:
+  label: "Validierung"
+  help: "Die Zahlen beziehen sich auf das geöffnete Dokument. Der Browser prüft die Kopie für den Download separat."
+browser-open-title:
+  label: "Dateien in diesem Tab öffnen?"
+  help: "Die Dateien bleiben im Arbeitsspeicher des Browsers. Laden Sie sie vor dem Schließen des Tabs herunter oder speichern Sie sie lokal."
+browser-open:
+  label: "Datei öffnen"
+  help: "Dateien zum Öffnen in diesem Tab auswählen."
+browser-opened:
+  label: "Im Speicher"
+  help: "Diese Kopie liegt im Arbeitsspeicher des Browsers."
+browser-vault-occupied:
+  label: "Schließen Sie zuerst alle geöffneten Dateien"
+  help: "Laden Sie geänderte Dateien herunter, bevor Sie sie aus diesem Tab entfernen. Entsperren Sie dann die gespeicherte Kopie."
+browser-vault-invalid:
+  label: "Browserspeicher lässt sich nicht entsperren"
+  help: "Prüfen Sie die Passphrase und stellen Sie sicher, dass Daten in diesem Browser gespeichert sind."
+browser-vault-imported:
+  label: "Einstellungen importiert"
+  help: "Die importierten Einstellungen gelten für diesen Tab."
 browser-download-warning:
   label: "Die Datei kann Tokens, Passwörter und private Schlüssel im Klartext enthalten."
   help: "Diese Kopie nicht weitergeben. Wer die Datei besitzt, kann möglicherweise auf die Cluster zugreifen."
+browser-vault-replace:
+  label: "Gespeicherte Daten ersetzen?"
+  help: "Alle Dateien und Einstellungen im Browserspeicher werden durch die geöffneten Dateien und übernommenen Einstellungen ersetzt. Fortfahren?"
 browser-vault-title:
   label: 'Browserspeicher'
-  help: 'Ausgewählte Dokumente und Einstellungen werden in diesem Browser verschlüsselt gespeichert.'
+  help: "Alle geöffneten Dateien und übernommenen Einstellungen verschlüsselt im Browser speichern."
 browser-vault-passphrase:
   label: 'Tresorkennwort'
   help: 'Das Kennwort bleibt im Speicher und wird nie gespeichert.'
 browser-vault-persist:
   label: 'Lokal speichern'
-  help: 'Das aktuelle Dokument und die Einstellungen in IndexedDB verschlüsseln.'
+  help: "Alle geöffneten Dateien und übernommenen Einstellungen in diesem Browser verschlüsseln. Übernehmen oder verwerfen Sie zuerst ausstehende Änderungen an den Einstellungen."
 browser-vault-unlock:
   label: 'Entsperren'
   help: 'Den verschlüsselten Browserspeicher mit dem Kennwort entsperren.'
 browser-vault-lock:
   label: 'Sperren'
-  help: 'Den aktiven Entschlüsselungsschlüssel und Klartext löschen.'
+  help: "Den Schlüssel löschen. Die Dateien bleiben in diesem Tab geöffnet."
 browser-vault-delete:
   label: 'Lokale Daten löschen'
-  help: 'Verschlüsselte Browserdaten nach Bestätigung löschen.'
+  help: "Die verschlüsselten Dateien und Einstellungen aus diesem Browser löschen? Geöffnete Dateien bleiben in diesem Tab geöffnet."
 browser-vault-import:
   label: 'Einstellungen importieren'
   help: 'Geprüfte YAML- oder TOML-Einstellungen ohne kubeconfig-Bytes laden.'
@@ -1522,7 +1552,7 @@ browser-vault-unlocked:
   help: 'Der verschlüsselte Browserspeicher ist für diese Seite verfügbar.'
 browser-vault-locked:
   label: 'Gesperrt'
-  help: 'Klartextdaten und Entschlüsselungsschlüssel wurden gelöscht.'
+  help: "Der Schlüssel wurde gelöscht. Die Dateien sind weiterhin geöffnet."
 browser-vault-deleted:
   label: 'Gelöscht'
   help: 'Verschlüsselte Browserdaten wurden gelöscht.'
@@ -1543,4 +1573,4 @@ browser-font-size:
   help: 'Eine Größe von 8 bis 40 Pixel verwenden.'
 browser-offline:
   label: 'Offline-Editor'
-  help: 'Nach dem Laden bleiben Dokumente und Einstellungen im Browser.'
+  help: "Die Dateien liegen im Arbeitsspeicher des Browsers. Laden Sie sie vor dem Schließen des Tabs herunter oder speichern Sie sie lokal."

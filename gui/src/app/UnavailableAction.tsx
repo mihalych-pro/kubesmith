@@ -4,9 +4,10 @@ import { WorkspaceIcon } from "@/app/WorkspaceIcon";
 import { Button } from "@/components/ui/button";
 import { useUiTexts } from "@/i18n/ui-text-context";
 
-export function UnavailableAction({ type, buttonRef, shortcut, showHelp, onActivate, onDismiss, disabled = true }: {
+export function UnavailableAction({ type, buttonRef, browserOnly, shortcut, showHelp, onActivate, onDismiss, disabled = true }: {
   type: "action-settings" | "action-save";
   buttonRef?: Ref<HTMLButtonElement>;
+  browserOnly?: boolean;
   shortcut?: { label: string; aria: string };
   showHelp?: boolean;
   onActivate?: (target: HTMLButtonElement) => void;
@@ -16,7 +17,7 @@ export function UnavailableAction({ type, buttonRef, shortcut, showHelp, onActiv
   const texts = useUiTexts();
   const description = useId();
   const label = texts.label(type);
-  const help = texts.help(type === "action-settings" && !disabled ? "settings-title" : type);
+  const help = texts.help(type === "action-settings" && !disabled ? (browserOnly ? "browser-vault-title" : "settings-title") : type);
   return (
     <div className="workspace-unavailable">
       <WorkspaceHelp

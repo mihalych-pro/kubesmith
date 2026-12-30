@@ -17,7 +17,7 @@ import { collectionNames, entryNames, sourceNotices, unavailableCollections, ver
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useUiTexts } from "@/i18n/ui-text-context";
-import { ContextForm } from "./contexts/ContextForm";
+import { ContextPanel } from "./contexts/ContextPanel";
 import { Linker } from "./contexts/Linker";
 import type { ContextClient } from "./contexts/context-client";
 import type { YamlCommands } from "@/transport/transport";
@@ -360,11 +360,12 @@ export function WorkspacePanels({ editor, tools, row, source, document, hidden, 
                     dirty={changed(user.session)} applyingBlocked={!!user.session?.parameters}
                     render={(disabled) => user.session && <UserForm session={user.session} client={users} disabled={disabled} />} />
                 ) : tab.label === "tab-contexts" && contexts && document ? (
-                  <div className="workspace-entries"><div className="workspace-entry-list"><h3 className="workspace-list-heading">{texts.label("tab-contexts")} ({document.counts.contexts ?? texts.label("unavailable")})</h3>{document.entries.contexts.kind === "available" && <ol>{document.entries.contexts.rows.map((entry) => <li key={entryKey(entry.id)}><button type="button" className="workspace-entry" aria-pressed={contextState?.session?.target.kind === "existing" && entryKey(contextState.session.target.entry) === entryKey(entry.id)} onClick={() => contexts.choose({ kind: "existing", entry: entry.id })}><span className="workspace-entry-icon"><WorkspaceIcon name="contexts" /></span><bdi className="workspace-name">{entry.name ?? texts.label("entry-name-invalid")}</bdi></button></li>)}</ol>}</div><section className="workspace-entry-details">{fileSummary}{contextState?.session && <ContextForm session={contextState.session} client={contexts} disabled={!!contextState.busy || !!editor?.blocked} servers={document.entries.clusters.kind === "available" ? document.entries.clusters.rows : []} users={document.entries.users.kind === "available" ? document.entries.users.rows : []} />}</section></div>
+                  <ContextPanel client={contexts} document={document} summary={fileSummary}
+                    shared={!!editor?.shared} blocked={!!editor?.blocked} />
                 ) : tab.label === "tab-linker" && contexts && document ? (
                   <Linker key={JSON.stringify([scopedKey(document.id), document.revision])} links={currentLinks} client={contexts} disabled={!!editor?.blocked || !!contextState?.busy} openContext={(entry) => { setActive("tab-contexts"); contexts.choose({ kind: "existing", entry }); }} onLinkCreated={() => setActive("tab-contexts")} />
                 ) : (tab.label === "tab-yaml" || tab.label === "tab-problems") && yaml && document ? (
-                  <YamlPanel yaml={yaml} document={document} fileSummary={fileSummary} />
+                  <YamlPanel key={scopedKey(document.id)} yaml={yaml} document={document} fileSummary={fileSummary} />
                 ) : "collection" in tab ? (
                   <EntryPanel
                     key={JSON.stringify([rowKey(row.id), document?.revision, tab.collection])}

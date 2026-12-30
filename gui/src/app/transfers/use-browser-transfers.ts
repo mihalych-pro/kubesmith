@@ -37,7 +37,7 @@ function useCatalog(transfers: BrowserTransfers | undefined, workspaceId: string
 }
 
 export function useBrowserTransfers(transfers: BrowserTransfers | undefined, state: WorkspaceState, document?: DocumentSummaryDto,
-  leave?: (action: () => void, stay: () => void) => void) {
+  leave?: (action: () => void, stay: () => void) => void, browserOnly = false) {
   const texts = useUiTexts();
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [committing, setCommitting] = useState(false);
@@ -45,10 +45,10 @@ export function useBrowserTransfers(transfers: BrowserTransfers | undefined, sta
   const pending = useRef<BrowserSelection | null>(null);
   const picker = useRef<AbortController | null>(null);
   const workspaceId = state.snapshot?.mode === "browser" ? state.snapshot.workspaceId : undefined;
-  const shared = !!transfers && !!workspaceId;
+  const enabled = !!transfers && !!workspaceId;
   const ready = state.status === "ready" && state.snapshot.startup.kind !== "initializing";
   const selected = document?.origin.kind === "uploaded" ? document : undefined;
-  const storage = useCatalog(transfers, workspaceId, state.snapshot?.cursor);
+  const storage = useCatalog(browserOnly ? undefined : transfers, workspaceId, state.snapshot?.cursor);
   const { catalog } = storage;
   const locations = new Map<string, string>();
   for (const binding of catalog?.bindings ?? []) {
@@ -58,7 +58,7 @@ export function useBrowserTransfers(transfers: BrowserTransfers | undefined, sta
   const location = selected && locations.get(scopedKey(selected.id));
 
   // Keep the result if polling publishes the new revision before the save reply.
-  if (prompt && !committing && (!shared || ("workspaceId" in prompt
+  if (prompt && !committing && (!enabled || ("workspaceId" in prompt
     ? prompt.workspaceId !== workspaceId
     : !selected || scopedKey(selected.id) !== scopedKey(prompt.document.id) || selected.revision !== prompt.document.revision))) {
     setPrompt(null);
@@ -109,15 +109,15 @@ export function useBrowserTransfers(transfers: BrowserTransfers | undefined, sta
 
   const wait = ready ? undefined : "workspace-stale";
   const add = addActions.filter((action) => action.browser).map(({ label, icon }): Control =>
-    label === "action-open-file" ? { label: "web-open", icon: "upload", blocked: wait, run: () => void pick() }
+    label === "action-open-file" ? { label: browserOnly ? "browser-open" : "web-open", icon: browserOnly ? "file" : "upload", blocked: wait, run: () => void pick() }
       : { label, icon, blocked: label, run() {} });
   if (catalog?.folders.length) {
     add.splice(1, 0, { label: "web-server-open", icon: "folder", blocked: wait, run: () => open() });
   }
   const actions = transferCommands.map(({ label, icon }): Control => ({
-    icon, label,
+    icon, label: browserOnly && label === "web-remove" ? "browser-remove" : label,
     blocked: wait ?? (!selected ? "file-selection-empty"
-      : label === "web-download" && selected.syntaxError ? "web-invalid-yaml" : undefined),
+      : label === "web-download" && selected.syntaxError ? (browserOnly ? "file-invalid-yaml" : "web-invalid-yaml") : undefined),
     run() {
       if (!selected || !ready) return;
       setResults([]);
@@ -143,6 +143,6 @@ export function useBrowserTransfers(transfers: BrowserTransfers | undefined, sta
     }
   }
 
-  return { prompt, results, close, save, ready, controls: shared ? { add, actions } : undefined,
+  return { prompt, results, close, save, ready, controls: enabled ? { add, actions } : undefined,
     storage: { ...storage, open, locations }, location };
 }

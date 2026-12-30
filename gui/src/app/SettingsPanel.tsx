@@ -12,23 +12,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BrowserFont, BrowserStorageSettings, type BrowserOnlySettings } from "./BrowserStorageSettings";
 import { useUiTexts } from "@/i18n/ui-text-context";
 
 type ThemeSettingsKey = "dark-scheme" | "light-scheme" | "tui-scheme-source" | "tui-scheme" | "tui-color-depth";
 type SettingsKey = SettingsKeyDto | ThemeSettingsKey;
 type Section = "general" | "appearance" | "sources" | "files" | "secrets";
-type BrowserOnlySettings = SettingsEditor & {
-  readonly browserOnly: true;
-  persist(passphrase: string): Promise<void>;
-  unlock(passphrase: string): Promise<void>;
-  exportSettings(format: "yaml" | "toml"): string;
-  importSettings(text: string, format: "yaml" | "toml"): Promise<void>;
-  lock(): void;
-  deleteVault(): Promise<void>;
-  fontSettings(): { family: string; size: number };
-  setFontSettings(family: string, size: number): void;
-};
-
 const fields: Record<Section, SettingsKey[]> = {
   general: ["language"],
   appearance: [],
@@ -196,24 +185,19 @@ function AppearanceSection({ response, busy, onSet, texts, browserOnly }: {
   const segmented = (key: SettingsKey, value: string, values: readonly string[]) => <div className="settings-segmented" role="group" aria-label={safeLabel(texts, `settings-${key}`, key)}>
     {values.map((item) => <button key={item} type="button" className={value === item ? "is-active" : ""} disabled={disabled(key)} aria-pressed={value === item} onClick={() => update(key, item)}>{optionLabel(texts, key === "theme-mode" ? "theme-mode" : key, item)}</button>)}
   </div>;
-  const font = browserOnly?.fontSettings();
   return <div className="settings-appearance">
-    {browserOnly && font && <section className="settings-appearance-group">
-      <header><h3>{safeLabel(texts, "settings-font", "Font")}</h3></header>
-      <label>{safeLabel(texts, "settings-font-family", "Font family")}<Input value={font.family} onChange={(event) => browserOnly.setFontSettings(event.target.value, font.size)} /></label>
-      <label>{safeLabel(texts, "settings-font-size", "Font size")}<Input type="number" min={8} max={40} value={font.size} onChange={(event) => browserOnly.setFontSettings(font.family, Number(event.target.value))} /></label>
-    </section>}
+    {browserOnly && <BrowserFont key={response.revision} settings={browserOnly} busy={busy} />}
     <section className="settings-appearance-group">
       <div className="settings-appearance-row"><div><b>{texts.label("settings-theme")}</b><small>{texts.help("settings-theme")}</small></div>{segmented("theme-mode", currentMode, ["system", "light", "dark"])}</div>
-      <div className="settings-appearance-row"><div><b>{safeLabel(texts, "settings-tui-same-as-app", "Terminal UI uses the application scheme")}</b><small>{safeLabel(texts, "settings-tui-same-as-app-help", "Use the selected application scheme for the terminal UI.")}</small></div><input type="checkbox" checked={source === "app"} disabled={disabled("tui-scheme-source")} onChange={(event) => update("tui-scheme-source", event.target.checked ? "app" : "terminal")} aria-label={safeLabel(texts, "settings-tui-same-as-app", "Terminal UI uses the application scheme")} /></div>
+      {!browserOnly && <div className="settings-appearance-row"><div><b>{safeLabel(texts, "settings-tui-same-as-app", "Terminal UI uses the application scheme")}</b><small>{safeLabel(texts, "settings-tui-same-as-app-help", "Use the selected application scheme for the terminal UI.")}</small></div><input type="checkbox" checked={source === "app"} disabled={disabled("tui-scheme-source")} onChange={(event) => update("tui-scheme-source", event.target.checked ? "app" : "terminal")} aria-label={safeLabel(texts, "settings-tui-same-as-app", "Terminal UI uses the application scheme")} /></div>}
     </section>
     <section className="settings-appearance-group"><header><h3>{safeLabel(texts, "settings-dark-scheme", "Dark color scheme")}</h3><span>{dark.length}</span></header><div className="theme-scheme-grid">{dark.map((scheme) => <SchemeCard key={scheme.id} scheme={scheme} selected={darkScheme === scheme.id} disabled={disabled("dark-scheme")} onSelect={() => update("dark-scheme", scheme.id)} texts={texts} />)}</div></section>
     <section className="settings-appearance-group"><header><h3>{safeLabel(texts, "settings-light-scheme", "Light color scheme")}</h3><span>{light.length}</span></header><div className="theme-scheme-grid">{light.map((scheme) => <SchemeCard key={scheme.id} scheme={scheme} selected={lightScheme === scheme.id} disabled={disabled("light-scheme")} onSelect={() => update("light-scheme", scheme.id)} texts={texts} />)}</div></section>
-    <section className="settings-appearance-group settings-tui-options"><header><h3>{safeLabel(texts, "settings-section-terminal-ui", "Terminal UI")}</h3></header>
+    {!browserOnly && <section className="settings-appearance-group settings-tui-options"><header><h3>{safeLabel(texts, "settings-section-terminal-ui", "Terminal UI")}</h3></header>
       <label>{safeLabel(texts, "settings-tui-scheme-source", "Terminal UI color source")}<select value={source} disabled={disabled("tui-scheme-source")} onChange={(event) => update("tui-scheme-source", event.target.value)}><option value="terminal">{optionLabel(texts, "tui-scheme-source", "terminal")}</option><option value="builtin">{optionLabel(texts, "tui-scheme-source", "builtin")}</option><option value="app">{optionLabel(texts, "tui-scheme-source", "app")}</option></select></label>
       <label>{safeLabel(texts, "settings-tui-scheme", "Terminal UI scheme")}<select value={tuiScheme} disabled={disabled("tui-scheme")} onChange={(event) => update("tui-scheme", event.target.value)}>{schemes.filter((scheme) => scheme.mode === (currentMode === "light" ? "light" : "dark")).map((scheme) => <option key={scheme.id} value={scheme.id}>{schemeLabel(texts, scheme)}</option>)}</select></label>
       <label>{safeLabel(texts, "settings-tui-color-depth", "Terminal color depth")}<select value={colorDepth} disabled={disabled("tui-color-depth")} onChange={(event) => update("tui-color-depth", event.target.value)}><option value="auto">{optionLabel(texts, "tui-color-depth", "auto")}</option><option value="truecolor">{optionLabel(texts, "tui-color-depth", "truecolor")}</option><option value="256">{optionLabel(texts, "tui-color-depth", "256")}</option><option value="16">{optionLabel(texts, "tui-color-depth", "16")}</option></select></label>
-    </section>
+    </section>}
   </div>;
 }
 
@@ -231,8 +215,13 @@ export function SettingsPanel({ settings, open, onClose, restoreFocus }: {
   const [preview, setPreview] = useState<string>();
   const [query, setQuery] = useState("");
   const browserOnly = "browserOnly" in settings ? settings as BrowserOnlySettings : undefined;
-  const [passphrase, setPassphrase] = useState("");
-  const [vaultNotice, setVaultNotice] = useState<string>();
+  const sections: Section[] = browserOnly ? ["general", "appearance", "secrets"] : Object.keys(fields) as Section[];
+  const refresh = async () => {
+    const next = await settings.detail();
+    setResponse(next);
+    publishThemeSettings(next.settings);
+    setNotice(undefined);
+  };
   useEffect(() => {
     if (!open) return;
     let active = true;
@@ -269,39 +258,14 @@ export function SettingsPanel({ settings, open, onClose, restoreFocus }: {
   }, [query, response, section, texts]);
   return <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
     <DialogContent className="workspace-overlay settings-panel" overlayClassName="workspace-dialog-scrim" onCloseAutoFocus={restoreFocus}>
-      <DialogHeader><DialogTitle>{texts.label("settings-title")}</DialogTitle><DialogDescription>{texts.help("settings-title")}</DialogDescription></DialogHeader>
-      {browserOnly && <section className="settings-vault" aria-label={safeLabel(texts, "settings-browser-vault", "Browser storage")}>
-        <Input type="password" value={passphrase} onChange={(event) => setPassphrase(event.target.value)} placeholder={texts.label("browser-vault-passphrase")} aria-label={texts.label("browser-vault-passphrase")} />
-        <Button type="button" size="sm" onClick={() => void browserOnly.persist(passphrase).then(() => setVaultNotice(texts.label("browser-vault-persisted")), () => setVaultNotice(texts.label("browser-vault-unavailable")))} disabled={!passphrase}>{texts.label("browser-vault-persist")}</Button>
-        <Button type="button" size="sm" variant="outline" onClick={() => void browserOnly.unlock(passphrase).then(() => setVaultNotice(texts.label("browser-vault-unlocked")), () => setVaultNotice(texts.label("settings-invalid")))} disabled={!passphrase}>{texts.label("browser-vault-unlock")}</Button>
-        <Button type="button" size="sm" variant="outline" onClick={() => { browserOnly.lock(); setVaultNotice(texts.label("browser-vault-locked")); }}>{texts.label("browser-vault-lock")}</Button>
-        <Button type="button" size="sm" variant="destructive" onClick={() => { if (window.confirm(texts.help("browser-vault-delete"))) void browserOnly.deleteVault().then(() => setVaultNotice(texts.label("browser-vault-deleted"))); }}>{texts.label("browser-vault-delete")}</Button>
-        <Button type="button" size="sm" variant="outline" onClick={() => {
-          const blob = new Blob([browserOnly.exportSettings("yaml")], { type: "text/yaml" });
-          const url = URL.createObjectURL(blob);
-          const link = window.document.createElement("a");
-          link.href = url;
-          link.download = "kubesmith-settings.yaml";
-          link.click();
-          URL.revokeObjectURL(url);
-        }}>{texts.label("browser-vault-export")}</Button>
-        <label className="settings-import-button">
-          <span>{texts.label("browser-vault-import")}</span>
-          <input type="file" accept=".yaml,.yml,.toml" onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (!file) return;
-            const format = file.name.endsWith(".toml") ? "toml" : "yaml";
-            void file.text().then((text) => browserOnly.importSettings(text, format)).then(() => setVaultNotice(texts.label("browser-vault-unlocked")), () => setVaultNotice(texts.label("settings-invalid")));
-          }} />
-        </label>
-        {vaultNotice && <small role="status">{vaultNotice}</small>}
-      </section>}
+      <DialogHeader><DialogTitle>{texts.label("settings-title")}</DialogTitle><DialogDescription>{texts.help(browserOnly ? "browser-offline" : "settings-title")}</DialogDescription></DialogHeader>
+      {browserOnly && response && <BrowserStorageSettings settings={browserOnly} busy={busy}
+        pendingChanges={response.changes.length > 0} setBusy={setBusy} refresh={refresh} />}
       {!response ? <p role="status">{busy ? texts.label("settings-pending") : notice}</p> : <>
         <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={texts.label("command-search")} aria-label={texts.label("command-search")} />
         <Tabs value={section} onValueChange={(value) => setSection(value as Section)} orientation="vertical" className="settings-tabs">
           <TabsList aria-label={texts.label("settings-title")}>
-            {(Object.keys(fields) as Section[]).map((name) => <TabsTrigger key={name} value={name} onClick={() => setSection(name)}>{safeLabel(texts, `settings-section-${name}`, name)}</TabsTrigger>)}
+            {sections.map((name) => <TabsTrigger key={name} value={name} onClick={() => setSection(name)}>{safeLabel(texts, `settings-section-${name}`, name)}</TabsTrigger>)}
           </TabsList>
           <div className="settings-fields"><TabsContent value={section} forceMount>
             {section === "appearance" ? <AppearanceSection response={response} busy={busy} onSet={setValue} texts={texts} browserOnly={browserOnly} /> : visible?.map((key) => <SettingField key={`${key}-${response.revision}`} response={response} keyName={key} busy={busy} onSet={setValue} onRevert={revert} />)}

@@ -6,7 +6,7 @@ import { useUiTexts } from "@/i18n/ui-text-context";
 import type { Prompt } from "./use-browser-transfers";
 
 export function TransferFrame({ prompt, cancel, children, onOpen, onClose }: {
-  prompt: Prompt | { kind: "browser-download" };
+  prompt: Prompt;
   onOpen: () => void;
   onClose: (event: Event) => void;
   cancel: () => void;

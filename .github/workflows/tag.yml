@@ -185,6 +185,72 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: release --provider github --version "$VERSION" --revision "$GITHUB_SHA" --digest "$INDEX" --files signed publish
 
+  pages-build:
+    name: Build browser-only GitHub Pages site
+    if: github.repository == 'mihalych-pro/kubesmith' && needs.version.outputs.prerelease == 'false'
+    needs: [version, publish]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@v7.0.1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5 # v5
+      - name: Install the pinned Rust toolchain and WASM target
+        run: |
+          rustup toolchain install
+          rustup target add wasm32-unknown-unknown
+      - name: Install wasm-bindgen
+        uses: jetli/wasm-bindgen-action@v0.2.0 # v0.2.0
+        with:
+          version: '0.2.131'
+      - name: Set up frontend tools
+        uses: ./.github/actions/setup-frontend
+      - name: Install frontend dependencies
+        run: pnpm --dir gui install --frozen-lockfile
+      - name: Build the browser-only site
+        env:
+          KUBESMITH_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          cargo build --locked --package kubesmith-browser-core --release --target wasm32-unknown-unknown
+          mkdir --parents gui/src/generated/browser-core
+          wasm-bindgen target/wasm32-unknown-unknown/release/kubesmith_browser_core.wasm --target web --out-dir gui/src/generated/browser-core
+          pnpm --dir gui run build:browser-only
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4 # v4
+        with:
+          name: github-pages
+          path: dist/browser-only
+
+  pages-deploy:
+    name: Deploy browser-only GitHub Pages site
+    if: github.repository == 'mihalych-pro/kubesmith' && needs.version.outputs.prerelease == 'false'
+    needs: [version, pages-build]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read # Read the Pages artifact.
+      contents: read
+      pages: write # Publish the static site.
+      id-token: write # Verify the Pages deployment origin.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4 # v4
+      - name: Check the published browser-only site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --disable --fail --location --retry 12 --retry-all-errors --retry-delay 5 --max-time 30 "$PAGE_URL/" --output "$RUNNER_TEMP/kubesmith-pages-index.html"
+          grep --extended-regexp --quiet 'assets/[^" ]+\.js' "$RUNNER_TEMP/kubesmith-pages-index.html"
+          grep --extended-regexp --quiet 'assets/[^" ]+\.css' "$RUNNER_TEMP/kubesmith-pages-index.html"
+
   promote:
     name: Select the highest verified stable version
     if: needs.version.outputs.prerelease == 'false'

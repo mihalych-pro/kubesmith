@@ -56,3 +56,15 @@ it("keeps a review digest exact in the HTTP JSON request", async () => {
   });
   expect(fetch.mock.calls[0]?.[1]?.body).toContain(`"reviewDigest":"${digest}"`);
 });
+
+it("validates the original subject and the new revision separately on undo", async () => {
+  const result = { subject, revision: String(BigInt(subject.revision) + 1n), changed: true };
+  const fetch = vi.fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(Response.json(result))
+    .mockResolvedValueOnce(Response.json({ ...result, revision: subject.revision }))
+    .mockResolvedValueOnce(Response.json({ ...result, subject: { ...subject, revision: result.revision } }));
+  const browser = createHttpTransport(fetch).yaml!;
+  await expect(browser.undo({ subject })).resolves.toEqual(result);
+  await expect(browser.undo({ subject })).rejects.toThrow(ClusterInterrupted);
+  await expect(browser.undo({ subject })).rejects.toThrow(ClusterInterrupted);
+});

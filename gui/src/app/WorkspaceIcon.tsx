@@ -54,7 +54,7 @@ export function WorkspaceBrandMark() {
     <span className="workspace-brand-mark" aria-hidden="true">
       <img
         className="workspace-brand-mark-image"
-        src="/branding/kubesmith-icon.png"
+        src={`${import.meta.env.BASE_URL}branding/kubesmith-icon.png`}
         alt=""
       />
     </span>

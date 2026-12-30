@@ -214,6 +214,7 @@ jobs:
         run: pnpm --dir gui install --frozen-lockfile
       - name: Build the browser-only site
         env:
+          KUBESMITH_VERSION: ${{ needs.version.outputs.version }}
           KUBESMITH_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
           cargo build --locked --package kubesmith-browser-core --release --target wasm32-unknown-unknown

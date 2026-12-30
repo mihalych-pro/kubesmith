@@ -277,6 +277,8 @@ func TestPromotion(t *testing.T) {
 			reg.tags[r.version] = r.digest
 		}
 		add(old)
+		h.entries[0].Body = strings.Replace(old.body(), "Kubesmith 1.9.1\n\n", "Kubesmith 1.9.1\n\nFix release checks.\n\n", 1)
+		h.entries[0].Description = h.entries[0].Body
 		for i := range 99 {
 			add(sample(fmt.Sprintf("3.0.0-rc.%d", i), "3"))
 		}

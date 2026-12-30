@@ -18,14 +18,44 @@ func (r release) body() string {
 	return fmt.Sprintf("Kubesmith %s\n\nRevision %s\n\nImage %s\n\nSHA256SUMS %s", r.version, r.revision, r.digest, r.manifest)
 }
 
-func (s service) matches(item entry, r release) bool {
-	if item.Tag != r.tag() || item.Name != r.title() || item.Body != r.body() {
+func parseReleaseBody(body, version string) (release, bool) {
+	prefix := fmt.Sprintf("Kubesmith %s\n\n", version)
+	rest, ok := strings.CutPrefix(strings.TrimSuffix(body, "\n"), prefix)
+	if !ok {
+		return release{}, false
+	}
+	parts := strings.Split(rest, "\n\n")
+	if len(parts) == 4 {
+		parts = parts[1:]
+	} else if len(parts) != 3 {
+		return release{}, false
+	}
+	r := release{version: version}
+	metadata := strings.Join(parts, "\n\n")
+	if _, err := fmt.Sscanf(metadata, "Revision %s\n\nImage %s\n\nSHA256SUMS %s", &r.revision, &r.digest, &r.manifest); err != nil {
+		return release{}, false
+	}
+	if !r.valid() || !digestPattern.MatchString(r.manifest) {
+		return release{}, false
+	}
+	return r, true
+}
+
+func (s service) matchesReleaseIdentity(item entry, r release) bool {
+	if item.Tag != r.tag() || item.Name != r.title() {
 		return false
 	}
 	if s.gitlab {
 		return item.Commit.ID == r.revision
 	}
 	return item.Prerelease == r.prerelease()
+}
+
+func (s service) matches(item entry, r release) bool {
+	if !s.matchesReleaseIdentity(item, r) || item.Body != r.body() {
+		return false
+	}
+	return true
 }
 
 func (s service) githubAssets(id int64, dir string, fill bool) error {
@@ -225,10 +255,8 @@ func (s service) promote(trigger release) error {
 		if !ok || item.Draft || !versionPattern.MatchString(version) || strings.Contains(version, "-") {
 			continue
 		}
-		r := release{version: version}
-		var declared string
-		_, err := fmt.Sscanf(item.Body, "Kubesmith %s\n\nRevision %s\n\nImage %s\n\nSHA256SUMS %s", &declared, &r.revision, &r.digest, &r.manifest)
-		if err != nil || !r.valid() || !digestPattern.MatchString(r.manifest) || !s.matches(item, r) {
+		r, ok := parseReleaseBody(item.Body, version)
+		if !ok || !s.matchesReleaseIdentity(item, r) {
 			return fmt.Errorf("unconfirmed release %s", tag)
 		}
 		if version == trigger.version && (r.revision != trigger.revision || r.digest != trigger.digest) {
